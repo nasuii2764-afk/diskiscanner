@@ -125,8 +125,8 @@ public sealed class DriveDiscCleaner
             ? slotStats
             : _wikiData.StatRules.SlotMainStats.Values.SelectMany(x => x).Distinct().ToList();
 
-        if (stat is "伤害加成" or "属性伤害加成")
-            throw new InvalidDataException("未能识别伤害加成类型。");
+        if (stat is "伤害加成" or "属性伤害加成" or "피해보너스" or "속성피해보너스")
+            throw new InvalidDataException("피해 보너스 종류를 확인하지 못했습니다.");
         var match = StringMatcher.BestMatch(candidates, stat, requireUnique: true);
         return match.Text;
     }
@@ -186,7 +186,10 @@ public sealed class DriveDiscCleaner
     private static string NormalizeStatName(string stat, IReadOnlyDictionary<string, string> aliases)
     {
         stat = StringMatcher.SimplifyChinese(stat, keepChineseAndDigits: true);
-        stat = stat.Replace("百分比", string.Empty, StringComparison.Ordinal);
+        stat = stat.Replace("百分比", string.Empty, StringComparison.Ordinal)
+            .Replace("퍼센트", string.Empty, StringComparison.Ordinal)
+            .Replace("%", string.Empty, StringComparison.Ordinal)
+            .Replace("％", string.Empty, StringComparison.Ordinal);
         return aliases.TryGetValue(stat, out var alias) ? alias : stat;
     }
 

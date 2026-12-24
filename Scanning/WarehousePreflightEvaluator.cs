@@ -51,7 +51,14 @@ internal sealed record WarehouseMonitorPlan(
 
 public static class WarehousePreflightEvaluator
 {
-    private const string WarehouseTitle = "驱动仓库";
+    private static readonly string[] WarehouseTitles =
+    [
+        "디스크창고",
+        "디스크보관함",
+        "드라이브디스크",
+        "드라이브디스크창고",
+        "드라이브디스크보관함"
+    ];
     private static readonly Regex InventoryCountPattern = new(
         @"(?<!\d)(?<current>\d{1,4})\s*/\s*(?<capacity>\d{2,4})(?!\d)",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -125,12 +132,12 @@ public static class WarehousePreflightEvaluator
     {
         policy ??= new WarehousePreflightPolicy();
         var normalized = NormalizeHeaderText(text);
-        var editDistance = BestTitleEditDistance(normalized, WarehouseTitle);
-        var exact = normalized.Contains(WarehouseTitle, StringComparison.Ordinal);
-        var maximumEditDistance = Math.Clamp(policy.MaximumTitleEditDistance, 0, WarehouseTitle.Length - 1);
+        var titleMatch = BestTitleMatch(normalized, policy.MaximumTitleEditDistance);
+        var editDistance = titleMatch.Distance;
+        var exact = titleMatch.Exact;
         var headerDetected = exact
             ? confidence >= policy.ExactTitleMinimumConfidence
-            : editDistance <= maximumEditDistance && confidence >= policy.FuzzyTitleMinimumConfidence;
+            : titleMatch.Matched && confidence >= policy.FuzzyTitleMinimumConfidence;
         var confidenceScore = Math.Clamp((int)Math.Round(confidence * 100), 0, 100);
         var headerScore = headerDetected
             ? Math.Clamp(confidenceScore - (editDistance * 15), 0, 100)
@@ -326,7 +333,7 @@ public static class WarehousePreflightEvaluator
         }
 
         var builder = new StringBuilder(text.Length);
-        foreach (var character in text.Normalize(NormalizationForm.FormKC))
+        foreach (var character in text.Normalize(NormalizationForm.FormKC).Normalize(NormalizationForm.FormC))
         {
             if (char.IsWhiteSpace(character))
             {
@@ -344,6 +351,33 @@ public static class WarehousePreflightEvaluator
 
         return builder.ToString();
     }
+
+    private static TitleMatch BestTitleMatch(string text, int maximumEditDistance)
+    {
+        var bestDistance = int.MaxValue;
+        var exact = false;
+        var matched = false;
+        foreach (var title in WarehouseTitles)
+        {
+            if (text.Contains(title, StringComparison.Ordinal))
+            {
+                exact = true;
+                matched = true;
+                bestDistance = 0;
+                break;
+            }
+
+            var distance = BestTitleEditDistance(text, title);
+            if (distance < bestDistance) bestDistance = distance;
+            var allowed = Math.Clamp(maximumEditDistance, 0, title.Length - 1);
+            if (distance <= allowed) matched = true;
+        }
+
+        if (bestDistance == int.MaxValue) bestDistance = 0;
+        return new TitleMatch(bestDistance, exact, matched);
+    }
+
+    private readonly record struct TitleMatch(int Distance, bool Exact, bool Matched);
 
     private static int BestTitleEditDistance(string text, string expected)
     {

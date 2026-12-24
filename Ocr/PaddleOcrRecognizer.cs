@@ -223,7 +223,16 @@ public sealed class PaddleOcrRecognizer : IDisposable
                 maxIndex--;
                 if (maxIndex == _characterDict.Length)
                 {
-                    break;
+                    // PaddleOCR adds a space class after the dictionary. Keep it
+                    // instead of stopping: Korean set and stat names contain spaces.
+                    if (maxIndex != previous)
+                    {
+                        chars.Add(" ");
+                        score += maxScore;
+                        count++;
+                    }
+                    previous = maxIndex;
+                    continue;
                 }
 
                 if (maxIndex >= 0 && maxIndex < _characterDict.Length)

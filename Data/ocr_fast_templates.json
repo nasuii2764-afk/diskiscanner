@@ -198620,35 +198620,35 @@
       "LabelCount": 1
     },
     "mainStat": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.01,
       "TemplateCount": 1151,
       "LabelCount": 14
     },
     "subStat1": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 1197,
       "LabelCount": 7
     },
     "subStat2": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 1183,
       "LabelCount": 7
     },
     "subStat3": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 1199,
       "LabelCount": 7
     },
     "subStat4": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 1183,
@@ -198664,7 +198664,7 @@
       "LabelCount": 1
     },
     "local-1280x720-current|mainStat": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.01,
       "TemplateCount": 22,
@@ -198678,28 +198678,28 @@
       "LabelCount": 30
     },
     "local-1280x720-current|subStat1": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.01,
       "TemplateCount": 44,
       "LabelCount": 7
     },
     "local-1280x720-current|subStat2": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 38,
       "LabelCount": 7
     },
     "local-1280x720-current|subStat3": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.01,
       "TemplateCount": 41,
       "LabelCount": 7
     },
     "local-1280x720-current|subStat4": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.01,
       "TemplateCount": 39,
@@ -198713,7 +198713,7 @@
       "LabelCount": 1
     },
     "local-1600x900-current|mainStat": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.01,
       "TemplateCount": 33,
@@ -198727,28 +198727,28 @@
       "LabelCount": 33
     },
     "local-1600x900-current|subStat1": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.98,
       "MinMargin": 0.01,
       "TemplateCount": 46,
       "LabelCount": 7
     },
     "local-1600x900-current|subStat2": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.98,
       "MinMargin": 0.01,
       "TemplateCount": 41,
       "LabelCount": 7
     },
     "local-1600x900-current|subStat3": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.97,
       "MinMargin": 0.01,
       "TemplateCount": 49,
       "LabelCount": 7
     },
     "local-1600x900-current|subStat4": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.98,
       "MinMargin": 0.01,
       "TemplateCount": 39,
@@ -198762,7 +198762,7 @@
       "LabelCount": 1
     },
     "local-1920x1080-current|mainStat": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.01,
       "TemplateCount": 18,
@@ -198776,28 +198776,28 @@
       "LabelCount": 30
     },
     "local-1920x1080-current|subStat1": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 28,
       "LabelCount": 7
     },
     "local-1920x1080-current|subStat2": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 25,
       "LabelCount": 7
     },
     "local-1920x1080-current|subStat3": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 29,
       "LabelCount": 7
     },
     "local-1920x1080-current|subStat4": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 25,
@@ -198811,7 +198811,7 @@
       "LabelCount": 1
     },
     "cloud-1592x896-current|mainStat": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.95,
       "MinMargin": 0,
       "TemplateCount": 358,
@@ -198825,28 +198825,28 @@
       "LabelCount": 30
     },
     "cloud-1592x896-current|subStat1": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.96,
       "MinMargin": 0,
       "TemplateCount": 359,
       "LabelCount": 7
     },
     "cloud-1592x896-current|subStat2": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.95,
       "MinMargin": 0.01,
       "TemplateCount": 359,
       "LabelCount": 7
     },
     "cloud-1592x896-current|subStat3": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.96,
       "MinMargin": 0,
       "TemplateCount": 360,
       "LabelCount": 7
     },
     "cloud-1592x896-current|subStat4": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.96,
       "MinMargin": 0,
       "TemplateCount": 360,
@@ -198860,7 +198860,7 @@
       "LabelCount": 1
     },
     "cloud-1440x808-current|mainStat": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.96,
       "MinMargin": 0,
       "TemplateCount": 360,
@@ -198874,28 +198874,28 @@
       "LabelCount": 30
     },
     "cloud-1440x808-current|subStat1": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.95,
       "MinMargin": 0.01,
       "TemplateCount": 360,
       "LabelCount": 7
     },
     "cloud-1440x808-current|subStat2": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.94,
       "MinMargin": 0,
       "TemplateCount": 360,
       "LabelCount": 7
     },
     "cloud-1440x808-current|subStat3": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.94,
       "MinMargin": 0.01,
       "TemplateCount": 360,
       "LabelCount": 7
     },
     "cloud-1440x808-current|subStat4": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.92,
       "MinMargin": 0,
       "TemplateCount": 360,
@@ -198909,7 +198909,7 @@
       "LabelCount": 1
     },
     "cloud-1920x1080-current|mainStat": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.95,
       "MinMargin": 0,
       "TemplateCount": 360,
@@ -198923,28 +198923,28 @@
       "LabelCount": 30
     },
     "cloud-1920x1080-current|subStat1": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.94,
       "MinMargin": 0,
       "TemplateCount": 360,
       "LabelCount": 7
     },
     "cloud-1920x1080-current|subStat2": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.93,
       "MinMargin": 0,
       "TemplateCount": 360,
       "LabelCount": 7
     },
     "cloud-1920x1080-current|subStat3": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.91,
       "MinMargin": 0.01,
       "TemplateCount": 360,
       "LabelCount": 7
     },
     "cloud-1920x1080-current|subStat4": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.94,
       "MinMargin": 0,
       "TemplateCount": 360,
@@ -198960,7 +198960,7 @@
       "LabelCount": 1
     },
     "local-1-78-dpi-current|mainStat": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.01,
       "TemplateCount": 73,
@@ -198974,28 +198974,28 @@
       "LabelCount": 33
     },
     "local-1-78-dpi-current|subStat1": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 118,
       "LabelCount": 7
     },
     "local-1-78-dpi-current|subStat2": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 104,
       "LabelCount": 7
     },
     "local-1-78-dpi-current|subStat3": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 119,
       "LabelCount": 7
     },
     "local-1-78-dpi-current|subStat4": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.99,
       "MinMargin": 0.02,
       "TemplateCount": 103,
@@ -199009,7 +199009,7 @@
       "LabelCount": 1
     },
     "cloud-1-78-dpi-current|mainStat": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.96,
       "MinMargin": 0,
       "TemplateCount": 1078,
@@ -199023,28 +199023,28 @@
       "LabelCount": 30
     },
     "cloud-1-78-dpi-current|subStat1": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.96,
       "MinMargin": 0.01,
       "TemplateCount": 1079,
       "LabelCount": 7
     },
     "cloud-1-78-dpi-current|subStat2": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.95,
       "MinMargin": 0.01,
       "TemplateCount": 1079,
       "LabelCount": 7
     },
     "cloud-1-78-dpi-current|subStat3": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.96,
       "MinMargin": 0.01,
       "TemplateCount": 1080,
       "LabelCount": 7
     },
     "cloud-1-78-dpi-current|subStat4": {
-      "AssistEnabled": true,
+      "AssistEnabled": false,
       "MinScore": 0.96,
       "MinMargin": 0,
       "TemplateCount": 1080,

@@ -22,17 +22,17 @@ public sealed class VisualPreflightException : InvalidOperationException, IScann
     };
     public string Title => Code switch
     {
-        "capture_failed" => "无法读取游戏画面",
-        "inventory_screen_unreadable" => "驱动盘仓库画面无法确认",
-        "unsupported_display_layout" => "当前显示布局不受支持",
-        _ => "未识别到驱动盘仓库"
+        "capture_failed" => "게임 화면을 읽을 수 없습니다",
+        "inventory_screen_unreadable" => "드라이브 디스크 창고 화면을 확인할 수 없습니다",
+        "unsupported_display_layout" => "현재 표시 배율은 지원하지 않습니다",
+        _ => "드라이브 디스크 창고를 찾지 못했습니다"
     };
     public string Remedy => Code switch
     {
-        "capture_failed" => "请保持游戏可见且未最小化，并关闭遮挡窗口后重试。",
-        "inventory_screen_unreadable" => "已检测到部分仓库证据，但标题和布局无法同时确认；请关闭遮挡并保持仓库界面完整可见。",
-        "unsupported_display_layout" => "请切换为 16:9 窗口模式（如 1920×1080 或 1280×720），避免 16:10 或带鱼屏比例后重试。",
-        _ => "请确认游戏为简体中文并打开背包中的驱动盘页面后重试。"
+        "capture_failed" => "게임을 최소화하지 말고 화면에 보이게 둔 뒤, 가리는 창을 닫고 다시 시도하세요.",
+        "inventory_screen_unreadable" => "창고 일부는 감지했지만 제목과 배치를 함께 확인하지 못했습니다. 가리는 것을 닫고 창고 화면이 전체 보이게 한 뒤 다시 시도하세요.",
+        "unsupported_display_layout" => "16:9 창 모드(예: 1920×1080 또는 1280×720)로 바꾸고 16:10이나 울트라와이드 비율은 피한 뒤 다시 시도하세요.",
+        _ => "게임을 한국어로 설정하고 가방의 드라이브 디스크 화면을 연 뒤 다시 시도하세요."
     };
     public bool Retryable => true;
     public IReadOnlyDictionary<string, object?> DiagnosticDetails { get; }
