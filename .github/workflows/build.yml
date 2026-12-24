@@ -12,6 +12,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: Download Korean OCR model
+        run: |
+          curl -L -o Resources/models/PP-OCRv5_mobile_rec_infer.onnx "https://huggingface.co/PaddleOcrNet/PaddleOcrNet-models/resolve/main/korean_PP-OCRv5_mobile_rec.onnx?download=true"
       - name: Build scanner
         run: dotnet build ZZZ-Scanner.Next.csproj -c Release
       - name: Build regression tests
