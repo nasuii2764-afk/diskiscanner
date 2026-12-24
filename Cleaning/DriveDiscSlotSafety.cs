@@ -47,7 +47,7 @@ public static class DriveDiscSlotSafety
         {
             ValidateFixedSlotValue(item, mainStat, mainValue, issues);
         }
-        else if (item.Slot is >= 4 and <= 6 && mainStat is "生命值" or "攻击力" or "防御力"
+        else if (item.Slot is >= 4 and <= 6 && mainStat is "HP" or "공격력" or "방어력"
             && !IsPercentValue(mainValue))
         {
             issues.Add(new DriveDiscSlotSafetyIssue(SlotMainStatViolation, $"{item.Slot}号位的{mainStat}应为百分比。"));
@@ -77,9 +77,9 @@ public static class DriveDiscSlotSafety
     {
         var expectedStat = item.Slot switch
         {
-            1 => "生命值",
-            2 => "攻击力",
-            3 => "防御力",
+            1 => "HP",
+            2 => "공격력",
+            3 => "방어력",
             _ => ""
         };
         if (!string.Equals(mainStat, expectedStat, StringComparison.OrdinalIgnoreCase))
@@ -107,12 +107,12 @@ public static class DriveDiscSlotSafety
         var percent = IsPercentValue(mainValue);
         slot = mainStat switch
         {
-            "生命值" when !percent => 1,
-            "攻击力" when !percent => 2,
-            "防御力" when !percent => 3,
-            "暴击率" or "暴击伤害" or "异常精通" => 4,
-            "穿透率" or "物理伤害加成" or "火属性伤害加成" or "冰属性伤害加成" or "电属性伤害加成" or "以太伤害加成" or "风属性伤害加成" => 5,
-            "能量自动回复" or "异常掌控" or "冲击力" => 6,
+            "HP" when !percent => 1,
+            "공격력" when !percent => 2,
+            "방어력" when !percent => 3,
+            "치명타 확률" or "치명타 피해" or "이상 마스터리" => 4,
+            "관통률" or "물리 피해 보너스" or "불 속성 피해 보너스" or "얼음 속성 피해 보너스" or "전기 속성 피해 보너스" or "에테르 피해 보너스" or "바람 속성 피해 보너스" => 5,
+            "에너지 자동 회복" or "이상 장악력" or "충격력" => 6,
             _ => 0
         };
 

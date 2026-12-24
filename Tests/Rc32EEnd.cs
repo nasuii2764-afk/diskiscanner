@@ -137,7 +137,7 @@ internal static partial class Program
         var record = SampleDisc(1);
         var alternate = SampleDisc(1);
         var conflict = scenario.StartsWith("conflict", StringComparison.Ordinal);
-        if (conflict) alternate.Name = "自由蓝调";
+        if (conflict) alternate.Name = "자유의 블루스";
         var tail = scenario switch
         {
             "torn-tail" or "conflict-torn-tail" => "{",

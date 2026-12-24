@@ -648,11 +648,11 @@ internal static partial class Program
         };
         var openCvBaseline = new[]
         {
-            new OcrResult(0.90290445f, "呼啸沙龙[1]"),
+            new OcrResult(0.90290445f, "울부짖는 살롱[1]"),
             new OcrResult(0.9952606f, "等级15/15"),
-            new OcrResult(0.9990817f, "生命值"),
+            new OcrResult(0.9990817f, "HP"),
             new OcrResult(0.9960429f, "2200"),
-            new OcrResult(0.9936991f, "攻击力+2"),
+            new OcrResult(0.9936991f, "공격력+2"),
             new OcrResult(0.980103f, "9%")
         };
 
@@ -811,17 +811,17 @@ internal static partial class Program
         var cleaner = new DriveDiscCleaner(WikiData.Load());
         var core = new List<OcrResult>
         {
-            new(1, "呼啸沙龙[1]"),
+            new(1, "울부짖는 살롱[1]"),
             new(1, "等级12/15"),
-            new(1, "生命值"),
+            new(1, "HP"),
             new(1, "1870")
         };
         var substats = new[]
         {
-            ("暴击率", "2.4%"),
-            ("攻击力", "19"),
-            ("生命值", "112"),
-            ("暴击伤害", "4.8%")
+            ("치명타 확률", "2.4%"),
+            ("공격력", "19"),
+            ("HP", "112"),
+            ("치명타 피해", "4.8%")
         };
 
         for (var count = 0; count <= substats.Length; count++)
@@ -847,7 +847,7 @@ internal static partial class Program
         var wikiData = WikiData.Load();
         var cleaner = new DriveDiscCleaner(wikiData);
 
-        foreach (var name in new[] { "棘刺玫瑰", "谶羽之誓", "星之碑", "赤翼夜曲" })
+        foreach (var name in new[] { "가시 돋친 장미", "깃털에 얽힌 맹세", "별의 비석", "붉은 날개의 야상곡" })
         {
             AssertTrue(wikiData.DiscCatalog.Sets.Any(set => set.Name == name),
                 $"Expected the drive disc catalog to contain {name}.");
@@ -856,7 +856,7 @@ internal static partial class Program
             [
                 new OcrResult(1, $"{name}[1]"),
                 new OcrResult(1, "等级15/15"),
-                new OcrResult(1, "生命值"),
+                new OcrResult(1, "HP"),
                 new OcrResult(1, "2200")
             ]);
 
@@ -882,22 +882,22 @@ internal static partial class Program
         {
             var export = cleaner.Clean(1, testCase.Rarity,
             [
-                new OcrResult(1, "呼啸沙龙[5]"),
+                new OcrResult(1, "울부짖는 살롱[5]"),
                 new OcrResult(1, $"等级{testCase.MaxLevel:D2}/{testCase.MaxLevel:D2}"),
-                new OcrResult(1, "风属性伤害加成"),
+                new OcrResult(1, "바람 속성 피해 보너스"),
                 new OcrResult(1, testCase.Value)
             ]);
 
             AssertEqual(5, export.Slot);
-            AssertEqual("风属性伤害加成", export.MainStat.Single().Key);
+            AssertEqual("바람 속성 피해 보너스", export.MainStat.Single().Key);
             AssertEqual(testCase.Value, (string)export.MainStat.Single().Value);
         }
 
         var inferred = cleaner.Clean(2, "S",
         [
-            new OcrResult(1, "呼啸沙龙"),
+            new OcrResult(1, "울부짖는 살롱"),
             new OcrResult(1, "等级15/15"),
-            new OcrResult(1, "风属性伤害加成"),
+            new OcrResult(1, "바람 속성 피해 보너스"),
             new OcrResult(1, "30%")
         ]);
         AssertEqual(5, inferred.Slot);
@@ -910,7 +910,7 @@ internal static partial class Program
                 Rarity = "S",
                 Level = 15,
                 MaxLevel = 15,
-                MainStat = new Dictionary<string, object> { ["风属性伤害加成"] = "30%" }
+                MainStat = new Dictionary<string, object> { ["바람 속성 피해 보너스"] = "30%" }
             };
             var issues = DriveDiscSlotSafety.Validate(invalid, wikiData.StatRules);
             AssertTrue(issues.Any(issue => issue.Code == DriveDiscSlotSafety.SlotMainStatViolation),
@@ -930,7 +930,7 @@ internal static partial class Program
             {
                 foreach (var candidate in candidates)
                 {
-                    var requiresPercent = slot >= 4 && candidate is "生命值" or "攻击力" or "防御力";
+                    var requiresPercent = slot >= 4 && candidate is "HP" or "공격력" or "방어력";
                     var hasRule = requiresPercent
                         ? values.ContainsKey($"{candidate}%")
                         : values.ContainsKey(candidate) || values.ContainsKey($"{candidate}%");
@@ -971,7 +971,7 @@ internal static partial class Program
                 .ToArray();
             var requiredLabels = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase)
             {
-                ["mainStat"] = ["攻击力", "风属性伤害加成"]
+                ["mainStat"] = ["공격력", "바람 속성 피해 보너스"]
             };
 
             SaveIndex(includeWindInRequestedProfile: false);
@@ -989,7 +989,7 @@ internal static partial class Program
             AssertEqual("template_label_coverage_incomplete", guardedPlan.Decisions.Single(decision => decision.FieldKey == "mainStat").Reason);
             AssertEqual("fast", guardedPlan.Decisions.Single(decision => decision.FieldKey == "level").Source);
             AssertTrue(logs.Any(line => line.Contains("FAST_OCR_TEMPLATE_COVERAGE", StringComparison.Ordinal)
-                && line.Contains("missingLabels=风属性伤害加成", StringComparison.Ordinal)),
+                && line.Contains("missingLabels=바람 속성 피해 보너스", StringComparison.Ordinal)),
                 "Expected startup coverage diagnostics to name the missing wind label.");
 
             SaveIndex(includeWindInRequestedProfile: true);
@@ -1004,19 +1004,19 @@ internal static partial class Program
             AssertEqual(0, completePlan.PpOcrIndices.Length);
             var mainStatDecision = completePlan.Decisions.Single(decision => decision.FieldKey == "mainStat");
             AssertEqual("fast", mainStatDecision.Source);
-            AssertEqual("攻击力", mainStatDecision.FastLabel);
+            AssertEqual("공격력", mainStatDecision.FastLabel);
 
             void SaveIndex(bool includeWindInRequestedProfile)
             {
                 var templates = new List<FastOcrTemplate>
                 {
-                    Template("mainStat", "攻击力", requestedProfile, mainStatBits),
-                    Template("mainStat", "风属性伤害加成", otherProfile, alternateBits),
+                    Template("mainStat", "공격력", requestedProfile, mainStatBits),
+                    Template("mainStat", "바람 속성 피해 보너스", otherProfile, alternateBits),
                     Template("level", "15/15", requestedProfile, levelBits)
                 };
                 if (includeWindInRequestedProfile)
                 {
-                    templates.Add(Template("mainStat", "风属性伤害加成", requestedProfile, alternateBits));
+                    templates.Add(Template("mainStat", "바람 속성 피해 보너스", requestedProfile, alternateBits));
                 }
 
                 new FastOcrTemplateIndex
@@ -1051,18 +1051,18 @@ internal static partial class Program
         var item = new Dictionary<string, object?>
         {
             ["序号"] = 9999,
-            ["名称"] = "呼啸沙龙",
+            ["名称"] = "울부짖는 살롱",
             ["槽位"] = 6,
             ["品质"] = "S",
             ["等级"] = 15,
             ["最大等级"] = 15,
-            ["主属性"] = new Dictionary<string, object?> { ["攻击力"] = "30%" },
+            ["主属性"] = new Dictionary<string, object?> { ["공격력"] = "30%" },
             ["副属性"] = new object[]
             {
-                new Dictionary<string, object?> { ["暴击率"] = "7.2%" },
-                new Dictionary<string, object?> { ["暴击伤害"] = "14.4%" },
-                new Dictionary<string, object?> { ["攻击力"] = 57 },
-                new Dictionary<string, object?> { ["异常精通"] = 36 }
+                new Dictionary<string, object?> { ["치명타 확률"] = "7.2%" },
+                new Dictionary<string, object?> { ["치명타 피해"] = "14.4%" },
+                new Dictionary<string, object?> { ["공격력"] = 57 },
+                new Dictionary<string, object?> { ["이상 마스터리"] = 36 }
             }
         };
         var items = Enumerable.Range(1, 9999)
@@ -1179,22 +1179,22 @@ internal static partial class Program
         var cleaner = new DriveDiscCleaner(WikiData.Load());
         var export = cleaner.Clean(512, "S",
         [
-            new OcrResult(1, "自由蓝调[3]"),
+            new OcrResult(1, "자유의 블루스[3]"),
             new OcrResult(1, "等级04/15"),
-            new OcrResult(1, "防御力"),
+            new OcrResult(1, "방어력"),
             new OcrResult(1, "82"),
-            new OcrResult(1, "防御力"),
+            new OcrResult(1, "방어력"),
             new OcrResult(1, "4.8%"),
-            new OcrResult(1, "异常精通"),
+            new OcrResult(1, "이상 마스터리"),
             new OcrResult(1, "9"),
-            new OcrResult(1, "生命值"),
+            new OcrResult(1, "HP"),
             new OcrResult(1, "112"),
-            new OcrResult(1, "生命值"),
+            new OcrResult(1, "HP"),
             new OcrResult(1, "3%")
         ]);
 
         AssertEqual(3, export.Slot);
-        AssertEqual("防御力", export.MainStat.Single().Key);
+        AssertEqual("방어력", export.MainStat.Single().Key);
         AssertEqual(83f, (float)export.MainStat.Single().Value);
         return Task.CompletedTask;
     }
@@ -2946,7 +2946,7 @@ internal static partial class Program
             ]);
             File.WriteAllText(
                 Path.Combine(scanDirectory, "export.partial.json"),
-                "[{\"序号\":1,\"名称\":\"啄木鸟电音\",\"槽位\":1,\"品质\":\"S\",\"等级\":15,\"最大等级\":15,\"主属性\":{\"生命值\":2200},\"副属性\":[]}]");
+                "[{\"序号\":1,\"名称\":\"딱따구리 일렉트로\",\"槽位\":1,\"品质\":\"S\",\"等级\":15,\"最大等级\":15,\"主属性\":{\"HP\":2200},\"副属性\":[]}]");
             File.WriteAllText(Path.Combine(scanDirectory, "0002.non15.txt"), "level=12");
             File.WriteAllText(
                 Path.Combine(scanDirectory, "scan-once-result.json"),
@@ -3023,7 +3023,7 @@ internal static partial class Program
             AssertTrue(overshotOutput.Contains("current.overlap_confirmed_two_row_accept_count=1", StringComparison.Ordinal));
             AssertTrue(overshotOutput.Contains("acceptance.strict_one_way_scroll=fail", StringComparison.Ordinal));
 
-            const string identicalExport = "[{\"序号\":1,\"名称\":\"啄木鸟电音\",\"槽位\":1,\"品质\":\"S\",\"等级\":15,\"最大等级\":15,\"主属性\":{\"生命值\":2200},\"副属性\":[]},{\"序号\":2,\"名称\":\"啄木鸟电音\",\"槽位\":1,\"品质\":\"S\",\"等级\":15,\"最大等级\":15,\"主属性\":{\"生命值\":2200},\"副属性\":[]}]";
+            const string identicalExport = "[{\"序号\":1,\"名称\":\"딱따구리 일렉트로\",\"槽位\":1,\"品质\":\"S\",\"等级\":15,\"最大等级\":15,\"主属性\":{\"HP\":2200},\"副属性\":[]},{\"序号\":2,\"名称\":\"딱따구리 일렉트로\",\"槽位\":1,\"品质\":\"S\",\"等级\":15,\"最大等级\":15,\"主属性\":{\"HP\":2200},\"副属性\":[]}]";
             File.WriteAllText(Path.Combine(scanDirectory, "export.json"), identicalExport);
             File.WriteAllLines(Path.Combine(scanDirectory, "scan.log"),
             [

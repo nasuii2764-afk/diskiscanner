@@ -30,11 +30,11 @@ internal static partial class Program
             ("variable0",0,"7.5%",4,true)
         })
         {
-            var fields = Fields($"呼啸沙龙[{slot}]", $"{level}/15", "生命值", value, "攻击力", "19");
+            var fields = Fields($"울부짖는 살롱[{slot}]", $"{level}/15", "HP", value, "공격력", "19");
             var item = SampleDisc(1);
             item.Level = level;
             item.Slot = slot;
-            item.MainStat["生命值"] = slot == 1 ? int.Parse(value) : value;
+            item.MainStat["HP"] = slot == 1 ? int.Parse(value) : value;
             var expected = valid ? "accept" : "review";
             Check("OCR-01/clean/" + id, expected, Read(() => cleaner.Clean(1, "S", fields)));
             Check("OCR-01/recover/" + id, expected,
@@ -51,23 +51,23 @@ internal static partial class Program
             ("space",0,1,": 550","review"), ("sign",0,1,":+550","review")
         })
         {
-            var fields = Fields($"呼啸沙龙[{slot}]", $"{level:00}/15", "生命值", raw, "攻击力", "19");
+            var fields = Fields($"울부짖는 살롱[{slot}]", $"{level:00}/15", "HP", raw, "공격력", "19");
             DriveDiscExport? cleaned = null;
             try { cleaned = cleaner.Clean(1,"S",fields); }
             catch (InvalidDataException) { }
-            Check("OCR-02/main/" + id, expected, cleaned?.MainStat["生命值"].ToString() ?? "review");
+            Check("OCR-02/main/" + id, expected, cleaned?.MainStat["HP"].ToString() ?? "review");
             if (cleaned is not null)
             {
                 var saved = RecoveredDisc.Read(JsonSerializer.SerializeToElement(cleaned, JsonDefaults.Wire), 0);
-                AssertEqual(expected, saved.MainStat["生命值"].ToString()!);
+                AssertEqual(expected, saved.MainStat["HP"].ToString()!);
             }
         }
         foreach (var (id, slot, value) in new[] { ("flat",1,":2200"), ("ratio",4,"：30%"), ("sub",1,":2.4%") })
         {
             var item = SampleDisc(1);
             item.Slot = slot;
-            if (id == "sub") item.SubStats[0] = new() { ["暴击率"] = value };
-            else item.MainStat["生命值"] = value;
+            if (id == "sub") item.SubStats[0] = new() { ["치명타 확률"] = value };
+            else item.MainStat["HP"] = value;
             Check("OCR-02/raw-recovery/" + id, "review",
                 Read(() => RecoveredDisc.Read(JsonSerializer.SerializeToElement(item, JsonDefaults.Wire), 0)));
         }
@@ -90,7 +90,7 @@ internal static partial class Program
                 using var capture = new ScanController.DiscCapture(2,"S",new Bitmap(1,1),new Rectangle[6],kind,new(1,2),expectedOrdinal:2);
                 var slot = id.StartsWith("ratio5") ? 5 : id.StartsWith("ratio6") ? 6 : id.StartsWith("ratio") ? 4 : 1;
                 var level = id == "colon0" ? 0 : id == "colon3" ? 3 : 12;
-                var fields = Fields($"呼啸沙龙[{slot}]",$"{level:00}/15","生命值",panel,"攻击力","");
+                var fields = Fields($"울부짖는 살롱[{slot}]",$"{level:00}/15","HP",panel,"공격력","");
                 ScanController.OcrWorkResult stop;
                 try { stop = ScanController.ConfirmLevelStop(capture,fields,new(level,15),new(1,check)); }
                 catch (InvalidDataException) { Check("OCR-01/stop/" + id, expected, "review"); return; }
@@ -100,33 +100,33 @@ internal static partial class Program
 
         foreach (var (id, stat, value, expected) in new[]
         {
-            ("split","攻击力","1/9","review"), ("plain","攻击力","19","19"),
-            ("prefix-full","生命值+1","：224","224"), ("prefix","生命值+1",":224","224"),
-            ("inside","生命值+1","2:24","review"), ("double","生命值+1","::224","review"),
-            ("suffix","生命值+1","224:","review"), ("bad-value","生命值+1",":225","review"),
-            ("text","生命值+1","值224","review"), ("unit-conflict","生命值+1",":224%","review"),
-            ("decimal","暴击率","2,40%","2.4%"), ("title","套装效果","","none"),
-            ("title-with-value","套装效果","19","review"), ("partial-title","攻击力效果","19","review"),
-            ("blank","攻击力","","review"), ("unit","攻击力","19%","review")
+            ("split","공격력","1/9","review"), ("plain","공격력","19","19"),
+            ("prefix-full","HP+1","：224","224"), ("prefix","HP+1",":224","224"),
+            ("inside","HP+1","2:24","review"), ("double","HP+1","::224","review"),
+            ("suffix","HP+1","224:","review"), ("bad-value","HP+1",":225","review"),
+            ("text","HP+1","值224","review"), ("unit-conflict","HP+1",":224%","review"),
+            ("decimal","치명타 확률","2,40%","2.4%"), ("title","套装效果","","none"),
+            ("title-with-value","套装效果","19","review"), ("partial-title","공격력效果","19","review"),
+            ("blank","공격력","","review"), ("unit","공격력","19%","review")
         })
         {
-            var fields = stat == "生命值+1"
-                ? Fields("呼啸沙龙[2]","15/15","攻击力","316","防御力","15",stat,value)
-                : Fields("呼啸沙龙[1]","15/15","生命值","2200","防御力","15",stat,value);
+            var fields = stat == "HP+1"
+                ? Fields("울부짖는 살롱[2]","15/15","공격력","316","방어력","15",stat,value)
+                : Fields("울부짖는 살롱[1]","15/15","HP","2200","방어력","15",stat,value);
             string actual;
             try
             {
                 var item = cleaner.Clean(1,"S",fields);
-                AssertEqual("15",item.SubStats.First()["防御力"].ToString()!);
+                AssertEqual("15",item.SubStats.First()["방어력"].ToString()!);
                 if (item.SubStats.Count > 1) AssertEqual(stat.Split('+')[0],item.SubStats.Last().Single().Key);
                 actual = item.SubStats.Count == 1 ? "none" : item.SubStats.Last().Single().Value.ToString()!;
             }
             catch (InvalidDataException) { actual = "review"; }
             Check("OCR-02/" + id,expected,actual);
         }
-        foreach (var (name, expected) in new[] { ("甲甲甲甲","review"), ("呼啸沙龙","呼啸沙龙"), ("雾中奏鸣曲","雾中奏鸣曲") })
+        foreach (var (name, expected) in new[] { ("甲甲甲甲","review"), ("울부짖는 살롱","울부짖는 살롱"), ("雾中奏鸣曲","雾中奏鸣曲") })
         {
-            var fields = Fields(name+"[1]","15/15","生命值","2200","攻击力","19");
+            var fields = Fields(name+"[1]","15/15","HP","2200","공격력","19");
             string actual;
             try
             {
@@ -171,8 +171,8 @@ internal static partial class Program
         ScanController.OcrWorkResult Success(int index, bool repeat = false)
         {
             var disc = SampleDisc(index);
-            disc.Name = new[] { "呼啸沙龙", "啄木鸟电音", "流光咏叹", "混沌爵士", "极地重金属", "炎狱重金属" }[index-1];
-            if (repeat) disc.Name = "自由蓝调";
+            disc.Name = new[] { "울부짖는 살롱", "딱따구리 일렉트로", "流光咏叹", "카오스 재즈", "극지 메탈", "불지옥 메탈" }[index-1];
+            if (repeat) disc.Name = "자유의 블루스";
             return ScanController.OcrWorkResult.Success(index,disc,kind,null,new(1,index));
         }
 
@@ -191,7 +191,7 @@ internal static partial class Program
             var outcome = ScanOutcome.Decide(counters.StopReason,false,true,true,queued,counters.Completed,
                 counters.Failed,0,counters.StopAfterIndex,level,queued == counters.Completed && counters.Failed == 0);
             AssertEqual(outcome.Code == "",outcome.InventoryComplete);
-            AssertTrue(results.All(d=>d.Name != "自由蓝调"));
+            AssertTrue(results.All(d=>d.Name != "자유의 블루스"));
             var saved = results.Count == 0 ? "" : string.Join(",",ScanCheckpoint.ReadJournal(dir).Select(d=>d.Index));
             AssertEqual(string.Join(",",results.Select(d=>d.Index).Order()),saved);
             return (outcome.Code,saved,counters.HealthEpoch);

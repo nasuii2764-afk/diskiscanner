@@ -22,11 +22,11 @@ internal static class OcrRuntimeSmoke
 
     private static readonly ExpectedResult[] ExpectedResults =
     {
-        new(0.90290445f, "呼啸沙龙[1]"),
+        new(0.90290445f, "울부짖는 살롱[1]"),
         new(0.9952606f, "等级15/15"),
-        new(0.9990817f, "生命值"),
+        new(0.9990817f, "HP"),
         new(0.9960429f, "2200"),
-        new(0.9936991f, "攻击力+2"),
+        new(0.9936991f, "공격력+2"),
         new(0.980103f, "9%")
     };
 

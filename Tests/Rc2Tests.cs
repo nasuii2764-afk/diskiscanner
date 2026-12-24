@@ -69,7 +69,7 @@ internal static partial class Program
         AssertEqual(1, received[0]!.Index);
         AssertTrue(received[1] is null);
         AssertEqual(3, received[2]!.Index);
-        AssertEqual("呼啸沙龙", received[2]!.Name);
+        AssertEqual("울부짖는 살롱", received[2]!.Name);
         AssertEqual(received[0]!.RawOcr, received[2]!.RawOcr);
         return WithRc21Dir(dir => CommitMixedOcr(dir, received));
     }

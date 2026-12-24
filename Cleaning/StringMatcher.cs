@@ -21,7 +21,7 @@ public static class StringMatcher
             return text.Trim();
         }
 
-        return string.Concat(text.Where(c => IsChinese(c) || char.IsDigit(c))).Trim();
+        return string.Concat(text.Where(c => IsCjk(c) || char.IsDigit(c))).Trim();
     }
 
     public static MatchResult BestMatch(IEnumerable<string> candidates, string text, float factor = 0.45f, bool requireUnique = false)
@@ -64,9 +64,11 @@ public static class StringMatcher
             .Trim();
     }
 
-    private static bool IsChinese(char c)
+    private static bool IsCjk(char c)
     {
-        return c is >= '\u4E00' and <= '\u9FFF' or >= '\u3400' and <= '\u4DBF';
+        return c is >= '\u4E00' and <= '\u9FFF' or >= '\u3400' and <= '\u4DBF'
+            or >= '\uAC00' and <= '\uD7AF' or >= '\u1100' and <= '\u11FF'
+            or >= '\u3130' and <= '\u318F';
     }
 
     private static int LevenshteinDistance(string source, string target)

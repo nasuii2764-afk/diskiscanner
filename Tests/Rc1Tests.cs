@@ -85,13 +85,13 @@ internal static partial class Program
         var name = wiki.DiscCatalog.Sets.First().Name;
         bool Match(string label, string level, string stat, float confidence = 1) =>
             WarehouseRecovery.MatchesDisc(wiki, [new(confidence, label), new(1, level), new(1, stat)]);
-        AssertTrue(Match(name + "[1]", "15/15", "生命值"));
-        AssertTrue(Match("纖羽之誓[5]", "等级15/15", "电属性伤害加成", .82f));
-        AssertTrue(!Match(name + "[1]", "16/15", "生命值"));
-        AssertTrue(!Match(name + "[1]", "15/15", "暴击率"));
-        AssertTrue(!Match(name + "[1]", "15/15", "生命值", .4f));
-        AssertTrue(!Match("識羽之哲[1]", "等级15/15", "生命值", .769f));
-        AssertTrue(!Match("未知套装[1]", "15/15", "生命值"));
+        AssertTrue(Match(name + "[1]", "15/15", "HP"));
+        AssertTrue(Match("纖羽之誓[5]", "等级15/15", "전기 속성 피해 보너스", .82f));
+        AssertTrue(!Match(name + "[1]", "16/15", "HP"));
+        AssertTrue(!Match(name + "[1]", "15/15", "치명타 확률"));
+        AssertTrue(!Match(name + "[1]", "15/15", "HP", .4f));
+        AssertTrue(!Match("識羽之哲[1]", "等级15/15", "HP", .769f));
+        AssertTrue(!Match("未知套装[1]", "15/15", "HP"));
         AssertTrue(WarehouseRecovery.WrongCategory("音擎仓库[200/2000]"));
         return Task.CompletedTask;
     }

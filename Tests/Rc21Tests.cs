@@ -139,8 +139,8 @@ internal static partial class Program
                 continue;
             }
             var item = SampleDisc(i);
-            if (i == 4) item.Name = "自由蓝调";
-            if (i == 2 && scenario == "level" || i == 3 && scenario == "missing") item.Name = "赤翼夜曲";
+            if (i == 4) item.Name = "자유의 블루스";
+            if (i == 2 && scenario == "level" || i == 3 && scenario == "missing") item.Name = "붉은 날개의 야상곡";
             if (i == 3 && options.StopAtNonLevel15) item.Level = 9;
             queue.Add(ScanController.OcrWorkResult.Success(i,item,TargetVerificationKind.ChangedText,null,pos));
         }
@@ -196,7 +196,7 @@ internal static partial class Program
         var cleaner = new DriveDiscCleaner(WikiData.Load());
         foreach (var bad in new[] { "99/15", "15/12", "15/5", "15/1", "12/12", "09/09", "1515" })
             AssertThrows<InvalidDataException>(() => cleaner.Clean(1, "S",
-                [new(1,"呼啸沙龙[1]"),new(1,bad),new(1,"生命值"),new(1,"2200")]));
+                [new(1,"울부짖는 살롱[1]"),new(1,bad),new(1,"HP"),new(1,"2200")]));
         return Task.CompletedTask;
     }
 
@@ -217,7 +217,7 @@ internal static partial class Program
         if (scenario != "no-journal")
             File.WriteAllLines(journal, items.Select(i => JsonSerializer.Serialize(i, JsonDefaults.Wire)));
         if (scenario is "broken-journal" or "broken-both") File.AppendAllText(journal, "{broken}\n");
-        if (scenario == "conflict") items[0].Name = "自由蓝调";
+        if (scenario == "conflict") items[0].Name = "자유의 블루스";
         if (scenario == "bad-level") items[0].Level = 8;
         if (scenario == "broken-both") File.WriteAllText(snapshot,"[");
         else if (scenario != "no-snapshot") ScanCheckpoint.SaveAtomic(snapshot, items);
@@ -261,7 +261,7 @@ internal static partial class Program
         lines.Add($"[2026-12-21T00:00:03Z] EVENT #8 SCAN_TERMINAL: visited=2, queued={count}, completed={count}, failed=0, partial=False, terminationCode=, exportFile=export.json");
         File.WriteAllLines(Path.Combine(dir,"scan.log"),lines);
         var other = SampleDisc(2);
-        other.Name = "自由蓝调";
+        other.Name = "자유의 블루스";
         ScanCheckpoint.SaveAtomic(Path.Combine(dir,"export.json"), filtered ? [SampleDisc(1)] : [SampleDisc(1),other]);
         using var sink = new StringWriter();
         var original = Console.Out;
@@ -295,7 +295,7 @@ internal static partial class Program
         else
         {
             var other = SampleDisc(defect == "index" ? 1 : 2);
-            other.Name = "自由蓝调";
+            other.Name = "자유의 블루스";
             ScanCheckpoint.SaveAtomic(Path.Combine(dir, defect == "file" ? "export.partial.json" : "export.json"), [SampleDisc(1), other]);
         }
         var original = Console.Out;

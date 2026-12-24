@@ -55,8 +55,8 @@ internal static class EndSchedule
         void Publish(int index) => results.Add(ScanController.OcrWorkResult.Success(index, new DriveDiscExport
         {
             Index = index, Slot = 1, Level = 15, MaxLevel = 15, Rarity = "S",
-            Name = index == 1 ? "自由蓝调" : "啄木鸟电音",
-            MainStat = new() { ["生命值"] = 2200 }, SubStats = [new() { ["暴击率"] = "2.4%" }]
+            Name = index == 1 ? "자유의 블루스" : "딱따구리 일렉트로",
+            MainStat = new() { ["HP"] = 2200 }, SubStats = [new() { ["치명타 확률"] = "2.4%" }]
         }, TargetVerificationKind.ChangedText, position: new(1, index)));
 
         if (scenario == "before-first")
@@ -198,7 +198,7 @@ internal static class EndSchedule
         if (Normalize(committed) != content || (web != null && Normalize(web.Items) != content))
             throw new InvalidDataException("Journal, export and streamed items disagree");
         foreach (var disc in records)
-            if ((disc.Index, disc.Name) is not ((1, "自由蓝调") or (2, "啄木鸟电音")))
+            if ((disc.Index, disc.Name) is not ((1, "자유의 블루스") or (2, "딱따구리 일렉트로")))
                 throw new InvalidDataException("Unexpected disc identity");
         var index = string.Join(",", records.Select(item => item.Index));
         var log = File.ReadAllText(Path.Combine(dir, "scan.log"));

@@ -339,13 +339,13 @@ public sealed partial class ScanController
                 var slot = fault == Fault.FilterBetweenTwins && id == 4 ? 2 : id;
                 var item = new DriveDiscExport
                 {
-                    Index = capture.Index, Name = "啄木鸟电音", Slot = slot, Rarity = "S", Level = 15,
+                    Index = capture.Index, Name = "딱따구리 일렉트로", Slot = slot, Rarity = "S", Level = 15,
                     MaxLevel = 15, MainStat = slot switch
                     {
-                        1 => new() { ["生命值"] = 2200 }, 2 => new() { ["攻击力"] = 316 },
-                        3 => new() { ["防御力"] = 184 }, _ => new() { ["暴击率"] = "24%" }
+                        1 => new() { ["HP"] = 2200 }, 2 => new() { ["공격력"] = 316 },
+                        3 => new() { ["방어력"] = 184 }, _ => new() { ["치명타 확률"] = "24%" }
                     },
-                    SubStats = [new() { ["穿透值"] = 18 }, new() { ["异常精通"] = 18 }, new() { ["暴击伤害"] = "9.6%" }, new() { ["攻击力"] = "6%" }]
+                    SubStats = [new() { ["관통 수치"] = 18 }, new() { ["이상 마스터리"] = 18 }, new() { ["치명타 피해"] = "9.6%" }, new() { ["공격력"] = "6%" }]
                 };
                 RecoveredDisc.Read(JsonSerializer.SerializeToElement(item),0);
                 captures.Insert(0, $"{capture.Position?.Column}>{id}");

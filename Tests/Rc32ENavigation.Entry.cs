@@ -360,8 +360,8 @@ public sealed partial class ScanController
         // The short warehouse has 45 distinct items. At level 15 each item
         // has four visible stats and eight rolls. Larger scenes repeat this
         // pattern at different positions, never in adjacent cells.
-        string[] sets = ["自由蓝调","震星迪斯科","极地重金属","獠牙重金属","激素朋克",
-            "混沌重金属","摇摆爵士","雷暴重金属","呼啸沙龙"];
+        string[] sets = ["자유의 블루스","쇼크스타 디스코","극지 메탈","송곳니 메탈","호르몬 펑크",
+            "카오스 메탈","스윙 재즈","썬더 메탈","울부짖는 살롱"];
         var guard = new DuplicateGuard(duplicateThreshold);
         var items = new List<DriveDiscExport>();
         foreach (int position in Probe.Captured)
@@ -373,12 +373,12 @@ public sealed partial class ScanController
                 Name = position switch
                 {
                     37 => "流光咏叹",
-                    44 => "啄木鸟电音",
+                    44 => "딱따구리 일렉트로",
                     _ => sets[(position - 1) % sets.Length]
                 },
-                Slot = 1, Rarity = "S", Level = 15, MaxLevel = 15, MainStat = new() { ["生命值"] = 2200 },
-                SubStats = [new() { ["攻击力"] = 19 * attack }, new() { ["防御力"] = 15 * (6 - attack) },
-                    new() { ["穿透值"] = 9 }, new() { ["异常精通"] = 9 }]
+                Slot = 1, Rarity = "S", Level = 15, MaxLevel = 15, MainStat = new() { ["HP"] = 2200 },
+                SubStats = [new() { ["공격력"] = 19 * attack }, new() { ["방어력"] = 15 * (6 - attack) },
+                    new() { ["관통 수치"] = 9 }, new() { ["이상 마스터리"] = 9 }]
             };
             if (Probe.Count <= 45) RecoveredDisc.Read(JsonSerializer.SerializeToElement(item),items.Count);
             var cell = new VerifiedInventoryPosition((position - 1) / 9 + 1, (position - 1) % 9 + 1);

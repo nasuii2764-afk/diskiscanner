@@ -21,9 +21,9 @@ internal static partial class Program
 
     private static DriveDiscExport SampleDisc(int index) => new()
     {
-        Index = index, Name = "啄木鸟电音", Rarity = "S", Level = 15, MaxLevel = 15,
-        Slot = 1, MainStat = new() { ["生命值"] = 2200 },
-        SubStats = [new() { ["暴击率"] = "2.4%" }]
+        Index = index, Name = "딱따구리 일렉트로", Rarity = "S", Level = 15, MaxLevel = 15,
+        Slot = 1, MainStat = new() { ["HP"] = 2200 },
+        SubStats = [new() { ["치명타 확률"] = "2.4%" }]
     };
 
     private static Task TestCheckpoint()

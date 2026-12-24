@@ -216,9 +216,9 @@ internal static partial class Program
         Directory.CreateDirectory(directory);
         try
         {
-            const string item = "{\"名称\":\"啄木鸟电音\",\"槽位\":1,\"品质\":\"S\",\"等级\":15,\"最大等级\":15,\"主属性\":{\"生命值\":2200},\"副属性\":[]}";
+            const string item = "{\"名称\":\"딱따구리 일렉트로\",\"槽位\":1,\"品质\":\"S\",\"等级\":15,\"最大等级\":15,\"主属性\":{\"HP\":2200},\"副属性\":[]}";
             static string Indexed(string json, int i) => json.Insert(1, $"\"序号\":{i},");
-            File.WriteAllText(Path.Combine(directory, "export.json"), $"[{Indexed(item,1)},{Indexed(item.Replace("啄木鸟电音", "自由蓝调"),2)},{Indexed(item,3)}]");
+            File.WriteAllText(Path.Combine(directory, "export.json"), $"[{Indexed(item,1)},{Indexed(item.Replace("딱따구리 일렉트로", "자유의 블루스"),2)},{Indexed(item,3)}]");
             int Run(string mode = "Verify", string targetKind = "ChangedText", int toTop = 2, bool fallback = false, bool duplicateCell = false, bool verifiedRecovery = false)
             {
                 var events = new List<string>

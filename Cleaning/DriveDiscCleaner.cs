@@ -194,6 +194,8 @@ public sealed class DriveDiscCleaner
     {
         var simplified = StringMatcher.SimplifyChinese(text, keepChineseAndDigits: true);
         return simplified.Contains("套装", StringComparison.Ordinal)
-            || simplified.Contains("效果", StringComparison.Ordinal);
+            || simplified.Contains("效果", StringComparison.Ordinal)
+            || simplified.Contains("세트", StringComparison.Ordinal)
+            || simplified.Contains("효과", StringComparison.Ordinal);
     }
 }

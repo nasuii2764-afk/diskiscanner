@@ -20,7 +20,7 @@ internal sealed class WarehouseRecovery(WikiData wiki, Rectangle[] detailFields)
         var name = StringMatcher.SimplifyChinese(fields[0].Text, keepChineseAndDigits: true);
         // Observed OCR spelling on the 1080p warehouse fixture. Page identity only.
         if (name.StartsWith("纤羽之誓", StringComparison.Ordinal) || name.StartsWith("纖羽之誓", StringComparison.Ordinal))
-            name = "谶羽之誓" + name[4..];
+            name = "깃털에 얽힌 맹세" + name[4..];
         if (name.Length < 3 || name[^1] is < '1' or > '6'
             || !wiki.DiscCatalog.Sets.Any(x => name[..^1] == x.Name)) return false;
         if (DriveDiscLevel.Parse(fields[1].Text) is null) return false;
