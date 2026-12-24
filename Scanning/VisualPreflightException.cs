@@ -128,8 +128,8 @@ internal sealed class ScanSessionDiagnosticException : InvalidOperationException
     {
         var scannerFailure = innerException as IScannerFailureException;
         Code = scannerFailure?.Code ?? "scan_failed";
-        Title = scannerFailure?.Title ?? "扫描失败";
-        Remedy = scannerFailure?.Remedy ?? "请重试；如果问题持续，请打开日志。";
+        Title = scannerFailure?.Title ?? "스캔 실패";
+        Remedy = scannerFailure?.Remedy ?? "다시 시도하세요. 문제가 계속되면 로그를 확인하세요.";
         Retryable = scannerFailure?.Retryable ?? true;
         var original = ScanDiagnosticDetails.FromException(innerException)
             ?? new Dictionary<string, object?>();

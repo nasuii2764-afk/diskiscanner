@@ -45,7 +45,7 @@ internal static partial class Program
                 AssertThrows<IOException>(() => ScanCheckpoint.Recover(dir));
             }
             var journal = Path.Combine(dir, ScanCheckpoint.JournalName);
-            File.AppendAllText(journal, "{\"序号\":28");
+            File.AppendAllText(journal, "{\"순번\":28");
             var path = ScanCheckpoint.Recover(dir);
             var recovered = File.ReadAllText(path);
             AssertEqual(JsonSerializer.Serialize(saved, ZZZScannerNext.Core.JsonDefaults.Write), recovered);

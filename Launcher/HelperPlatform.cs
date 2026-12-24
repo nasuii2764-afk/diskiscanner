@@ -29,9 +29,9 @@ internal static class HelperPlatform
             throw new HelperFailureException(
                 "unsupported_os",
                 "preflight",
-                "当前 Windows 版本不受支持",
-                $"扫描器需要 Windows 10 1809（Build {support.MinWindowsBuild}）或更高版本；当前 Build 为 {snapshot.WindowsBuild}。",
-                "请升级 Windows 后重试。",
+                "현재 Windows 버전은 지원하지 않습니다",
+                $"스캐너는 Windows 10 1809 (Build {support.MinWindowsBuild}) 이상이 필요합니다. 현재 Build는 {snapshot.WindowsBuild}입니다.",
+                "Windows를 업그레이드한 뒤 다시 시도하세요.",
                 retryable: false,
                 new Dictionary<string, string> { ["windowsBuild"] = snapshot.WindowsBuild.ToString() });
         }
@@ -42,9 +42,9 @@ internal static class HelperPlatform
             throw new HelperFailureException(
                 "unsupported_arch",
                 "preflight",
-                "当前系统架构不受支持",
-                $"本版本仅支持 Windows x64；当前系统为 {snapshot.OsArchitecture}，Helper 为 {snapshot.ProcessArchitecture}。",
-                "请使用 x64 Windows 10/11。ARM64 和 x86 暂不在支持范围内。",
+                "현재 시스템 아키텍처는 지원하지 않습니다",
+                $"이 버전은 Windows x64만 지원합니다. 현재 시스템은 {snapshot.OsArchitecture}, Helper는 {snapshot.ProcessArchitecture}입니다.",
+                "x64 Windows 10/11을 사용하세요. ARM64와 x86은 아직 지원하지 않습니다.",
                 retryable: false);
         }
 
@@ -96,9 +96,9 @@ internal static class HelperPlatform
             throw new HelperFailureException(
                 "cache_unwritable",
                 "preflight",
-                "无法写入扫描器目录",
-                $"Helper 无法写入运行目录：{directory}",
-                "请检查磁盘权限、安全软件拦截或受控文件夹访问设置。",
+                "스캐너 폴더에 쓸 수 없습니다",
+                $"Helper가 실행 폴더에 쓸 수 없습니다: {directory}",
+                "디스크 권한, 보안 소프트웨어 차단, 제어된 폴더 액세스 설정을 확인하세요.",
                 retryable: true,
                 new Dictionary<string, string> { ["directory"] = directory },
                 ex);
@@ -116,9 +116,9 @@ internal static class HelperPlatform
             throw new HelperFailureException(
                 "disk_insufficient",
                 "preflight",
-                "磁盘空间不足",
-                $"准备扫描器至少需要 {FormatBytes(required)} 可用空间，当前只有 {FormatBytes(available)}。",
-                "请释放系统盘空间后重试。Helper 不会留下未完成的安装。",
+                "디스크 공간이 부족합니다",
+                $"스캐너를 준비하려면 최소 {FormatBytes(required)}의 여유 공간이 필요하지만 현재 {FormatBytes(available)}뿐입니다.",
+                "시스템 드라이브 공간을 확보한 뒤 다시 시도하세요. Helper는 미완성 설치를 남기지 않습니다.",
                 retryable: true,
                 new Dictionary<string, string>
                 {
@@ -288,9 +288,9 @@ internal sealed class HelperErrorMessage
 {
     public string Code { get; set; } = "unknown_error";
     public string Phase { get; set; } = "unknown";
-    public string Title { get; set; } = "扫描器发生错误";
+    public string Title { get; set; } = "스캐너 오류가 발생했습니다";
     public string Message { get; set; } = "";
-    public string Remedy { get; set; } = "请重试；如果问题持续，请打开日志。";
+    public string Remedy { get; set; } = "다시 시도하세요. 문제가 계속되면 로그를 여세요.";
     public bool Retryable { get; set; }
     public List<HelperErrorAction> Actions { get; set; } = [];
     public string DiagnosticId { get; set; } = "";
@@ -324,16 +324,16 @@ internal static class HelperErrors
         var actions = new List<HelperErrorAction>();
         if (retryable)
         {
-            actions.Add(new HelperErrorAction { Kind = "retry", Label = "重试" });
+            actions.Add(new HelperErrorAction { Kind = "retry", Label = "다시 시도" });
         }
 
         if (code is "package_corrupt" or "install_failed" or "install_access_denied")
         {
-            actions.Add(new HelperErrorAction { Kind = "repair", Label = "重新下载并修复" });
+            actions.Add(new HelperErrorAction { Kind = "repair", Label = "다시 내려받아 복구" });
         }
 
-        actions.Add(new HelperErrorAction { Kind = "open_logs", Label = "打开日志目录" });
-        actions.Add(new HelperErrorAction { Kind = "copy_diagnostics", Label = "复制诊断信息" });
+        actions.Add(new HelperErrorAction { Kind = "open_logs", Label = "로그 폴더 열기" });
+        actions.Add(new HelperErrorAction { Kind = "copy_diagnostics", Label = "진단 정보 복사" });
         return new HelperErrorMessage
         {
             Code = code,
@@ -350,28 +350,28 @@ internal static class HelperErrors
 
     private static string DefaultTitle(string code) => code switch
     {
-        "manifest_unreachable" => "无法获取扫描器版本信息",
-        "manifest_invalid" => "扫描器版本信息无效",
-        "download_failed" => "扫描器下载失败",
-        "package_corrupt" => "扫描器安装包校验失败",
-        "install_access_denied" => "没有权限安装扫描器",
-        "uac_cancelled" => "已取消管理员授权",
-        "native_dependency_missing" => "扫描器缺少运行组件",
-        "child_exited" => "扫描器启动后立即退出",
-        "child_handshake_timeout" => "扫描器启动超时",
-        "port_in_use" => "扫描助手端口被占用",
-        _ => "OCR 扫描器准备失败"
+        "manifest_unreachable" => "스캐너 버전 정보를 가져올 수 없습니다",
+        "manifest_invalid" => "스캐너 버전 정보가 올바르지 않습니다",
+        "download_failed" => "스캐너 다운로드 실패",
+        "package_corrupt" => "스캐너 설치 파일 검증 실패",
+        "install_access_denied" => "스캐너를 설치할 권한이 없습니다",
+        "uac_cancelled" => "관리자 권한 승인을 취소했습니다",
+        "native_dependency_missing" => "스캐너 실행 구성 요소가 없습니다",
+        "child_exited" => "스캐너가 시작한 뒤 바로 종료되었습니다",
+        "child_handshake_timeout" => "스캐너 시작 시간 초과",
+        "port_in_use" => "스캔 도우미 포트가 사용 중입니다",
+        _ => "OCR 스캐너 준비 실패"
     };
 
     private static string DefaultRemedy(string code) => code switch
     {
-        "manifest_unreachable" or "download_failed" => "请检查网络后重试；Helper 会自动切换备用下载地址。",
-        "package_corrupt" => "请选择“重新下载并修复”，Helper 会清除损坏缓存后重新安装。",
-        "install_access_denied" => "请检查安全软件或受控文件夹访问设置，然后重新修复。",
-        "uac_cancelled" => "需要扫描提升权限的游戏时，请重新选择管理员启动并确认 UAC。",
-        "native_dependency_missing" => "请选择“重新下载并修复”；所需 VC 组件应已包含在扫描器包中。",
-        "port_in_use" => "请关闭其他扫描助手实例；如果仍无法启动，请重启电脑后再运行 Helper。",
-        _ => "请重试；如果问题持续，请打开日志并提供诊断编号。"
+        "manifest_unreachable" or "download_failed" => "네트워크를 확인한 뒤 다시 시도하세요. Helper가 대체 다운로드 주소를 자동으로 시도합니다.",
+        "package_corrupt" => "‘다시 내려받아 복구’를 선택하세요. Helper가 손상된 캐시를 지우고 다시 설치합니다.",
+        "install_access_denied" => "보안 소프트웨어나 제어된 폴더 액세스 설정을 확인한 뒤 다시 복구하세요.",
+        "uac_cancelled" => "권한 상승이 필요한 게임을 스캔하려면 관리자 권한으로 다시 시작하고 UAC를 확인하세요.",
+        "native_dependency_missing" => "‘다시 내려받아 복구’를 선택하세요. 필요한 VC 구성 요소는 스캐너 패키지에 포함되어야 합니다.",
+        "port_in_use" => "다른 스캔 도우미를 닫고 다시 시작하세요. 그래도 안 되면 컴퓨터를 다시 시작한 뒤 Helper를 실행하세요.",
+        _ => "다시 시도하세요. 문제가 계속되면 로그를 열고 진단 번호를 제공하세요."
     };
 }
 

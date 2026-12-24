@@ -30,9 +30,9 @@ for (const f of ['src/runtime/scanner-bridge.js','src/stores/inventory.ts','../c
   console.log(f, createHash('sha256').update(fs.readFileSync(path.resolve(web,f))).digest('hex'))
 }
 
-const item = (名称, 序号 = 1) => ({ 序号, 名称, 槽位:1, 品质:'S', 等级:15, 最大等级:15,
-  主属性:{生命值:2200}, 副属性:[{攻击力:'6%'},{暴击率:'4.8%'},{暴击伤害:'14.4%'},{异常精通:9}] })
-const old = item('呼啸沙龙'), fresh = item('流光咏叹'), sentinel = item('混沌爵士')
+const item = (name, index = 1) => ({ 순번:index, 이름:name, 슬롯:1, 등급:'S', 레벨:15, '최대 레벨':15,
+  주옵션:{HP:2200}, 부옵션:[{공격력:'6%'},{'치명타 확률':'4.8%'},{'치명타 피해':'14.4%'},{'이상 마스터리':9}] })
+const old = item('울부짖는 살롱'), fresh = item('별의 비석'), sentinel = item('카오스 재즈')
 const complete = { taskComplete:true, traversalComplete:true, partial:false, failed:0, status:'completed',
   completed:1, queued:1, itemCount:1, inventoryComplete:true, eligibleForRemoveMissing:true,
   terminationCode:null, resultDelivery:'stream-items-v1' }
@@ -86,7 +86,7 @@ function isolated(existing = sentinel, ready = {}) {
       const plan = buildScannerImportPlan(seed,draft.payload,{...draft.options,resolutions:draft.resolutions})
       assert.equal(plan.normalized.driveDiscs.length, draft.payload.length)
       drafts.push(JSON.stringify(draft.payload))
-      plans.push({ owner:plan.ownerId, names:Array.from(draft.payload,x=>x.名称),
+      plans.push({ owner:plan.ownerId, names:Array.from(draft.payload,x=>x.이름),
         cleanup:plan.preview.removeMissing, removed:plan.deletedDriveDiscIds.includes(sentinelId) })
       return plan
     } catch (e) { planError = e; throw e }
@@ -163,7 +163,7 @@ for (const timer of ['stop','heartbeat']) {
       a.emit('scan_item',old)
       a.emit('scan_complete',complete)
       await h.drain()
-      record(timer+'-switch',[{owner:'default',names:[old.名称],cleanup:false,removed:false}],h.plans)
+      record(timer+'-switch',[{owner:'default',names:[old.이름],cleanup:false,removed:false}],h.plans)
       continue
     }
     await h.timeout(timer)
@@ -213,7 +213,7 @@ for (const timer of ['stop','heartbeat']) {
     }
     const authorized = cleanup && !['short','retry','modern-missing','missing-one'].includes(mode)
     const expected = mode.startsWith('busy') || mode==='old-item' ? [] :
-      [{owner:'second',names:[fresh.名称],cleanup:authorized,removed:authorized}]
+      [{owner:'second',names:[fresh.이름],cleanup:authorized,removed:authorized}]
     if (mode==='retry') expected.push(expected[0])
     record(timer+'-'+mode,expected,h.plans)
   }
@@ -242,10 +242,10 @@ for (const delivery of ['stream','missing','mixed']) for (const indexes of [[2,1
   const h = isolated()
   const socket = await h.connect()
   await h.start('second',true)
-  for (const i of indexes) socket.emit('scan_item',item(i===1?old.名称:fresh.名称,i))
+  for (const i of indexes) socket.emit('scan_item',item(i===1?old.이름:fresh.이름,i))
   const committed = {...complete,queued:2,completed:2,itemCount:2}
   if (delivery==='missing') delete committed.resultDelivery
-  if (delivery==='mixed') committed.items = [old,item('震星迪斯科',2)]
+  if (delivery==='mixed') committed.items = [old,item('쇼크스타 디스코',2)]
   socket.emit('scan_complete',committed)
   await h.drain()
   record(delivery+'-'+indexes.join('-'),[indexes[0]===2 && delivery!=='mixed'],h.plans.map(p=>p.removed))
@@ -258,7 +258,7 @@ for (const retained of [false,true]) {
   await h.start('second',true)
   if (retained) socket.emit('scan_item',fresh)
   await h.timeout('heartbeat',retained)
-  record('END-03-watchdog-'+retained,retained?[{owner:'second',names:[fresh.名称],cleanup:false,removed:false}]:[],h.plans)
+  record('END-03-watchdog-'+retained,retained?[{owner:'second',names:[fresh.이름],cleanup:false,removed:false}]:[],h.plans)
 }
 if (process.argv[3]) {
   const files = fs.readdirSync(process.argv[3]).filter(f=>/^(nav|cap)-.*\.json$/.test(f))
@@ -278,17 +278,17 @@ if (process.argv[3]) {
       assert.equal(terminal.eligibleForRemoveMissing,false)
     }
     const expectedSlots = f==='cap-AllA.json' ? [1,2,4] : [1,2,3,4]
-    const missing = f.startsWith('cap-') ? expectedSlots.find(slot=>!items.some(d=>d.槽位===slot)) : undefined
+    const missing = f.startsWith('cap-') ? expectedSlots.find(slot=>!items.some(d=>d.슬롯===slot)) : undefined
     for (const cleanup of [false,true]) {
       let omitted = sentinel
       if (missing || expectedCount > items.length) {
         if (f.startsWith('cap-')) {
-          omitted = read('cap-AllS.json').items.find(d=>d.槽位===missing)
+          omitted = read('cap-AllS.json').items.find(d=>d.슬롯===missing)
         } else {
           const index = f.startsWith('nav-NAV-03') ? 44 : 37
           omitted = read('nav-NAV-03-nine.json').items[index-1]
-          assert.equal(omitted.名称,index===44?'啄木鸟电音':'流光咏叹')
-          assert.ok(!items.some(x=>x.名称===omitted.名称))
+          assert.equal(omitted.이름,index===44?'딱따구리 일렉트로':'별의 비석')
+          assert.ok(!items.some(x=>x.이름===omitted.이름))
         }
       }
       assert.ok(omitted)
@@ -296,7 +296,7 @@ if (process.argv[3]) {
       const socket = await h.connect()
       await h.start('second',cleanup)
       for (const disc of items) {
-        socket.emit('scan_progress',{visited:disc.序号,completed:disc.序号})
+        socket.emit('scan_progress',{visited:disc.순번,completed:disc.순번})
         socket.emit('scan_item',disc)
       }
       if (terminal.status==='failed') socket.emit('scan_error',{code:terminal.terminationCode,phase:'scan'})

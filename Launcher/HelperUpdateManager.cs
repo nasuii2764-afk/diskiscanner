@@ -17,7 +17,7 @@ internal static partial class HelperUpdateManager
         CancellationToken token)
     {
         HelperSecurity.EnsureTrustedDownloadUri(manifestUri, "Helper update manifest");
-        await report(new HelperUpdateProgress { Stage = "manifest", Message = "正在检查扫描助手更新..." }, token);
+        await report(new HelperUpdateProgress { Stage = "manifest", Message = "스캔 도우미 업데이트를 확인하는 중입니다..." }, token);
 
         using var http = HelperSecurity.CreateTrustedHttpClient();
         using var manifestResponse = await HelperSecurity.SendWithTrustedRedirectsAsync(
@@ -83,7 +83,7 @@ internal static partial class HelperUpdateManager
                     await report(new HelperUpdateProgress
                     {
                         Stage = "ready",
-                        Message = $"扫描助手 {manifest.Version} 已校验，正在重启...",
+                        Message = $"스캔 도우미 {manifest.Version} 검증을 마쳤습니다. 다시 시작하는 중입니다...",
                         Version = manifest.Version,
                         TotalBytes = manifest.Size,
                         BytesDownloaded = manifest.Size,
@@ -111,7 +111,7 @@ internal static partial class HelperUpdateManager
                         await report(new HelperUpdateProgress
                         {
                             Stage = "retry",
-                            Message = $"下载中断，正在重试（{attempt + 1}/{MaxAttemptsPerSource}）...",
+                            Message = $"다운로드가 끊겨 다시 시도하는 중입니다 ({attempt + 1}/{MaxAttemptsPerSource})...",
                             Version = manifest.Version,
                             BytesDownloaded = File.Exists(downloadPath) ? new FileInfo(downloadPath).Length : 0,
                             TotalBytes = manifest.Size,
@@ -203,7 +203,7 @@ internal static partial class HelperUpdateManager
                 await report(new HelperUpdateProgress
                 {
                     Stage = "download",
-                    Message = "正在下载扫描助手更新...",
+                    Message = "스캔 도우미 업데이트를 다운로드하는 중입니다...",
                     Version = version,
                     BytesDownloaded = downloaded,
                     TotalBytes = expectedSize,

@@ -12,15 +12,15 @@ public sealed class DriveDiscCleaner
     {
         if (result.Count is < 4 or > 12 || result.Count % 2 != 0)
         {
-            throw new InvalidDataException($"识别字段数量异常：{result.Count}。");
+            throw new InvalidDataException($"인식한 필드 수가 올바르지 않습니다: {result.Count}.");
         }
 
         // Only visible rows are submitted to OCR. Empty fields in these
         // rows are failed reads, not evidence that the stat is absent.
         if (DriveDiscLevel.Parse(result[1].Text) is not { } level || !level.Matches(rarity))
-            throw new InvalidDataException($"等级与品质无法核对：{result[1].Text} ({rarity})。");
+            throw new InvalidDataException($"레벨과 등급을 확인할 수 없습니다: {result[1].Text} ({rarity}).");
         if (string.IsNullOrWhiteSpace(result[2].Text) || string.IsNullOrWhiteSpace(result[3].Text))
-            throw new InvalidDataException("主属性识别结果不完整。");
+            throw new InvalidDataException("주옵션 인식 결과가 불완전합니다.");
 
         var (name, slot) = CleanName(result[0].Text);
         var export = new DriveDiscExport
@@ -39,25 +39,25 @@ public sealed class DriveDiscCleaner
             if (IsSetEffectText(label))
             {
                 if (value.Any(char.IsDigit))
-                    throw new InvalidDataException("套装效果标题旁有数值，无法排除副属性。");
+                    throw new InvalidDataException("세트 효과 제목 옆에 숫자가 있어 부옵션을 구분할 수 없습니다.");
                 // A heading cannot silently hide later readable stat rows.
                 for (int next = i + 2; next < result.Count; next += 2)
                 {
                     var later = CleanSubStat(result[next].Text);
                     if (_wikiData.StatRules.SubStats.Contains(later)
                         && result[next + 1].Text.Any(char.IsDigit))
-                        throw new InvalidDataException("套装效果下方仍有可见副属性，需重新识别。");
+                        throw new InvalidDataException("세트 효과 아래에 읽을 수 있는 부옵션이 남아 있습니다. 다시 인식해 주세요.");
                 }
                 break;
             }
             if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(value) || IsSetEffectText(value))
-                throw new InvalidDataException($"第 {(i - 2) / 2} 条可见副属性未完整识别。");
+                throw new InvalidDataException($"{(i - 2) / 2}번째 부옵션을 완전히 인식하지 못했습니다.");
 
             var stat = CleanSubStat(label);
             var statValue = CleanStatValue(value, stat, rarity);
             // Flat and percentage stats of the same name can coexist.
             if (!seen.Add(statValue is string ? stat + "%" : stat))
-                throw new InvalidDataException($"副属性重复：{stat}。");
+                throw new InvalidDataException($"부옵션이 중복됩니다: {stat}.");
             export.SubStats.Add(new Dictionary<string, object> { [stat] = statValue });
         }
 
@@ -69,26 +69,28 @@ public sealed class DriveDiscCleaner
         var issues = DriveDiscSlotSafety.ValidateAndRepair(export, _wikiData.StatRules);
         if (issues.Count > 0)
         {
-            throw new InvalidDataException($"槽位安全校验失败：{DriveDiscSlotSafety.FormatIssues(issues)} OCR={export.RawOcr}");
+            throw new InvalidDataException($"슬롯 안전성 검사 실패: {DriveDiscSlotSafety.FormatIssues(issues)} OCR={export.RawOcr}");
         }
 
         return export;
     }
 
     private static char? TrailingSlot(string name) =>
-        name is [.., '[' or '【', >= '1' and <= '6', ']' or '】' or '〕' or '」'] ? name[^2] : null;
+        name is [.., '[', >= '1' and <= '6', ']'] ? name[^2] : null;
 
     private (string Name, int Slot) CleanName(string name)
     {
         name = name.Normalize(System.Text.NormalizationForm.FormKC).Trim();
         // A complete trailing slot tag outranks digits picked up inside the name.
         var digits = TrailingSlot(name)?.ToString() ?? string.Concat(name.Where(char.IsDigit));
-        if (digits.Length > 1) throw new InvalidDataException("驱动盘槽号包含多个数字。");
+        if (digits.Length > 1) throw new InvalidDataException("디스크 슬롯 번호에 숫자가 여러 개 있습니다.");
         var slot = digits.FirstOrDefault(c => c is >= '1' and <= '6');
-        var simplified = StringMatcher.SimplifyChinese(name, keepChineseAndDigits: true);
-        var textOnly = string.Concat(simplified.Where(c => !char.IsDigit(c)));
+        var normalized = StringMatcher.NormalizeText(name, lettersAndDigitsOnly: true);
+        var textOnly = string.Concat(normalized.Where(c => !char.IsDigit(c)));
+        if (!textOnly.Any(c => c is >= '가' and <= '힣'))
+            throw new InvalidDataException("디스크 세트 이름을 인식하지 못했습니다.");
         var match = StringMatcher.BestMatch(_wikiData.NameCandidates(), textOnly);
-        if (!PlausibleName(match.Text)) throw new InvalidDataException("未识别套装名称。");
+        if (!PlausibleName(match.Text)) throw new InvalidDataException("디스크 세트 이름을 인식하지 못했습니다.");
         return (match.Text, slot == default ? 0 : slot - '0');
     }
 
@@ -125,7 +127,7 @@ public sealed class DriveDiscCleaner
             ? slotStats
             : _wikiData.StatRules.SlotMainStats.Values.SelectMany(x => x).Distinct().ToList();
 
-        if (stat is "伤害加成" or "属性伤害加成" or "피해보너스" or "속성피해보너스")
+        if (stat is "피해보너스" or "속성피해보너스")
             throw new InvalidDataException("피해 보너스 종류를 확인하지 못했습니다.");
         var match = StringMatcher.BestMatch(candidates, stat, requireUnique: true);
         return match.Text;
@@ -144,7 +146,7 @@ public sealed class DriveDiscCleaner
             : _wikiData.StatRules.SubStatValues[rarity];
 
         if (NormalizedValue(value) is not { Length: > 0 } token)
-            throw new InvalidDataException($"没有读到{stat}的有效数值。");
+            throw new InvalidDataException($"{stat}의 올바른 값을 읽지 못했습니다.");
 
         // An OCR miss can remove a percent sign. Never repair it by changing digits
         // or by treating an explicitly percent-valued field as a flat stat.
@@ -163,7 +165,7 @@ public sealed class DriveDiscCleaner
             var percent = explicitPercent ? token : token + "%";
             if (ratio.All.Contains(percent)) return ratio.ToExportValue(percent);
         }
-        throw new InvalidDataException($"{rarity} 级{stat}数值无法确认：{value}。");
+        throw new InvalidDataException($"{rarity} 등급 {stat} 값을 확인할 수 없습니다: {value}.");
     }
 
     private static string? NormalizedValue(string value)
@@ -185,9 +187,8 @@ public sealed class DriveDiscCleaner
 
     private static string NormalizeStatName(string stat, IReadOnlyDictionary<string, string> aliases)
     {
-        stat = StringMatcher.SimplifyChinese(stat, keepChineseAndDigits: true);
-        stat = stat.Replace("百分比", string.Empty, StringComparison.Ordinal)
-            .Replace("퍼센트", string.Empty, StringComparison.Ordinal)
+        stat = StringMatcher.NormalizeText(stat, lettersAndDigitsOnly: true);
+        stat = stat.Replace("퍼센트", string.Empty, StringComparison.Ordinal)
             .Replace("%", string.Empty, StringComparison.Ordinal)
             .Replace("％", string.Empty, StringComparison.Ordinal);
         return aliases.TryGetValue(stat, out var alias) ? alias : stat;
@@ -195,10 +196,8 @@ public sealed class DriveDiscCleaner
 
     private static bool IsSetEffectText(string text)
     {
-        var simplified = StringMatcher.SimplifyChinese(text, keepChineseAndDigits: true);
-        return simplified.Contains("套装", StringComparison.Ordinal)
-            || simplified.Contains("效果", StringComparison.Ordinal)
-            || simplified.Contains("세트", StringComparison.Ordinal)
-            || simplified.Contains("효과", StringComparison.Ordinal);
+        var normalized = StringMatcher.NormalizeText(text, lettersAndDigitsOnly: true);
+        return normalized.Contains("세트", StringComparison.Ordinal)
+            || normalized.Contains("효과", StringComparison.Ordinal);
     }
 }

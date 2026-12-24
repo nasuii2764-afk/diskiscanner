@@ -195,8 +195,8 @@ internal static class HelperInstallationManager
         {
             return true;
         }
-        const string message = "扫描助手将安装到当前用户的固定目录，并在安装完成后删除本次下载的引导文件。以后更新会在固定目录内自动完成。\n\n是否继续？";
-        return MessageBox(IntPtr.Zero, message, "安装 ZZZ Scanner Helper", 0x24) == 6;
+        const string message = "스캔 도우미를 현재 사용자의 고정 폴더에 설치하고, 설치가 끝나면 이번에 내려받은 시작 파일을 삭제합니다. 이후 업데이트는 고정 폴더에서 자동으로 처리됩니다.\n\n계속할까요?";
+        return MessageBox(IntPtr.Zero, message, "ZZZ 스캐너 Helper 설치", 0x24) == 6;
     }
 
     private static async Task<ExistingHelperProbe> ProbeExistingHelperAsync()
@@ -242,7 +242,7 @@ internal static class HelperInstallationManager
             ? new HelperTakeoverSelection(matches[0], "")
             : new HelperTakeoverSelection(
                 null,
-                matches.Count == 0 ? "未找到与服务版本匹配的 Helper 进程。" : "检测到多个与服务版本匹配的 Helper 进程。");
+                matches.Count == 0 ? "서비스 버전과 맞는 Helper 프로세스를 찾지 못했습니다." : "서비스 버전과 맞는 Helper 프로세스가 여러 개 있습니다.");
     }
 
     private static List<HelperProcessCandidate> DiscoverHelperProcesses(string currentProcessPath)
@@ -295,8 +295,8 @@ internal static class HelperInstallationManager
         {
             return false;
         }
-        var message = $"检测到正在运行的旧版扫描助手 {version}：\n{path}\n\n继续后将关闭旧版、安装到固定目录并启动新版。是否继续？";
-        return MessageBox(IntPtr.Zero, message, "更新 ZZZ Scanner Helper", 0x24) == 6;
+        var message = $"실행 중인 구버전 스캔 도우미 {version}을(를) 찾았습니다:\n{path}\n\n계속하면 구버전을 닫고 고정 폴더에 설치한 뒤 새 버전을 시작합니다. 계속할까요?";
+        return MessageBox(IntPtr.Zero, message, "ZZZ 스캐너 Helper 업데이트", 0x24) == 6;
     }
 
     private static async Task<bool> StopExistingHelperAsync(int processId)
@@ -334,26 +334,26 @@ internal static class HelperInstallationManager
     private static void ShowUnsafePortWarning(ExistingHelperProbe helper)
     {
         if (!Environment.UserInteractive) return;
-        var identity = string.IsNullOrWhiteSpace(helper.Service) ? "无法识别" : helper.Service;
-        MessageBox(IntPtr.Zero, $"端口 22355 已被占用，但服务身份为“{identity}”。为避免结束错误进程，安装已停止。", "无法安全更新 Helper", 0x30);
+        var identity = string.IsNullOrWhiteSpace(helper.Service) ? "알 수 없음" : helper.Service;
+        MessageBox(IntPtr.Zero, $"22355 포트가 이미 사용 중이지만 서비스가 {identity}입니다. 다른 프로세스를 끝내지 않도록 설치를 중단했습니다.", "Helper를 안전하게 업데이트할 수 없습니다", 0x30);
     }
 
     private static void ShowCurrentHelperRunning(string version)
     {
         if (!Environment.UserInteractive) return;
-        MessageBox(IntPtr.Zero, $"Helper {version} 已在运行，无需重复安装。", "ZZZ Scanner Helper", 0x40);
+        MessageBox(IntPtr.Zero, $"Helper {version}이(가) 이미 실행 중이라 다시 설치할 필요가 없습니다.", "ZZZ 스캐너 Helper", 0x40);
     }
 
     private static void ShowAmbiguousHelperWarning(string version, string reason)
     {
         if (!Environment.UserInteractive) return;
-        MessageBox(IntPtr.Zero, $"检测到 Helper {version}，但无法安全确定需要关闭的进程。\n{reason}\n请在任务管理器中关闭旧 Helper 后重试。", "无法自动接管旧 Helper", 0x30);
+        MessageBox(IntPtr.Zero, $"Helper {version}을(를) 찾았지만 닫아야 할 프로세스를 안전하게 정하지 못했습니다.\n{reason}\n작업 관리자에서 구버전 Helper를 닫은 뒤 다시 시도하세요.", "구버전 Helper를 자동으로 인계할 수 없습니다", 0x30);
     }
 
     private static void ShowTakeoverFailure(string version)
     {
         if (!Environment.UserInteractive) return;
-        MessageBox(IntPtr.Zero, $"无法关闭 Helper {version} 或端口未及时释放。请在任务管理器中关闭旧 Helper 后重试。", "Helper 更新未完成", 0x30);
+        MessageBox(IntPtr.Zero, $"Helper {version}을(를) 닫지 못했거나 포트가 제때 풀리지 않았습니다. 작업 관리자에서 구버전 Helper를 닫은 뒤 다시 시도하세요.", "Helper 업데이트가 끝나지 않았습니다", 0x30);
     }
 
     private static async Task VerifySameFileAsync(string source, string destination)

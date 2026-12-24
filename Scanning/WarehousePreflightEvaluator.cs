@@ -342,8 +342,8 @@ public static class WarehousePreflightEvaluator
 
             builder.Append(character switch
             {
-                '【' or '〔' or '（' or '(' => '[',
-                '】' or '〕' or '）' or ')' => ']',
+                '(' => '[',
+                ')' => ']',
                 '／' or '｜' or '|' or '\\' => '/',
                 _ => character
             });

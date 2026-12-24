@@ -112,7 +112,7 @@ public sealed partial class ScanController
             if (name == "NAV-03-drift-thumb" && Tails >= 4) end--;
             return new(true, end - 9, end, 0, end - 4);
         }
-        public WarehouseHeaderProbeResult Header => new(true,100,0,1,null,null,false,"驱动盘");
+        public WarehouseHeaderProbeResult Header => new(true,100,0,1,null,null,false,"디스크 창고");
         public Bitmap Frame(Rectangle rect)
         {
             var image = new Bitmap(rect.Width, rect.Height);
@@ -171,7 +171,7 @@ public sealed partial class ScanController
             && !(Probe.Name == "NAV-06-recovered" && vote == 2);
         Probe.Inputs.Add($"vote{vote}:" + (ok ? "healthy" : wrong ? "wrong" : "black"));
         return new(ok, new(ok || wrong,90,110,60,0,0,100),
-            ok ? Probe.Header : new(false,0,4,1,null,null,false,wrong ? "音擎" : ""),
+            ok ? Probe.Header : new(false,0,4,1,null,null,false,wrong ? "W-엔진" : ""),
             default,new([]));
     }
     private static RowScanResult ProbeRow(GameWindow window, ScanRuntimeState runtime, Counters counters,
@@ -372,7 +372,7 @@ public sealed partial class ScanController
                 Index = items.Count + 1,
                 Name = position switch
                 {
-                    37 => "流光咏叹",
+                    37 => "빛의 아리아",
                     44 => "딱따구리 일렉트로",
                     _ => sets[(position - 1) % sets.Length]
                 },

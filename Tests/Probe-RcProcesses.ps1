@@ -95,7 +95,7 @@ if ($ReleaseDir) {
     $version = [Reflection.AssemblyName]::GetAssemblyName($scanner).Version.ToString(3)
     # Include Windows runtime assets, excluding previous results and other targets.
     $payload = Get-ChildItem -LiteralPath $ScannerDir -File -Recurse | Where-Object {
-        [IO.Path]::GetRelativePath($ScannerDir,$_.FullName).Replace('\','/') -match '^(?:[^/]+\.(?:exe|dll|json)|(?:Data|Resources|zh-Hans|runtimes/win-x64)/.+)$'
+        [IO.Path]::GetRelativePath($ScannerDir,$_.FullName).Replace('\','/') -match '^(?:[^/]+\.(?:exe|dll|json)|(?:Data|Resources|ko|runtimes/win-x64)/.+)$'
     }
     $zip = [IO.Compression.ZipFile]::Open("$run/scanner.zip",'Create')
     try {

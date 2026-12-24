@@ -10,11 +10,11 @@ namespace ZZZScannerNext.Scanning;
 internal static class RecoveredDisc
 {
     private static readonly Lazy<StatRules> Rules = new(() => WikiData.Load().StatRules);
-    private static readonly string[] Required = ["序号", "名称", "槽位", "品质", "等级", "最大等级", "主属性", "副属性"];
+    private static readonly string[] Required = ["순번", "이름", "슬롯", "등급", "레벨", "최대 레벨", "주옵션", "부옵션"];
 
     internal static DriveDiscExport Read(JsonElement record, int previous)
     {
-        var error = $"序号 {previous} 之后的恢复记录无效。";
+        var error = $"순번 {previous} 다음의 복구 기록이 올바르지 않습니다.";
         if (record.ValueKind != JsonValueKind.Object) throw new InvalidDataException(error);
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var field in record.EnumerateObject())
@@ -28,12 +28,12 @@ internal static class RecoveredDisc
             throw new InvalidDataException(error);
 
         var rules = Rules.Value;
-        StatKey(record.GetProperty("主属性"), rules.MainStatValues[item.Rarity]);
+        StatKey(record.GetProperty("주옵션"), rules.MainStatValues[item.Rarity]);
         if (DriveDiscSlotSafety.Validate(item, rules).Count != 0)
             throw new InvalidDataException(error);
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var stat in record.GetProperty("副属性").EnumerateArray())
+        foreach (var stat in record.GetProperty("부옵션").EnumerateArray())
             if (!seen.Add(StatKey(stat, rules.SubStatValues[item.Rarity]))) throw new InvalidDataException(error);
         return item;
     }
@@ -59,6 +59,6 @@ internal static class RecoveredDisc
                 }
             }
         }
-        throw new InvalidDataException("恢复记录中的属性名称、数值或单位无效。");
+        throw new InvalidDataException("복구 기록의 옵션 이름, 값 또는 단위가 올바르지 않습니다.");
     }
 }

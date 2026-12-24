@@ -11,24 +11,24 @@ $verify = Join-Path $PSScriptRoot '../scripts/verify-rc-scan.ps1'
 $out = New-Item -ItemType Directory -Path $OutputDirectory
 $source = Get-Item -LiteralPath $EvidenceDirectory
 $expectFailure = @{
-    missingVersion = '候选版本缺失或重复'
-    duplicateVersion = '候选版本缺失或重复'
-    wrongCoverage = '仓库完整性或摘要数量不一致'
-    wrongItems = '仓库完整性或摘要数量不一致'
-    emptyJournal = '逐件日志记录数不符'
-    malformedJournal = '恢复失败 verified-items.jsonl'
-    brokenSnapshot = '快照与导出不一致'
-    wrongSummary = '扫描摘要与终止日志不一致'
-    wrongLimit = '启动参数与实际扫描场景不一致'
-    wrongMask = '启动参数与实际扫描场景不一致'
-    wrongCapture = '启动参数与实际扫描场景不一致'
-    wrongMode = '启动参数与实际扫描场景不一致'
-    wrongPosition = '基准验收未通过|原始位置或选中证据不一致'
-    missingProof = '基准验收未通过|缺少逐件验证记录'
-    invalidDetail = '基准验收未通过|局部文字复核证据不完整'
-    wrongStop = '停止等级与对照记录不一致'
-    wrongStopPosition = '基准验收未通过|停止等级与对照记录不一致'
-    missingStopPosition = '基准验收未通过|停止等级与对照记录不一致'
+    missingVersion = '후보 버전이 없거나 중복되었습니다'
+    duplicateVersion = '후보 버전이 없거나 중복되었습니다'
+    wrongCoverage = '재고 완전성 또는 요약 수량이 일치하지 않습니다'
+    wrongItems = '재고 완전성 또는 요약 수량이 일치하지 않습니다'
+    emptyJournal = '항목별 로그 기록 수가 일치하지 않습니다'
+    malformedJournal = '복구 실패 verified-items.jsonl'
+    brokenSnapshot = '스냅샷과 내보내기가 일치하지 않습니다'
+    wrongSummary = '스캔 요약과 종료 로그가 일치하지 않습니다'
+    wrongLimit = '시작 인수와 실제 스캔 시나리오가 일치하지 않습니다'
+    wrongMask = '시작 인수와 실제 스캔 시나리오가 일치하지 않습니다'
+    wrongCapture = '시작 인수와 실제 스캔 시나리오가 일치하지 않습니다'
+    wrongMode = '시작 인수와 실제 스캔 시나리오가 일치하지 않습니다'
+    wrongPosition = '기준 검수를 통과하지 못했습니다|원래 위치 또는 선택 근거가 일치하지 않습니다'
+    missingProof = '기준 검수를 통과하지 못했습니다|항목별 검증 기록이 없습니다'
+    invalidDetail = '기준 검수를 통과하지 못했습니다|부분 문자 검수 근거가 불완전합니다'
+    wrongStop = '중지 레벨이 참조 기록과 일치하지 않습니다'
+    wrongStopPosition = '기준 검수를 통과하지 못했습니다|중지 레벨이 참조 기록과 일치하지 않습니다'
+    missingStopPosition = '기준 검수를 통과하지 못했습니다|중지 레벨이 참조 기록과 일치하지 않습니다'
 }
 $tests = [ordered]@{
     valid = {}
@@ -86,7 +86,7 @@ $tests = [ordered]@{
 }
 $original = (Get-ChildItem -LiteralPath (Join-Path $source.FullName 'scans') -Directory | Select-Object -First 1).FullName
 if ((Get-Content -LiteralPath (Join-Path $original 'scan-summary.json') -Raw | ConvertFrom-Json).Completed -lt 8) {
-    throw '反例测试需要至少 8 件已导出物品。'
+    throw '반례 테스트에는 내보낸 항목이 8개 이상 필요합니다.'
 }
 if (Select-String -LiteralPath (Join-Path $original 'scan.log') -Pattern 'LEVEL_STOP_CONFIRMED:' -Quiet) {
     if (Select-String -LiteralPath (Join-Path $original 'scan.log') -Pattern 'LEVEL_STOP_CONFIRMED: .*logicalRow=\d+, column=\d+' -Quiet) {
@@ -104,37 +104,37 @@ if (Select-String -LiteralPath (Join-Path $original 'scan.log') -Pattern 'LEVEL_
     }
 }
 if (Select-String -LiteralPath (Join-Path $original 'scan.log') -Pattern 'VIEWPORT_CONFIRMED: phase=entry' -Quiet) {
-    $expectFailure['missingEntry'] = '视口验证不完整|视口顺序异常'
+    $expectFailure['missingEntry'] = '뷰포트 검증이 불완전합니다|뷰포트 순서가 비정상입니다'
     $tests['missingEntry'] = { $log.Value = $log.Value.Replace('VIEWPORT_CONFIRMED: phase=entry','MISSING: phase=entry') }
-    $expectFailure['unresolved'] = '视口验证不完整'
+    $expectFailure['unresolved'] = '뷰포트 검증이 불완전합니다'
     $tests['unresolved'] = { $log.Value += "`n[2026-12-22T00:00:04Z] EVENT #999999 VIEWPORT_CONFLICT: phase=cell, top=1, expected=1" }
     $summary = Get-Content -LiteralPath (Join-Path $original 'scan-summary.json') -Raw | ConvertFrom-Json
     if ($summary.terminationCode -eq 'item_limit_reached') {
-        $expectFailure['extraClick'] = '达到限量后仍有输入|基准验收未通过'
+        $expectFailure['extraClick'] = '한도에 도달한 뒤에도 입력이 있었습니다|기준 검수를 통과하지 못했습니다'
         $tests['extraClick'] = { $log.Value += "`n[2026-12-22T00:00:04Z] EVENT #999999 CELL_CLICK: pass=1" }
-        $expectFailure['extraWheel'] = '达到限量后仍有滚动|基准验收未通过'
+        $expectFailure['extraWheel'] = '한도에 도달한 뒤에도 스크롤이 있었습니다|기준 검수를 통과하지 못했습니다'
         $tests['extraWheel'] = { $log.Value += "`n[2026-12-22T00:00:04Z] EVENT #999999 ROW_SCROLL_TICK: direction=down" }
     } elseif ($summary.InventoryComplete -and $summary.items -gt 36) {
-        $expectFailure['lateEntry'] = '视口验证不完整'
+        $expectFailure['lateEntry'] = '뷰포트 검증이 불완전합니다'
         $tests['lateEntry'] = {
             $entry = [regex]::Matches($log.Value, '(?m)^.* VIEWPORT_CONFIRMED: phase=entry, .*$')[-1].Value
             $log.Value = $log.Value.Replace($entry,'')
             $log.Value = $log.Value -replace '(?m)^(.* VIEWPORT_CONFIRMED: phase=complete, .*)$', ($entry + "`n" + '$1')
         }
-        $expectFailure['downgrade'] = '日志版本与采集 DLL 不符'
+        $expectFailure['downgrade'] = '로그 버전이 수집 DLL과 일치하지 않습니다'
         $tests['downgrade'] = {
             $log.Value = $log.Value -replace 'candidate=1\.0\.54(?:-rc\S+)?(?=\s|,|$)', 'candidate=1.0.54-rc3.2-c'
             $log.Value = $log.Value.Replace('VIEWPORT_CONFIRMED:', 'LOST:')
         }
-        $expectFailure['missingBottom'] = '视口验证不完整'
+        $expectFailure['missingBottom'] = '뷰포트 검증이 불완전합니다'
         $tests['missingBottom'] = { $log.Value = $log.Value.Replace('VIEWPORT_CONFIRMED: phase=bottom','MISSING: phase=bottom') }
-        $expectFailure['wrongOrder'] = '视口验证不完整'
+        $expectFailure['wrongOrder'] = '뷰포트 검증이 불완전합니다'
         $tests['wrongOrder'] = { $log.Value = $log.Value.Replace('VIEWPORT_CONFIRMED: phase=tail','VIEWPORT_CONFIRMED: phase=complete') }
-        $expectFailure['missingWheel'] = '滚动决策缺失或乱序|视口顺序异常|基准验收未通过'
+        $expectFailure['missingWheel'] = '스크롤 결정이 없거나 순서가 잘못되었습니다|뷰포트 순서가 비정상입니다|기준 검수를 통과하지 못했습니다'
         $tests['missingWheel'] = { $log.Value = $log.Value.Replace(' ROW_SCROLL_TICK:', ' LOST:') }
-        $expectFailure['missingTail'] = '视口验证不完整'
+        $expectFailure['missingTail'] = '뷰포트 검증이 불완전합니다'
         $tests['missingTail'] = { $log.Value = $log.Value.Replace('VIEWPORT_CONFIRMED: phase=tail','MISSING: phase=tail') }
-        $expectFailure['missingEnd'] = '视口验证不完整'
+        $expectFailure['missingEnd'] = '뷰포트 검증이 불완전합니다'
         $tests['missingEnd'] = { $log.Value = $log.Value.Replace('VIEWPORT_CONFIRMED: phase=complete','MISSING: phase=complete') }
     }
 }
@@ -159,6 +159,6 @@ foreach ($test in $tests.GetEnumerator()) {
         Write-Output "$($test.Key) $($_.Exception.Message)"
         $rejected = $true
     }
-    if (!$rejected -and $test.Key -ne 'valid') { throw "未拒绝异常记录 $($test.Key)" }
+    if (!$rejected -and $test.Key -ne 'valid') { throw "예외 기록을 거부하지 않았습니다: $($test.Key)" }
     Write-Output "PASS $($test.Key)"
 }

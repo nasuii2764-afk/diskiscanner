@@ -173,9 +173,9 @@ public sealed class WebSocketHost : IDisposable
                             {
                                 code = "scan_busy",
                                 phase = "scan",
-                                title = "已有扫描任务",
-                                message = "已有扫描任务正在进行。",
-                                remedy = "请等待当前任务完成，或先停止当前扫描。",
+                                title = "이미 스캔 작업이 있습니다",
+                                message = "이미 스캔 작업이 진행 중입니다.",
+                                remedy = "현재 작업이 끝날 때까지 기다리거나 먼저 현재 스캔을 중지하세요.",
                                 retryable = true,
                                 actions = Array.Empty<object>()
                             }, socketCts.Token);
@@ -193,11 +193,11 @@ public sealed class WebSocketHost : IDisposable
                             {
                                 code = "scan_request_invalid",
                                 phase = "scan",
-                                title = "扫描请求无效",
-                                message = "扫描请求格式无效。",
-                                remedy = "请刷新 calculator 页面后重试。",
+                                title = "스캔 요청이 올바르지 않습니다",
+                                message = "스캔 요청 형식이 올바르지 않습니다.",
+                                remedy = "계산기 페이지를 새로 고친 뒤 다시 시도하세요.",
                                 retryable = true,
-                                actions = new[] { new { kind = "retry_scan", label = "重新扫描" } }
+                                actions = new[] { new { kind = "retry_scan", label = "다시 스캔" } }
                             }, socketCts.Token);
                             break;
                         }
@@ -208,9 +208,9 @@ public sealed class WebSocketHost : IDisposable
                             {
                                 code = "scan_busy",
                                 phase = "scan",
-                                title = "扫描器正被占用",
-                                message = "另一个连接正在执行扫描任务。",
-                                remedy = "请关闭其他 calculator 页面，或等待当前扫描完成。",
+                                title = "스캐너가 사용 중입니다",
+                                message = "다른 연결에서 스캔 작업을 실행 중입니다.",
+                                remedy = "다른 계산기 페이지를 닫거나 현재 스캔이 끝날 때까지 기다리세요.",
                                 retryable = true,
                                 actions = Array.Empty<object>()
                             }, socketCts.Token);
@@ -341,11 +341,11 @@ public sealed class WebSocketHost : IDisposable
                 code = noProgress ? "scan_no_progress_timeout" : "scan_cancelled",
                 phase = "scan",
                 severity = noProgress ? "error" : "warning",
-                title = noProgress ? "扫描长时间没有进展" : "扫描已停止",
-                message = noProgress ? "Scanner 连续 180 秒没有产生新的扫描进展，任务已停止。" : "扫描已停止。",
-                remedy = noProgress ? "请确认游戏仍在驱动盘仓库且未被遮挡，然后重新扫描。" : "可以调整选项后重新开始扫描。",
+                title = noProgress ? "스캔이 오랫동안 진행되지 않았습니다" : "스캔이 중지되었습니다",
+                message = noProgress ? "스캐너가 180초 동안 새 진행 없이 멈춰 있어 작업을 중지했습니다." : "스캔을 중지했습니다.",
+                remedy = noProgress ? "게임이 드라이브 디스크 창고에 있고 가려지지 않았는지 확인한 뒤 다시 스캔하세요." : "옵션을 조정한 뒤 스캔을 다시 시작할 수 있습니다.",
                 retryable = true,
-                actions = new[] { new { kind = "retry_scan", label = "重新扫描" } },
+                actions = new[] { new { kind = "retry_scan", label = "다시 스캔" } },
                 details = new
                 {
                     inactiveMs = noProgress ? 180_000 : 0,
@@ -381,7 +381,7 @@ public sealed class WebSocketHost : IDisposable
                 message = ex.Message,
                 remedy = ex.Remedy,
                 retryable = ex.Retryable,
-                actions = new[] { new { kind = "retry_scan", label = "重新扫描" } },
+                actions = new[] { new { kind = "retry_scan", label = "다시 스캔" } },
                 details = ex.DiagnosticDetails,
                 scanner = AppInfo.DiagnosticPayload()
             }, socketToken);
@@ -408,11 +408,11 @@ public sealed class WebSocketHost : IDisposable
             {
                 code = "scan_failed",
                 phase = "scan",
-                title = "扫描失败",
+                title = "스캔 실패",
                 message = ex.Message,
-                remedy = "请重试。如果问题持续，请打开 Helper 日志。",
+                remedy = "다시 시도하세요. 문제가 계속되면 Helper 로그를 확인하세요.",
                 retryable = true,
-                actions = new[] { new { kind = "retry_scan", label = "重新扫描" } },
+                actions = new[] { new { kind = "retry_scan", label = "다시 스캔" } },
                 details = ScanDiagnosticDetails.FromException(ex),
                 error = ex.ToString(),
                 scanner = AppInfo.DiagnosticPayload()
@@ -768,7 +768,7 @@ public sealed class WebSocketHost : IDisposable
                 catch (OperationCanceledException) when (!token.IsCancellationRequested)
                 {
                     socket.Abort();
-                    throw new WebSocketException("向计算器发送结果超时。");
+                    throw new WebSocketException("계산기로 결과를 보내는 시간이 초과되었습니다.");
                 }
             }
         }
@@ -811,15 +811,15 @@ public sealed class WebSocketHost : IDisposable
         {
             return
             [
-                new { kind = "restart_elevated", label = "以管理员权限重启" },
-                new { kind = "open_logs", label = "打开日志目录" }
+                new { kind = "restart_elevated", label = "관리자 권한으로 다시 시작" },
+                new { kind = "open_logs", label = "로그 폴더 열기" }
             ];
         }
 
         return
         [
-            new { kind = "retry_scan", label = "重新扫描" },
-            new { kind = "open_logs", label = "打开日志目录" }
+            new { kind = "retry_scan", label = "다시 스캔" },
+            new { kind = "open_logs", label = "로그 폴더 열기" }
         ];
     }
 

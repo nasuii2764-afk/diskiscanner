@@ -88,19 +88,19 @@ internal static partial class Program
         var disc = JsonSerializer.SerializeToNode(SampleDisc(1), JsonDefaults.Wire)!.AsObject();
         switch (issue)
         {
-            case "missing-level": disc.Remove("等级"); break;
-            case "missing-stats": disc.Remove("副属性"); break;
-            case "null-stat": disc["副属性"]![0] = null; break;
-            case "null-quality": disc["品质"] = null; disc["最大等级"] = 88; break;
-            case "wrong-slot": disc["主属性"] = new JsonObject { ["치명타 확률"] = "24%" }; break;
-            case "negative": disc["主属性"]!["HP"] = -1; break;
-            case "invalid-type": disc["主属性"]!["HP"] = "2200"; break;
-            case "too-many": for (int i=0; i<4; i++) disc["副属性"]!.AsArray().Add(disc["副属性"]![0]!.DeepClone()); break;
-            case "bad-level": disc["等级"] = 16; break;
-            case "unknown-stat": disc["副属性"]![0] = new JsonObject { ["不存在"] = 10 }; break;
+            case "missing-level": disc.Remove("레벨"); break;
+            case "missing-stats": disc.Remove("부옵션"); break;
+            case "null-stat": disc["부옵션"]![0] = null; break;
+            case "null-quality": disc["등급"] = null; disc["최대 레벨"] = 88; break;
+            case "wrong-slot": disc["주옵션"] = new JsonObject { ["치명타 확률"] = "24%" }; break;
+            case "negative": disc["주옵션"]!["HP"] = -1; break;
+            case "invalid-type": disc["주옵션"]!["HP"] = "2200"; break;
+            case "too-many": for (int i=0; i<4; i++) disc["부옵션"]!.AsArray().Add(disc["부옵션"]![0]!.DeepClone()); break;
+            case "bad-level": disc["레벨"] = 16; break;
+            case "unknown-stat": disc["부옵션"]![0] = new JsonObject { ["없는 옵션"] = 10 }; break;
         }
         var json = disc.ToJsonString(JsonDefaults.Wire);
-        if (issue == "duplicate-field") json = "{\"等级\":0," + json[1..];
+        if (issue == "duplicate-field") json = "{\"레벨\":0," + json[1..];
         if (issue == "broken-tail") json = "{broken}";
         var file = journal ? ScanCheckpoint.JournalName : ScanCheckpoint.SnapshotName;
         File.WriteAllText(Path.Combine(dir, file), journal ? json + "\n" : "[" + json + "]");
@@ -115,7 +115,7 @@ internal static partial class Program
 
     private static Task UnreadableFields(string problem)
     {
-        var fields = new List<string> { "울부짖는 살롱[1]", "等级15/15", "HP", "2200", "치명타 확률", "2.4%" };
+        var fields = new List<string> { "울부짖는 살롱[1]", "레벨15/15", "HP", "2200", "치명타 확률", "2.4%" };
         switch (problem)
         {
             case "name": fields[4] = " "; break;
@@ -135,13 +135,13 @@ internal static partial class Program
     private static Task EffectBoundary()
     {
         var cleaner = new DriveDiscCleaner(WikiData.Load());
-        var result = cleaner.Clean(1,"S", [new(1,"울부짖는 살롱[1]"), new(1,"等级15/15"), new(1,"HP"),
+        var result = cleaner.Clean(1,"S", [new(1,"울부짖는 살롱[1]"), new(1,"레벨15/15"), new(1,"HP"),
             new(1,"2200"), new(1,"공격력"), new(1,"19"), new(1,"공격력+1"), new(1,"6%"),
-            new(1,"套装效果"), new(1,"")]);
+            new(1,"세트 효과"), new(1,"")]);
         AssertEqual(2, result.SubStats.Count);
         AssertThrows<InvalidDataException>(() => cleaner.Clean(1,"S",
-            [new(1,"울부짖는 살롱[1]"), new(1,"等级15/15"), new(1,"HP"), new(1,"2200"),
-             new(1,"套装效果"), new(1,""), new(1,"공격력"), new(1,"19")]));
+            [new(1,"울부짖는 살롱[1]"), new(1,"레벨15/15"), new(1,"HP"), new(1,"2200"),
+             new(1,"세트 효과"), new(1,""), new(1,"공격력"), new(1,"19")]));
         return Task.CompletedTask;
     }
 
@@ -157,23 +157,25 @@ internal static partial class Program
                 cleaner.Clean(1,"S",[new(1,name), new(1,"15/15"), new(1,main),
                     new(1,value), new(1,"치명타 확률"), new(1,crit)]);
             AssertThrows<InvalidDataException>(() => Disc("ABC[1]", "HP","2200","2.4%"));
-            foreach (var label in new[] { "属性伤害", "属性伤害加成", "伤害加成", "水属性伤害加成", "雷属性伤害加成" })
+            foreach (var label in new[] { "피해보너스", "속성피해보너스", "피해 보너스", "속성 피해 보너스" })
                 AssertThrows<InvalidDataException>(() => Disc("울부짖는 살롱[5]", label,"30%","2.4%"));
-            foreach (var element in new[] { "物理", "以太", "火", "冰", "电", "风" })
+            var slot5Bonuses = wiki.StatRules.SlotMainStats["5"].Where(stat => stat.Contains("피해 보너스")).ToArray();
+            AssertEqual(6, slot5Bonuses.Length);
+            foreach (var canonical in slot5Bonuses)
             {
-                var key = element + (element.Length == 1 ? "属性" : "") + "伤害加成";
-                foreach (var suffix in new[] { "伤害加成", "属性伤害加成" })
-                    AssertTrue(Disc("울부짖는 살롱[5]", element + suffix, "30%", "2.4%").MainStat.ContainsKey(key));
+                var compact = canonical.Replace(" 속성 피해 보너스", "피해보너스").Replace(" 피해 보너스", "피해보너스");
+                foreach (var input in new[] { canonical, compact })
+                    AssertTrue(Disc("울부짖는 살롱[5]", input, "30%", "2.4%").MainStat.ContainsKey(canonical));
             }
             AssertThrows<InvalidDataException>(() => Disc("울부짖는 살롱[45]", "HP","30%","2.4%"));
-            foreach (var label in new[] { "산림의 왕[4]", "산림의 왕[4】", "산림의 왕[4〕", "산림의 왕[4」", "산림의 왕【４】" })
+            foreach (var label in new[] { "산림의 왕[4]", "산림의 왕 [4]" })
             {
                 bool Conflict(string value) => DriveDiscCleaner.ConflictsWithLevel(
                     [new(1,label), new(1,"12/15"), new(1,"공격력"), new(1,value)], "S", new(12,15), wiki.StatRules);
                 AssertTrue(Conflict("30"));
                 AssertTrue(!Conflict("25.5"));
             }
-            foreach (var label in new[] { "呼4啸沙龙[5]", "울부짖는 살롱[５]", "울부짖는 살롱[5】", "울부짖는 살롱[5〕", "울부짖는 살롱[5」" })
+            foreach (var label in new[] { "울4부짖는 살롱[5]", "울부짖는 살롱[５]" })
                 AssertEqual(5, Disc(label, "HP","30%","2.4%").Slot);
             foreach (var main in new[] { "316", "31.6%" })
                 AssertThrows<InvalidDataException>(() => Disc("울부짖는 살롱[4]", "공격력",main,"2.4%"));
@@ -229,7 +231,7 @@ internal static partial class Program
         AssertTrue(CellObservation.ShouldCapture("pending", selected));
         foreach (var (rarity, max) in new[] { ("A",12), ("B",9), ("S",15) })
         {
-            var r = new OcrResult(1,$"等级0/{max}");
+            var r = new OcrResult(1,$"레벨0/{max}");
             var readings = new CellObservation.QualityReadings();
             AssertTrue(!readings.Observe(r, out _));
             AssertTrue(readings.Observe(r, out var confirmed));

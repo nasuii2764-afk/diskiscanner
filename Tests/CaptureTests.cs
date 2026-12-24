@@ -36,12 +36,12 @@ internal static partial class Program
 
         var updating = ValidCaptureManifest();
         updating.Status = CaptureManifestStatuses.Updating;
-        updating.StatusMessage = "游戏刚更新，正在适配新版本协议。";
+        updating.StatusMessage = "게임이 막 업데이트되어 새 버전 프로토콜을 준비하는 중입니다.";
         CaptureSecurity.ValidateManifest(updating, manifestUri, helperVersion);
 
         var disabledNoPackage = ValidCaptureManifest();
         disabledNoPackage.Status = CaptureManifestStatuses.Disabled;
-        disabledNoPackage.StatusMessage = "临时下线维护。";
+        disabledNoPackage.StatusMessage = "임시 점검 중입니다.";
         disabledNoPackage.Package = null;
         CaptureSecurity.ValidateManifest(disabledNoPackage, manifestUri, helperVersion);
 
@@ -165,7 +165,7 @@ internal static partial class Program
         AssertTrue(!oldWin10.Supported);
         AssertStringEqual("unsupported_os", oldWin10.UnsupportedCode);
         AssertStringEqual(
-            "当前 Windows 版本低于 10 (2004 / Build 19041)，不支持原生 pktmon 抓包，请使用屏幕扫描（OCR）。",
+            "현재 Windows 버전이 10 (2004 / Build 19041)보다 낮아 기본 pktmon 캡처를 지원하지 않습니다. 화면 스캔(OCR)을 사용하세요.",
             oldWin10.UnsupportedReason);
 
         var win10_2004 = CaptureSecurity.EvaluateSystemSupport(
@@ -257,7 +257,7 @@ internal static partial class Program
                 EngineVersion = "1.0.0",
                 SupportedGameVersion = "3.4",
                 Status = CaptureManifestStatuses.Updating,
-                StatusMessage = "游戏 3.5 更新维护中，请稍后再试。",
+                StatusMessage = "게임 3.5 업데이트 점검 중입니다. 잠시 후 다시 시도하세요.",
                 Support = new CaptureSupport
                 {
                     Os = "windows",
@@ -341,7 +341,7 @@ internal static partial class Program
                 CancellationToken.None);
             AssertTrue(!updatingResult.Ready);
             AssertStringEqual(CaptureManifestStatuses.Updating, updatingResult.ManifestStatus);
-            AssertEqual("游戏 3.5 更新维护中，请稍后再试。", updatingResult.ManifestMessage);
+            AssertEqual("게임 3.5 업데이트 점검 중입니다. 잠시 후 다시 시도하세요.", updatingResult.ManifestMessage);
             AssertEqual(0, packageDownloads);
 
             currentManifest.Status = CaptureManifestStatuses.Ready;
@@ -550,7 +550,7 @@ internal static partial class Program
                 TaskId = startedOnce.TaskId,
                 Seq = 1,
                 Phase = CapturePhases.WaitingLogin,
-                Message = "等待游戏登录...",
+                Message = "게임 로그인 대기 중...",
             });
             await WaitUntilAsync(() => statuses.Count >= 1, TimeSpan.FromSeconds(3));
             WriteStatusJson(onceTaskDir, new CaptureEngineStatus
@@ -573,7 +573,7 @@ internal static partial class Program
                 TaskId = startedOnce.TaskId,
                 Seq = 2,
                 Phase = CapturePhases.Succeeded,
-                Message = "抓包完成",
+                Message = "캡처 완료",
                 SnapshotSeq = 1,
                 SnapshotFile = "snapshot.json",
                 SnapshotSha256 = snapshot1Sha,
@@ -618,7 +618,7 @@ internal static partial class Program
                 TaskId = startedLive.TaskId,
                 Seq = 1,
                 Phase = CapturePhases.Live,
-                Message = "实时同步中",
+                Message = "실시간 동기화 중",
                 SnapshotSeq = 1,
                 SnapshotFile = "snapshot.json",
                 SnapshotSha256 = liveSnap1Sha,
@@ -633,7 +633,7 @@ internal static partial class Program
                 TaskId = startedLive.TaskId,
                 Seq = 2,
                 Phase = CapturePhases.Live,
-                Message = "实时更新",
+                Message = "실시간 업데이트",
                 SnapshotSeq = 2,
                 SnapshotFile = "snapshot.json",
                 SnapshotSha256 = liveSnap2Sha,
@@ -713,7 +713,7 @@ internal static partial class Program
 
             AssertTrue(uacEx is not null);
             AssertEqual("uac_rejected", uacEx!.Code);
-            AssertTrue(uacEx.Message.Contains("本地库存未发生变化", StringComparison.Ordinal));
+            AssertTrue(uacEx.Message.Contains("바뀌지 않았습니다", StringComparison.Ordinal));
             AssertTrue(!manager.IsCaptureActive);
 
             // 2. Tampered snapshot (SHA-256 mismatch) is blocked and emits capture_error.
@@ -817,7 +817,7 @@ internal static partial class Program
             // 6. Engine reports phase=failed with structured error.
             var failedTask = await manager.StartCaptureAsync("req-failed", CaptureModes.Once, CaptureRegions.Auto, () => false, CancellationToken.None);
             var failedDir = Path.Combine(tasksRoot, failedTask.TaskId);
-            using var errDoc = JsonDocument.Parse("{\"code\":\"pktmon_denied\",\"message\":\"无法启动 pktmon\"}");
+            using var errDoc = JsonDocument.Parse("{\"code\":\"pktmon_denied\",\"message\":\"pktmon을 시작할 수 없습니다\"}");
             WriteStatusJson(failedDir, new CaptureEngineStatus
             {
                 ProtocolVersion = 1,
@@ -842,15 +842,15 @@ internal static partial class Program
                 Backend = "pktmon",
                 ImmediateTraffic = true,
                 PacketCount = 128,
-                Detail = "收到游戏加密包但无法解码，可能游戏已更新至新版本。",
+                Detail = "게임 암호화 패킷을 받았지만 해석하지 못했습니다. 게임이 새 버전으로 업데이트되었을 수 있습니다.",
             });
             await WaitUntilAsync(() => errors.Count >= 1 && !manager.IsCaptureActive, TimeSpan.FromSeconds(3));
             AssertTrue(errors.TryDequeue(out var timedOutErr));
             AssertEqual("UNSUPPORTED_VERSION", timedOutErr!.Code);
-            AssertEqual("收到游戏加密包但无法解码，可能游戏已更新至新版本。", timedOutErr.Message);
+            AssertEqual("게임 암호화 패킷을 받았지만 해석하지 못했습니다. 게임이 새 버전으로 업데이트되었을 수 있습니다.", timedOutErr.Message);
             AssertTrue(manager.CurrentState().ActiveTask is null);
 
-            // 6c. Engine reports CAPTURE_TIMEOUT with English detail -> maps to Chinese timeout error without blaming game version.
+            // 6c. Engine reports CAPTURE_TIMEOUT with English detail -> maps to Korean timeout error without blaming game version.
             var emptyTimeoutTask = await manager.StartCaptureAsync("req-empty-timeout", CaptureModes.Once, CaptureRegions.Auto, () => false, CancellationToken.None);
             var emptyTimeoutDir = Path.Combine(tasksRoot, emptyTimeoutTask.TaskId);
             WriteStatusJson(emptyTimeoutDir, new CaptureEngineStatus
@@ -868,7 +868,7 @@ internal static partial class Program
             await WaitUntilAsync(() => errors.Count >= 1 && !manager.IsCaptureActive, TimeSpan.FromSeconds(3));
             AssertTrue(errors.TryDequeue(out var emptyTimeoutErr));
             AssertEqual("CAPTURE_TIMEOUT", emptyTimeoutErr!.Code);
-            AssertEqual("抓包等待超时", emptyTimeoutErr.Title);
+            AssertEqual("패킷 캡처 대기 시간 초과", emptyTimeoutErr.Title);
             AssertTrue(!emptyTimeoutErr.Message.Contains("Timed out", StringComparison.Ordinal));
             AssertTrue(emptyTimeoutErr.Details.ContainsKey("rawMessage"));
 
@@ -1092,7 +1092,7 @@ internal static partial class Program
                     TaskId = activeTaskId,
                     Seq = 1,
                     Phase = CapturePhases.Live,
-                    Detail = "已捕获首次登录快照",
+                    Detail = "첫 로그인 스냅샷을 캡처했습니다",
                     Backend = "pktmon",
                     ImmediateTraffic = true,
                     PacketCount = 42,
@@ -1116,8 +1116,8 @@ internal static partial class Program
                         AssertStringEqual("pktmon", statusData.GetProperty("backend").GetString());
                         AssertTrue(statusData.GetProperty("immediateTraffic").GetBoolean());
                         AssertEqual(42L, statusData.GetProperty("packetCount").GetInt64());
-                        AssertStringEqual("已捕获首次登录快照", statusData.GetProperty("detail").GetString());
-                        AssertStringEqual("已捕获首次登录快照", statusData.GetProperty("message").GetString());
+                        AssertStringEqual("첫 로그인 스냅샷을 캡처했습니다", statusData.GetProperty("detail").GetString());
+                        AssertStringEqual("첫 로그인 스냅샷을 캡처했습니다", statusData.GetProperty("message").GetString());
                         AssertEqual(120, statusData.GetProperty("counts").GetProperty("discs").GetInt32());
                     }
                     else if (cmd == "capture_snapshot")

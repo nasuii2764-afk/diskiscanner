@@ -104,9 +104,9 @@ internal static partial class Program
             ("prefix-full","HP+1","：224","224"), ("prefix","HP+1",":224","224"),
             ("inside","HP+1","2:24","review"), ("double","HP+1","::224","review"),
             ("suffix","HP+1","224:","review"), ("bad-value","HP+1",":225","review"),
-            ("text","HP+1","值224","review"), ("unit-conflict","HP+1",":224%","review"),
-            ("decimal","치명타 확률","2,40%","2.4%"), ("title","套装效果","","none"),
-            ("title-with-value","套装效果","19","review"), ("partial-title","공격력效果","19","review"),
+            ("text","HP+1","값224","review"), ("unit-conflict","HP+1",":224%","review"),
+            ("decimal","치명타 확률","2,40%","2.4%"), ("title","세트 효과","","none"),
+            ("title-with-value","세트 효과","19","review"), ("partial-title","공격력효과","19","review"),
             ("blank","공격력","","review"), ("unit","공격력","19%","review")
         })
         {
@@ -124,7 +124,7 @@ internal static partial class Program
             catch (InvalidDataException) { actual = "review"; }
             Check("OCR-02/" + id,expected,actual);
         }
-        foreach (var (name, expected) in new[] { ("甲甲甲甲","review"), ("울부짖는 살롱","울부짖는 살롱"), ("雾中奏鸣曲","雾中奏鸣曲") })
+        foreach (var (name, expected) in new[] { ("가가가가","review"), ("울부짖는 살롱","울부짖는 살롱"), ("빛의 아리아","빛의 아리아") })
         {
             var fields = Fields(name+"[1]","15/15","HP","2200","공격력","19");
             string actual;
@@ -171,7 +171,7 @@ internal static partial class Program
         ScanController.OcrWorkResult Success(int index, bool repeat = false)
         {
             var disc = SampleDisc(index);
-            disc.Name = new[] { "울부짖는 살롱", "딱따구리 일렉트로", "流光咏叹", "카오스 재즈", "극지 메탈", "불지옥 메탈" }[index-1];
+            disc.Name = new[] { "울부짖는 살롱", "딱따구리 일렉트로", "빛의 아리아", "카오스 재즈", "극지 메탈", "불지옥 메탈" }[index-1];
             if (repeat) disc.Name = "자유의 블루스";
             return ScanController.OcrWorkResult.Success(index,disc,kind,null,new(1,index));
         }

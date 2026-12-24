@@ -68,8 +68,8 @@ public sealed partial class ScanController
             // An elevated scanner holding the session mutex denies access to
             // a non-elevated caller; treat that identically to scan_busy.
         }
-        throw new ScannerFailureException("scan_busy", "正在扫描驱动盘",
-            "已有扫描任务正在操作游戏。", "请等待当前扫描结束后重试。");
+        throw new ScannerFailureException("scan_busy", "드라이브 디스크를 스캔하는 중입니다",
+            "이미 스캔 작업이 게임을 조작하고 있습니다.", "현재 스캔이 끝날 때까지 기다린 뒤 다시 시도하세요.");
     }
 
     public async Task<ScanSessionResult> ScanAsync(
@@ -219,7 +219,7 @@ public sealed partial class ScanController
 
         try
         {
-            Report(progress, counters, $"加载窗口：{options.ProcessName}");
+            Report(progress, counters, $"창 불러오기: {options.ProcessName}");
             using var window = GameWindow.Find(options.ProcessName);
             if (options.BringToFront)
             {
@@ -230,7 +230,7 @@ public sealed partial class ScanController
             await window.CalibrateAsync(linked.Token);
             window.ConfigureCaptureMode(options.CaptureMode, scanLog.Write);
 
-            Report(progress, counters, $"窗口客户区：{window.ClientScreenRect.Width} x {window.ClientScreenRect.Height}，DPI：{window.Dpi}，坐标倍率：{window.CoordinateScale:F2}");
+            Report(progress, counters, $"창 클라이언트 영역: {window.ClientScreenRect.Width} x {window.ClientScreenRect.Height}, DPI: {window.Dpi}, 좌표 배율: {window.CoordinateScale:F2}");
             scanLog.Write($"Window client={window.ClientScreenRect}, dpi={window.Dpi}, scale={window.CoordinateScale:F2}, captureModeActive={window.ActiveCaptureMode}");
             var visualProfile = RuntimeVisualProfile.Create(
                 options.ProcessName,
@@ -383,10 +383,10 @@ public sealed partial class ScanController
                     var retry = await ReadInventoryCountConsensusAsync(window, preflight.MonitorPlan, inventoryRecognizer,
                         warehousePolicy, scanLog, linked.Token);
                     if (retry.InventoryCount is > 0) inventory.UpdateEstimate(retry.InventoryCount.Value);
-                    else if (!retry.PageStable) throw NavigationFailure("回顶后无法确认驱动盘仓库。");
+                    else if (!retry.PageStable) throw NavigationFailure("맨 위로 돌아간 뒤 드라이브 디스크 창고를 확인하지 못했습니다.");
                 }
                 count = inventory.Confirmed ?? inventory.Estimate;
-                Report(progress, counters, inventory.Confirmed == 0 ? "当前仓库中没有驱动盘。" : "已定位到驱动盘列表顶部。");
+                Report(progress, counters, inventory.Confirmed == 0 ? "현재 창고에 드라이브 디스크가 없습니다." : "드라이브 디스크 목록 맨 위로 이동했습니다.");
 
                 ocrWorkers = StartOcrWorkers(queue, ocrResults, outputDir, options, scanLog, ocrWorkerCount, ocrIntraOpThreads, counters, ocrDiagnostics, ocrShadowDataset, fastOcrShadow, fastOcrAssist, fastOcrAssistRecorder, shiftedVisualEnvironment);
                 foreach (var worker in ocrWorkers)
@@ -413,12 +413,12 @@ public sealed partial class ScanController
                     await ProduceCapturesAsync(window, profile, queue, options, runtimeState, counters, progress, scanLog,
                         count, traversalMode, linked.Token);
                 captureCompleted = true;
-                Report(progress, counters, "截图采集完成，后台 OCR 正在收尾。");
+                Report(progress, counters, "캡처를 마쳤습니다. 백그라운드 OCR을 마무리하는 중입니다.");
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {
                 scanLog.Write("Scan canceled.");
-                Report(progress, counters, "扫描已停止。");
+                Report(progress, counters, "스캔을 중지했습니다.");
             }
             catch (Exception ex)
             {
@@ -429,7 +429,7 @@ public sealed partial class ScanController
                 }
                 scanLog.Write("Scan failed:");
                 scanLog.Write(ex.ToString());
-                Report(progress, counters, $"扫描失败：{ex.Message}");
+                Report(progress, counters, $"스캔 실패: {ex.Message}");
             }
             finally
             {
@@ -526,7 +526,7 @@ public sealed partial class ScanController
         {
             scanLog.WriteEvent("EXPORT_FAILED", $"items={ordered.Count}, error={ex.GetType().Name}");
             throw new ScanSessionDiagnosticException(new ScannerFailureException("export_failed",
-                "保存失败", "无法写入导出文件。", "请检查磁盘空间和目录权限，尝试从扫描记录恢复。", innerException: ex),
+                "저장 실패", "내보내기 파일을 쓰지 못했습니다.", "디스크 공간과 폴더 권한을 확인하고, 스캔 기록에서 복구해 보세요.", innerException: ex),
                 sessionDiagnostics, new ScanTerminalSnapshot(outputDir, "", 0, counters.Visited, counters.Queued,
                     counters.Completed, counters.Failed, true, "export_failed", counters.TraversalComplete));
         }
@@ -576,9 +576,9 @@ public sealed partial class ScanController
         {
             throw new ScanSessionDiagnosticException(new ScannerFailureException(
                 "ocr_worker_failed",
-                "OCR 识别进程失败",
-                "后台 OCR 工作线程发生异常。",
-                "请重新扫描；如果持续发生，请打开日志并提供诊断信息。",
+                "OCR 인식 프로세스 실패",
+                "백그라운드 OCR 작업 스레드에서 예외가 발생했습니다.",
+                "다시 스캔하세요. 계속 발생하면 로그를 열어 진단 정보를 제공하세요.",
                 innerException: ocrException), sessionDiagnostics, terminalSnapshot);
         }
 
@@ -744,8 +744,8 @@ public sealed partial class ScanController
                     progress, counters, scanLog, token, allowUnknown, maskCount);
                 if (result is { } ready && window.IsForeground && window.GeometryMatches) return ready;
             }
-            if (attempt >= 2) throw new ScannerFailureException("warehouse_context_lost", "游戏窗口不稳定",
-                "未能确认游戏窗口位置。", "请切回游戏并保持窗口位置不变。");
+            if (attempt >= 2) throw new ScannerFailureException("warehouse_context_lost", "게임 창이 불안정합니다",
+                "게임 창 위치를 확인하지 못했습니다.", "게임으로 돌아가 창 위치를 바꾸지 마세요.");
             var previous = window.ClientScreenRect;
             await window.CalibrateAsync(token);
             var rebuild = GameWindow.NeedsCaptureRebuild(previous, window.ClientScreenRect, window.ActiveCaptureMode);
@@ -765,7 +765,7 @@ public sealed partial class ScanController
         ScanLog scanLog,
         CancellationToken token, bool allowUnknown, bool maskCount)
     {
-        Report(progress, counters, "等待背包驱动盘界面。");
+        Report(progress, counters, "가방의 드라이브 디스크 화면을 기다리는 중입니다.");
         var visualOptions = profile.VisualProbes ?? new VisualProbeOptions();
         var warehousePolicy = visualOptions.WarehousePreflight ?? new WarehousePreflightPolicy();
         var aspectRatio = window.ClientScreenRect.Height <= 0
@@ -775,7 +775,7 @@ public sealed partial class ScanController
         {
             throw VisualPreflightException.Create(
                 "unsupported_display_layout",
-                "游戏客户区不是受支持的 16:9 布局，本次没有继续点击或滚动。",
+                "게임 클라이언트 영역이 지원되는 16:9 배치가 아니어서 클릭이나 스크롤을 계속하지 않았습니다.",
                 default,
                 headerDetected: false,
                 headerScore: 0,
@@ -878,14 +878,14 @@ public sealed partial class ScanController
                 if (!window.IsForeground || !window.GeometryMatches || generation != window.CaptureGeneration) return null;
                 if (consensus.InventoryCount == 0)
                 {
-                    if (!allowUnknown) throw InventoryCountOcrFailure("无法核实仓库数量。");
+                    if (!allowUnknown) throw InventoryCountOcrFailure("창고 수량을 확인하지 못했습니다.");
                     // Do not infer an empty inventory from a zero OCR vote alone.
                     consensus = consensus with { InventoryCount = null, PageStable = true };
                 }
                 if (!consensus.InventoryCount.HasValue && (!allowUnknown || !consensus.PageStable))
                 {
                     throw InventoryCountOcrFailure(
-                        "已确认驱动盘仓库，但仓库数量未能在独立画面中形成一致结果；本次没有继续点击或滚动。",
+                        "드라이브 디스크 창고는 확인했지만, 독립된 화면에서 창고 수량이 일관되게 읽히지 않아 클릭이나 스크롤을 계속하지 않았습니다.",
                         ScanDiagnosticDetails.Preflight(
                             "inventory_count_ocr_failed",
                             "unknown",
@@ -912,7 +912,7 @@ public sealed partial class ScanController
                 if (!consensus.InventoryCount.HasValue)
                 {
                     scanLog.WriteEvent("INVENTORY_COUNT_UNKNOWN", $"verifiedPage=True, simulated={maskCount}");
-                    Report(progress, counters, "暂时读不到总数，将逐行扫描并核对列表末尾。");
+                    Report(progress, counters, "총 수량을 잠시 읽지 못해 행 단위로 스캔하며 목록 끝을 확인합니다.");
                 }
 
                 var backpackPolicy = visualOptions.BackpackReady ?? new ChromaticProbePolicy();
@@ -951,7 +951,7 @@ public sealed partial class ScanController
         scanLog.Write($"Visual preflight failed. reason={reason}, captureScore={lastHealth.Score}, headerScore={lastHeader.HeaderScore}, gridStructureScore={lastStructure.GridStructureScore}, layoutScore={lastStructure.LayoutScore}, stableFrames={gate.StableFrames}/{requiredStableFrames}.");
         throw VisualPreflightException.Create(
             reason,
-            "未能安全确认驱动盘仓库界面。请保持游戏可见并确认仓库布局正常；本次没有继续点击或滚动。",
+            "드라이브 디스크 창고 화면을 안전하게 확인하지 못했습니다. 게임이 보이게 두고 창고 배치가 정상인지 확인하세요. 클릭이나 스크롤을 계속하지 않았습니다.",
             default,
             lastHeader.HeaderDetected,
             lastHeader.HeaderScore,
@@ -975,7 +975,7 @@ public sealed partial class ScanController
         bool verifyAnchorStart = false,
         int? inventoryCount = null, ViewportContinuity? continuity = null)
     {
-        Report(progress, counters, "正在将驱动盘列表拉到最上方。");
+        Report(progress, counters, "드라이브 디스크 목록을 맨 위로 올리는 중입니다.");
         if (verifyAnchorStart && inventoryCount is > 0 && inventoryCount <= profile.VisibleRows * profile.VisibleColumns)
         {
             scanLog.WriteEvent("RESET_TOP_CONFIRMED", "reason=single_viewport_inventory, wheelTicks=0");
@@ -1151,7 +1151,7 @@ public sealed partial class ScanController
         if (!result.Confirmed)
         {
             throw NavigationFailure(
-                "驱动盘列表顶部颜色探针在有界滚轮和顶部点击后仍未确认。为避免继续上滑或从错误位置扫描，本次已停止。",
+                "드라이브 디스크 목록 맨 위 색상 판정을 정해진 스크롤과 맨 위 클릭 뒤에도 확인하지 못했습니다. 더 위로 올리거나 잘못된 위치에서 스캔하지 않도록 중지했습니다.",
                 new Dictionary<string, object?>
                 {
                     ["phase"] = "reset_to_top",
@@ -1186,7 +1186,7 @@ public sealed partial class ScanController
         if (traversalMode == ScanTraversalMode.OverlapSignaturePage)
         {
             if (inventoryCount is null && (runtimeState.Positions is null || !runtimeState.Anchor.Verify))
-                throw InventoryCountOcrFailure("未识别到数量，无法在当前模式确认列表末尾。");
+                throw InventoryCountOcrFailure("수량을 인식하지 못해 현재 모드에서 목록 끝을 확인할 수 없습니다.");
             await ProduceCapturesOverlapSignaturePageAsync(window, profile, queue, options, runtimeState,
                 counters, progress, scanLog, inventoryCount, token);
             return;
@@ -1201,8 +1201,8 @@ public sealed partial class ScanController
         if (traversalMode == ScanTraversalMode.SafeBandViewport)
         {
             scanLog.Write("SafeBandViewport requires an inventory count. Inventory count OCR failed; refusing to fall back to LegacyThirdRow.");
-            Report(progress, counters, "仓库数量 OCR 失败，安全带扫描无法计算总行数。");
-            throw InventoryCountOcrFailure("仓库数量 OCR 失败，安全带扫描无法计算总行数。请确认数量区域可见后重试。");
+            Report(progress, counters, "창고 수량 OCR에 실패해 안전 밴드 스캔의 전체 행 수를 계산할 수 없습니다.");
+            throw InventoryCountOcrFailure("창고 수량 OCR에 실패해 안전 밴드 스캔의 전체 행 수를 계산할 수 없습니다. 수량 영역이 보이는지 확인한 뒤 다시 시도하세요.");
         }
 
         if (traversalMode == ScanTraversalMode.CalibratedPage && inventoryCount is > 0)
@@ -1214,8 +1214,8 @@ public sealed partial class ScanController
         if (traversalMode == ScanTraversalMode.CalibratedPage)
         {
             scanLog.Write("CalibratedPage requires an inventory count. Inventory count OCR failed; refusing to fall back to LegacyThirdRow.");
-            Report(progress, counters, "仓库数量 OCR 失败，校准翻页无法计算总行数。");
-            throw InventoryCountOcrFailure("仓库数量 OCR 失败，校准翻页无法计算总行数。请确认数量区域可见后重试。");
+            Report(progress, counters, "창고 수량 OCR에 실패해 보정 페이지 넘김의 전체 행 수를 계산할 수 없습니다.");
+            throw InventoryCountOcrFailure("창고 수량 OCR에 실패해 보정 페이지 넘김의 전체 행 수를 계산할 수 없습니다. 수량 영역이 보이는지 확인한 뒤 다시 시도하세요.");
         }
 
         await ProduceCapturesLegacyThirdRowAsync(window, profile, queue, options, runtimeState, counters, progress, scanLog, inventoryCount, token);
@@ -1276,7 +1276,7 @@ public sealed partial class ScanController
             scanLog.WriteEvent("INVENTORY_END_OBSERVED",
                 $"totalRows={totalRows}, lastRowColumns={lastRowColumns}, count={inventory.Confirmed}, estimate={inventory.Estimate}, corrected={inventory.Corrected}");
             if (inventory.Corrected)
-                Report(progress, counters, $"已核对仓库末尾，共 {inventory.Confirmed} 件。");
+                Report(progress, counters, $"창고 끝을 확인했습니다. 모두 {inventory.Confirmed}개입니다.");
         }
         if (verifyEnd && !unknown) RecordEnd();
         if (unknown) scanLog.Write($"Traversal: overlap-signature-page. inventoryCount={inventory.Estimate?.ToString() ?? "unknown"}, columns={columns}, end=verified_track_and_anchor");
@@ -1291,7 +1291,7 @@ public sealed partial class ScanController
             token.ThrowIfCancellationRequested();
             if (ReachedItemLimit(options.MaxItems, counters.Queued)) return;
             if (unknown && visibleTopLogicalRow >= maxVisibleTop)
-                throw NavigationFailure("已达到最大扫描范围，仍未确认列表末尾。");
+                throw NavigationFailure("최대 스캔 범위에 도달했지만 목록 끝을 확인하지 못했습니다.");
             var currentRows = settledRows ?? await WaitForListStableAsync(window, profile, listGridRect, scanLog, token, rowSignatureRects);
             settledRows = null;
             if (runtimeState.Continuity is { } continuity)
@@ -1302,7 +1302,7 @@ public sealed partial class ScanController
                 {
                     currentRows = CaptureRowSignatures(window, rowSignatureRects);
                     if (!await continuity.CheckAsync(visibleTopLogicalRow, currentRows, "reentry", token))
-                        throw NavigationFailure("进入下一屏时画面反复变化。");
+                        throw NavigationFailure("다음 화면으로 넘어갈 때 화면이 여러 번 바뀌었습니다.");
                 }
             }
             else window.SetResumeCheck(() => SameViewport(currentRows, CaptureRowSignatures(window, rowSignatureRects)));
@@ -1322,8 +1322,8 @@ public sealed partial class ScanController
                     : 1;
                 scanLog.WriteEvent("OVERLAP_ROW_CANDIDATE", $"iteration={iteration}, logicalRow={logicalRow}, visualRow={visualRow}, visibleTopLogicalRow={visibleTopLogicalRow}, state={viewportState}, rowHash={currentRows[Math.Clamp(visualRow - 1, 0, currentRows.Length - 1)].Hash:X16}, maxColumns={maxColumns}, startColumn={startColumn}");
                 Report(progress, counters, unknown ? (inventory.Estimate > counters.Visited
-                    ? $"正在扫描第 {logicalRow} 行，预计共 {inventory.Estimate} 件。" : $"正在扫描第 {logicalRow} 行。") :
-                    $"重叠签名扫描：逻辑行 {logicalRow}/{totalRows}，视觉第 {visualRow} 行，{viewportState}。");
+                    ? $"{logicalRow}행 스캔 중, 예상 {inventory.Estimate}개." : $"{logicalRow}행 스캔 중.") :
+                    $"겹침 서명 스캔: 논리 행 {logicalRow}/{totalRows}, 화면 {visualRow}행, {viewportState}.");
 
                 var rowFingerprint = nativeEdgeClick && visualRow == 3
                     ? new RowDetailFingerprintBuilder()
@@ -1391,7 +1391,7 @@ public sealed partial class ScanController
                 {
                     if (rowFingerprint.Count != maxColumns)
                     {
-                        throw NavigationFailure($"原生底行点击模式无法建立完整的视觉第 3 行指纹：logicalRow={logicalRow}, captured={rowFingerprint.Count}, expected={maxColumns}。");
+                        throw NavigationFailure($"기본 하단 행 클릭 모드에서 화면 3행 지문을 완전히 만들지 못했습니다: logicalRow={logicalRow}, captured={rowFingerprint.Count}, expected={maxColumns}.");
                     }
 
                     lastNativeMiddleRowHash = rowFingerprint.Complete();
@@ -1408,7 +1408,7 @@ public sealed partial class ScanController
             if (visibleTopLogicalRow >= maxVisibleTop)
             {
                 var missing = Enumerable.Range(1, totalRows).Where(row => !scannedLogicalRows.Contains(row)).Take(8).ToArray();
-                throw NavigationFailure($"重叠签名扫描到达底部但仍有逻辑行未扫：{string.Join(",", missing)}。为避免漏扫，本次停止。");
+                throw NavigationFailure($"겹침 서명 스캔이 바닥에 닿았지만 아직 스캔하지 않은 논리 행이 있습니다: {string.Join(",", missing)}. 빠뜨리지 않도록 중지했습니다.");
             }
 
             var beforeTop = visibleTopLogicalRow;
@@ -1450,13 +1450,13 @@ public sealed partial class ScanController
                 if (edgeDecision == NativeEdgeClickDecision.Stop)
                 {
                     scanLog.WriteEvent("EDGE_CLICK_STOP", $"iteration={iteration}, visibleTopLogicalRow={visibleTopLogicalRow}, targetPoint={edgeClick.TargetPoint}, movementDistance={edgeClick.MovementDistance}, stableFrames={edgeClick.StableFrames}, samples={edgeClick.Samples}, elapsedMs={edgeClick.ElapsedMilliseconds:F1}, beforeListHash={edgeClick.BeforeListHash}, afterListHash={edgeClick.AfterListHash}, previousRowHash={lastNativeMiddleRowHash ?? "unknown"}, currentRowHash=unknown, inventoryCount={inventoryCount}, scannedRows={scannedLogicalRows.Count}/{totalRows}, reason={edgeClick.Reason}");
-                    throw NavigationFailure($"底行点击后列表未在 {NativeEdgeClickTimeoutMilliseconds}ms 内稳定：{edgeClick.Reason}。");
+                    throw NavigationFailure($"하단 행 클릭 뒤 목록이 {NativeEdgeClickTimeoutMilliseconds}ms 안에 안정되지 않았습니다: {edgeClick.Reason}.");
                 }
 
                 if (string.IsNullOrWhiteSpace(lastNativeMiddleRowHash))
                 {
                     scanLog.WriteEvent("EDGE_CLICK_STOP", $"iteration={iteration}, visibleTopLogicalRow={visibleTopLogicalRow}, targetPoint={edgeClick.TargetPoint}, movementDistance={edgeClick.MovementDistance}, stableFrames={edgeClick.StableFrames}, beforeListHash={edgeClick.BeforeListHash}, afterListHash={edgeClick.AfterListHash}, previousRowHash=unknown, currentRowHash=unknown, inventoryCount={inventoryCount}, scannedRows={scannedLogicalRows.Count}/{totalRows}, reason=missing_previous_row_hash");
-                    throw NavigationFailure("底行点击未观察到列表变化，且缺少上一视觉第 3 行指纹，无法判断是否到底。");
+                    throw NavigationFailure("하단 행 클릭 뒤 목록 변화가 없었고 이전 화면 3행 지문도 없어 바닥인지 판단할 수 없습니다.");
                 }
 
                 await ArmNativeEdgeFollowupSelectionAsync(
@@ -1517,7 +1517,7 @@ public sealed partial class ScanController
                 if (fallbackResult != RowScanResult.Completed || fallbackFingerprint.Count != columns)
                 {
                     scanLog.WriteEvent("EDGE_CLICK_STOP", $"iteration={iteration}, visibleTopLogicalRow={visibleTopLogicalRow}, targetPoint={edgeClick.TargetPoint}, movementDistance={edgeClick.MovementDistance}, stableFrames={edgeClick.StableFrames}, beforeListHash={edgeClick.BeforeListHash}, afterListHash={edgeClick.AfterListHash}, previousRowHash={lastNativeMiddleRowHash}, currentRowHash=incomplete, inventoryCount={inventoryCount}, scannedRows={scannedLogicalRows.Count}/{totalRows}, reason=incomplete_hash_fallback, captured={fallbackFingerprint.Count}, expected={columns}");
-                    throw NavigationFailure("底行点击行哈希兜底未能捕获完整的视觉第 3 行。");
+                    throw NavigationFailure("하단 행 클릭 행 해시 대비로 화면 3행을 완전히 캡처하지 못했습니다.");
                 }
 
                 var fallbackHash = fallbackFingerprint.Complete();
@@ -1553,7 +1553,7 @@ public sealed partial class ScanController
                 if (fallbackDecision != NativeEdgeClickDecision.Bottom)
                 {
                     scanLog.WriteEvent("EDGE_CLICK_STOP", $"iteration={iteration}, visibleTopLogicalRow={visibleTopLogicalRow}, targetPoint={edgeClick.TargetPoint}, movementDistance={edgeClick.MovementDistance}, stableFrames={edgeClick.StableFrames}, beforeListHash={edgeClick.BeforeListHash}, afterListHash={edgeClick.AfterListHash}, previousRowHash={previousMiddleRowHash}, currentRowHash={fallbackHash}, inventoryCount={inventoryCount}, scannedRows={scannedLogicalRows.Count}/{totalRows}, reason=invalid_hash_fallback");
-                    throw NavigationFailure("底行点击行哈希兜底没有得到可提交结论。");
+                    throw NavigationFailure("하단 행 클릭 행 해시 대비로 제출할 결론을 얻지 못했습니다.");
                 }
 
                 scanLog.WriteEvent("EDGE_CLICK_BOTTOM_DETECTED", $"iteration={iteration}, visibleTopLogicalRow={visibleTopLogicalRow}, targetPoint={edgeClick.TargetPoint}, movementDistance={edgeClick.MovementDistance}, stableFrames={edgeClick.StableFrames}, beforeListHash={edgeClick.BeforeListHash}, afterListHash={edgeClick.AfterListHash}, previousRowHash={previousMiddleRowHash}, currentRowHash={fallbackHash}, inventoryCount={inventoryCount}, visited={counters.Visited}, scannedRows={scannedLogicalRows.Count}/{totalRows}");
@@ -1619,17 +1619,17 @@ public sealed partial class ScanController
                 if (unknown)
                 {
                     if (runtimeState.Continuity is null || settledRows is null)
-                        throw NavigationFailure("无法核对末行位置。");
+                        throw NavigationFailure("마지막 행 위치를 확인하지 못했습니다.");
                     runtimeState.Continuity.BeginTailCheck(scroll.Thumb, window.ScrollRecovery.ObservedPitch(window.CaptureGeneration));
                     var tail = await ReadVisiblePrefixAsync(window, profile, 4, scanLog, token, runtimeState.Continuity, visibleTopLogicalRow);
                     if (!await runtimeState.Continuity.CheckAsync(visibleTopLogicalRow, null, "tail", token))
                     {
                         tail = await ReadVisiblePrefixAsync(window, profile, 4, scanLog, token, runtimeState.Continuity, visibleTopLogicalRow);
                         if (!await runtimeState.Continuity.CheckAsync(visibleTopLogicalRow, null, "tail", token))
-                            throw NavigationFailure("末行位置反复变化，无法确认末行数量。");
+                            throw NavigationFailure("마지막 행 위치가 여러 번 바뀌어 마지막 행 수를 확인할 수 없습니다.");
                     }
                     if (!inventory.ConfirmTail(scannedLogicalRows, visibleTopLogicalRow, columns, counters.Visited, tail))
-                        throw NavigationFailure("无法确认已扫行或仓库末行，已保留本次结果。");
+                        throw NavigationFailure("스캔한 행이나 창고 마지막 행을 확인하지 못했습니다. 이번 결과는 보관했습니다.");
                     totalRows = visibleTopLogicalRow + 3;
                     maxVisibleTop = visibleTopLogicalRow;
                     lastRowColumns = tail!.Value;
@@ -1648,7 +1648,7 @@ public sealed partial class ScanController
             if (!scroll.Success)
             {
                 scanLog.SaveNavigationFailure(window, listGridRect, visibleTopLogicalRow);
-                throw NavigationFailure($"重叠签名扫描滚动失败：{scroll.Message}", scroll.DiagnosticDetails);
+                throw NavigationFailure($"겹침 서명 스캔 스크롤 실패: {scroll.Message}", scroll.DiagnosticDetails);
             }
 
             var signatureEvidence = scroll.Evidence;
@@ -1662,7 +1662,7 @@ public sealed partial class ScanController
                 await Task.Delay(Math.Max(60, profile.LoadPollMs), token);
                 if (!SameViewport(confirmedRows, CaptureRowSignatures(window, rowSignatureRects))
                     || generation != window.CaptureGeneration)
-                    throw NavigationFailure("滚动后列表位置再次变化，已保留已识别的驱动盘。");
+                    throw NavigationFailure("스크롤 뒤 목록 위치가 다시 바뀌었습니다. 인식한 디스크는 보관했습니다.");
                 runtimeState.Positions?.RecoverTwoRows(visibleTopLogicalRow);
                 scanLog.WriteEvent("OVERLAP_SCROLL_TWO_ROW_COVERAGE_ACCEPTED",
                     $"fromTop={beforeTop}, toTop={beforeTop + 2}, firstPending={beforeTop + 3}, coveredThrough={beforeTop + 2}");
@@ -1671,7 +1671,7 @@ public sealed partial class ScanController
                 runtimeState.Positions?.Advance(visibleTopLogicalRow, rowsAdvanced,
                     scroll.Proof is RowShiftProof.Anchor or RowShiftProof.Overlap);
             else
-                throw NavigationFailure("无法确认滚动后所有待扫描行仍在画面内。", scroll.DiagnosticDetails);
+                throw NavigationFailure("스크롤 뒤 스캔할 모든 행이 화면 안에 있는지 확인하지 못했습니다.", scroll.DiagnosticDetails);
 
             visibleTopLogicalRow = Math.Min(maxVisibleTop, visibleTopLogicalRow + rowsAdvanced);
             lastScrollChangedViewport = true;
@@ -1682,13 +1682,13 @@ public sealed partial class ScanController
         if (scannedLogicalRows.Count < totalRows)
         {
             var missing = Enumerable.Range(1, totalRows).Where(row => !scannedLogicalRows.Contains(row)).Take(8).ToArray();
-            throw NavigationFailure($"重叠签名扫描达到保护上限仍未完成：scannedRows={scannedLogicalRows.Count}/{totalRows}, missing={string.Join(",", missing)}。");
+            throw NavigationFailure($"겹침 서명 스캔이 보호 한도에 도달했지만 끝나지 않았습니다: scannedRows={scannedLogicalRows.Count}/{totalRows}, missing={string.Join(",", missing)}.");
         }
 
         if (unknown || counters.Visited != inventoryCount
             || verifyEnd && (!inventory.Covers(counters.VisitedPositions, columns)
                 || counters.Visited != counters.Queued + counters.Filtered || !runtimeState.Positions!.Trusted))
-            throw NavigationFailure("扫描位置数与仓库数量不一致，已保留本次结果。");
+            throw NavigationFailure("스캔한 위치 수와 창고 수량이 달라 이번 결과는 보관했습니다.");
         // After actually visiting the final row, a second view is available.
         // A transient missing tile must not grant removal of the omitted disc.
         if (verifyEnd && (lastRowColumns < columns || singlePage))
@@ -1696,13 +1696,13 @@ public sealed partial class ScanController
             var finalCount = await ReadVisiblePrefixAsync(window, profile, singlePage ? 1 : 4,
                 scanLog, token, runtimeState.Continuity, visibleTopLogicalRow);
             if (finalCount != (singlePage ? inventoryCount : lastRowColumns))
-                throw NavigationFailure("末行数量与扫描时不一致，已保留已识别的驱动盘。");
+                throw NavigationFailure("마지막 행 수가 스캔할 때와 달라 인식한 디스크는 보관했습니다.");
         }
         if (runtimeState.Continuity is { } finalPosition)
             await finalPosition.CheckAsync(visibleTopLogicalRow, null, "complete", token);
         counters.TraversalComplete = true;
         scanLog.Write($"End: overlap-signature-page completed. visited={counters.Visited}, expectedInventory={inventoryCount}, queued={counters.Queued}, completed={counters.Completed}, failed={counters.Failed}.");
-        Report(progress, counters, $"已完成重叠签名扫描：访问 {counters.Visited}/{inventoryCount}。");
+        Report(progress, counters, $"겹침 서명 스캔 완료: {counters.Visited}/{inventoryCount} 방문.");
     }
 
     private static async Task ProduceCapturesSafeBandViewportAsync(
@@ -1756,7 +1756,7 @@ public sealed partial class ScanController
             var viewportState = ViewportStateLabel(visibleTopLogicalRow, maxVisibleTop);
             var maxColumns = logicalRow == totalRows ? lastRowColumns : columns;
             scanLog.WriteEvent("VIEWPORT_STATE", $"targetLogicalRow={logicalRow}, visualRow={visualRow}, visibleTopLogicalRow={visibleTopLogicalRow}, maxVisibleTop={maxVisibleTop}, state={viewportState}, columns={maxColumns}, visited={counters.Visited}, queued={counters.Queued}");
-            Report(progress, counters, $"安全带扫描：逻辑行 {logicalRow}/{totalRows}，视觉第 {visualRow} 行，{viewportState}。");
+            Report(progress, counters, $"안전 밴드 스캔: 논리 행 {logicalRow}/{totalRows}, 화면 {visualRow}행, {viewportState}.");
 
             var rowResult = await ScanVisualRowAsync(
                 window,
@@ -1794,7 +1794,7 @@ public sealed partial class ScanController
 
         counters.TraversalComplete = counters.CoversCount(inventoryCount);
         scanLog.Write($"End: safe-band viewport completed. visited={counters.Visited}, expectedInventory={inventoryCount}, queued={counters.Queued}, completed={counters.Completed}, failed={counters.Failed}.");
-        Report(progress, counters, $"已到达安全带扫描末尾：访问 {counters.Visited}/{inventoryCount}。");
+        Report(progress, counters, $"안전 밴드 스캔 끝에 도달했습니다: {counters.Visited}/{inventoryCount} 방문.");
     }
 
     private static async Task ProduceCapturesCalibratedPageAsync(
@@ -1836,7 +1836,7 @@ public sealed partial class ScanController
             var firstLogicalRow = scannedRows + 1;
             var lastLogicalRow = scannedRows + rowsThisPage;
             scanLog.Write($"Page {page}: scan visual rows {startVisualRow}-{startVisualRow + rowsThisPage - 1}, logical rows {firstLogicalRow}-{lastLogicalRow}, visited={counters.Visited}, queued={counters.Queued}, completed={counters.Completed}, failed={counters.Failed}.");
-            Report(progress, counters, $"扫描第 {page} 页：逻辑行 {firstLogicalRow}-{lastLogicalRow}。");
+            Report(progress, counters, $"{page}페이지 스캔: 논리 행 {firstLogicalRow}-{lastLogicalRow}.");
 
             await WaitForListStableAsync(window, profile, listGridRect, scanLog, token);
 
@@ -1885,12 +1885,12 @@ public sealed partial class ScanController
             var scrollRows = Math.Min(visibleRows, remainingRows);
             startVisualRow = visibleRows - scrollRows + 1;
             scanLog.Write($"Scroll page {page}: rows={scrollRows}, nextStartVisualRow={startVisualRow}, remainingRows={remainingRows}.");
-            Report(progress, counters, $"翻页 {scrollRows} 行，准备扫描下一页。");
+            Report(progress, counters, $"{scrollRows}행 넘기는 중, 다음 페이지 스캔 준비.");
 
             var scrollResult = await ScrollRowsWithRetryAsync(window, profile, listGridRect, rowAlignProbeRect, calibration, scrollRows, scanLog, token);
             if (!scrollResult.Success)
             {
-                throw NavigationFailure($"滚动失败：{scrollResult.Message}");
+                throw NavigationFailure($"스크롤 실패: {scrollResult.Message}");
             }
 
             page++;
@@ -1898,7 +1898,7 @@ public sealed partial class ScanController
 
         counters.TraversalComplete = counters.CoversCount(inventoryCount);
         scanLog.Write($"End: calibrated-page completed. visited={counters.Visited}, expectedInventory={inventoryCount}, queued={counters.Queued}, completed={counters.Completed}, failed={counters.Failed}.");
-        Report(progress, counters, $"已到达计算末尾：访问 {counters.Visited}/{inventoryCount}。");
+        Report(progress, counters, $"계산된 끝에 도달했습니다: {counters.Visited}/{inventoryCount} 방문.");
     }
 
     private static async Task ProduceCapturesLegacyThirdRowAsync(
@@ -1933,7 +1933,7 @@ public sealed partial class ScanController
             pass++;
             var bottomBefore = atBottom;
             scanLog.Write($"Pass {pass}: scan visual row {row}, bottomBefore={bottomBefore}, queued={counters.Queued}, completed={counters.Completed}, failed={counters.Failed}");
-            Report(progress, counters, $"扫描第 {pass} 轮：可视第 {row} 行{(bottomBefore ? "，已到底" : "")}。");
+            Report(progress, counters, $"스캔 {pass}회차: 화면 {row}행{(bottomBefore ? ", 바닥 도달" : "")}.");
 
             var rowResult = await ScanVisualRowAsync(
                 window,
@@ -1991,7 +1991,7 @@ public sealed partial class ScanController
         }
 
         scanLog.Write("End: legacy visual row loop completed.");
-        Report(progress, counters, "滚动条已到底，扫描结束。");
+        Report(progress, counters, "스크롤 막대가 바닥에 닿아 스캔을 마쳤습니다.");
     }
 
     private static ScanTraversalMode ResolveTraversalMode(ScanOptions options, ScanProfile profile)
@@ -2245,11 +2245,11 @@ public sealed partial class ScanController
                 token, anchor);
             if (!result.Success)
             {
-                throw NavigationFailure($"安全带逐行滚动失败：{result.Message}", result.DiagnosticDetails);
+                throw NavigationFailure($"안전 밴드 행 단위 스크롤 실패: {result.Message}", result.DiagnosticDetails);
             }
 
             if (result.RowsAdvanced != 1)
-                throw NavigationFailure("安全带滚动未确认单行位移。", result.DiagnosticDetails);
+                throw NavigationFailure("안전 밴드 스크롤에서 한 행 이동을 확인하지 못했습니다.", result.DiagnosticDetails);
             if (result.AfterRows is { } expected)
                 await ConfirmHandoffAsync(window, profile, listGridRect, rowSignatureRects, expected,
                     result.ExpectedSelection, scanLog, token);
@@ -2261,7 +2261,7 @@ public sealed partial class ScanController
         if (!IsSafeBandClick(visualRow, visibleTopLogicalRow, maxVisibleTop, logicalRow))
         {
             scanLog.WriteEvent("EDGE_CLICK_BLOCKED", $"logicalRow={logicalRow}, visualRow={visualRow}, visibleTopLogicalRow={visibleTopLogicalRow}, maxVisibleTop={maxVisibleTop}, state={ViewportStateLabel(visibleTopLogicalRow, maxVisibleTop)}");
-            throw NavigationFailure($"安全带保护阻止点击：逻辑行 {logicalRow} 当前位于视觉第 {visualRow} 行。");
+            throw NavigationFailure($"안전 밴드 보호로 클릭을 막았습니다: 논리 행 {logicalRow}이(가) 현재 화면 {visualRow}행에 있습니다.");
         }
 
         return new SafeBandMoveResult(visibleTopLogicalRow, scrolled);
@@ -3286,7 +3286,7 @@ public sealed partial class ScanController
             || text.Count < 2 || DriveDiscLevel.Parse(text[1].Text) != level
             || DriveDiscLevel.Parse(check.Text) != level
             || DriveDiscCleaner.ConflictsWithLevel(text, capture.Rarity, level, rules ?? StopRules.Value))
-            throw new InvalidDataException("非满级停止前复核不一致。");
+            throw new InvalidDataException("최대 레벨이 아닌 디스크에서 멈추기 전 확인 결과가 일치하지 않습니다.");
         return new OcrWorkResult(capture.Index, null, capture.TargetVerificationKind,
             BuildOcrDetail(capture, text), null, capture.Position, StopLevel: level, StopOrdinal: capture.ExpectedOrdinal);
     }
@@ -3355,11 +3355,11 @@ public sealed partial class ScanController
                 {
                     var capture = batch[i];
                     if (text.Count != capture.Rois.Length || text.Count is < 4 or > 12 || text.Count % 2 != 0)
-                        throw new InvalidDataException("识别字段数量与截图不一致。");
+                        throw new InvalidDataException("인식 필드 수가 캡처와 일치하지 않습니다.");
                     if (capture.Rarity == "pending")
-                        throw new InvalidDataException("无法确认物品品质。");
+                        throw new InvalidDataException("아이템 등급을 확인할 수 없습니다.");
                     if (!options.Rarities.Contains(capture.Rarity))
-                        throw new InvalidDataException("识别队列中出现未选中的品质。");
+                        throw new InvalidDataException("인식 대기열에 선택하지 않은 등급이 있습니다.");
                     if (options.StopAtNonLevel15 && DriveDiscLevel.Parse(text[1].Text) is { Current: < 15 } level
                         && level.Matches(capture.Rarity))
                     {
@@ -3381,7 +3381,7 @@ public sealed partial class ScanController
                 {
                     var raw = batchResult.Results[i];
                     if (raw.Count != (plans[i]?.PpOcrRois.Length ?? batch[i].Rois.Length))
-                        throw new InvalidDataException("批量识别返回的字段不完整。");
+                        throw new InvalidDataException("일괄 인식이 반환한 필드가 불완전합니다.");
                     return Clean(i, plans[i]?.Merge(raw) ?? raw, true);
                 }
 
@@ -3430,7 +3430,7 @@ public sealed partial class ScanController
                             }
                             catch (Microsoft.ML.OnnxRuntime.OnnxRuntimeException ex)
                             {
-                                throw new InvalidOperationException("重新初始化后识别引擎仍然不可用。", ex);
+                                throw new InvalidOperationException("다시 초기화한 뒤에도 인식 엔진을 쓸 수 없습니다.", ex);
                             }
                             catch (Exception ex) when (IsolatedOcr.Recoverable(ex))
                             {
@@ -3460,14 +3460,14 @@ public sealed partial class ScanController
                 void Publish(OcrWorkResult result)
                 {
                     if (result.Index != batch[published].Index)
-                        throw new InvalidDataException("OCR 返回的序号与采集记录不符。");
+                        throw new InvalidDataException("OCR이 반환한 순번이 수집 기록과 다릅니다.");
                     ocrResults.Add(result);
                     published++;
                 }
                 var retries = IsolatedOcr.Run<PaddleOcrRecognizer.OcrBatchRecognition, OcrWorkResult>(
                     batch.Count, Recognize, Read, Retry, Publish, () => counters.StopOcr);
                 if (published != batch.Count && !counters.StopOcr)
-                    throw new InvalidDataException("OCR 未返回完整批次。");
+                    throw new InvalidDataException("OCR이 전체 배치를 반환하지 않았습니다.");
                 cleanWatch.Stop();
                 try
                 {
@@ -3661,7 +3661,7 @@ public sealed partial class ScanController
             }
         }
 
-        throw new TimeoutException("等待界面加载超时。");
+        throw new TimeoutException("화면 로딩을 기다리는 시간이 초과되었습니다.");
     }
 
     private static int CurrentOcrBacklog(Counters counters)
@@ -3677,18 +3677,18 @@ public sealed partial class ScanController
         string message,
         IReadOnlyDictionary<string, object?>? details = null) => new(
         "inventory_count_ocr_failed",
-        "仓库数量识别失败",
+        "창고 수량 인식 실패",
         message,
-        "请确认游戏为 16:9 窗口模式、左上角驱动仓库数量完整可见，并关闭 HDR、显卡滤镜或 FPS 监控叠层后重试。",
+        "게임을 16:9 창 모드로 두고 왼쪽 위 드라이브 디스크 창고 수량이 완전히 보이게 한 뒤, HDR·그래픽 필터·FPS 표시 겹침을 끄고 다시 시도하세요.",
         details);
 
     private static ScannerFailureException NavigationFailure(
         string message,
         IReadOnlyDictionary<string, object?>? details = null) => new(
         "scan_navigation_failed",
-        "驱动盘列表滚动失败",
+        "드라이브 디스크 목록 스크롤 실패",
         message,
-        "请保持游戏前台且不要操作鼠标滚轮，然后重新扫描。",
+        "게임 창을 앞에 두고 마우스 휠을 조작하지 않은 채 다시 스캔하세요.",
         details);
 
     private static void Report(IProgress<ScanProgress> progress, Counters counters, string message, DriveDiscExport? item = null, Bitmap? debugImage = null)
@@ -4260,9 +4260,9 @@ public sealed partial class ScanController
             };
             return new ScannerFailureException(
                 "warehouse_context_lost",
-                "无法确认驱动盘仓库界面",
-                "扫描期间无法继续确认驱动盘仓库界面，已在下一次输入前停止。",
-                "请确保游戏可见、未被遮挡并停留在背包中的驱动盘页面后重试。",
+                "드라이브 디스크 창고 화면을 확인할 수 없습니다",
+                "스캔 중에 드라이브 디스크 창고 화면을 계속 확인하지 못해 다음 입력 전에 중지했습니다.",
+                "게임이 보이고 가려지지 않은 상태에서 가방의 드라이브 디스크 화면을 연 뒤 다시 시도하세요.",
                 details);
         }
     }

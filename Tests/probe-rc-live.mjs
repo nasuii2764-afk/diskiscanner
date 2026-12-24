@@ -62,7 +62,7 @@ try {
     for(const d of before.discs) assert.deepEqual(db.discs.find(x=>x.id===d.id),d)
     const added=db.discs.filter(x=>!before.discs.some(d=>x.id===d.id))
     assert.ok(added.every(x=>x.owner==='default'))
-    assert.deepEqual(added.map(x=>x.raw).sort((a,b)=>a.序号-b.序号),payload)
+    assert.deepEqual(added.map(x=>x.raw).sort((a,b)=>a.순번-b.순번),payload)
     if(!cancel) assert.deepEqual(payload.slice(0,report.runs[0].payload.length),report.runs[0].payload)
   }
   report.passed=true

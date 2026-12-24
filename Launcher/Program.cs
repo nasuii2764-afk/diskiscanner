@@ -64,9 +64,9 @@ internal static partial class Program
             var warning = new HelperFailureException(
                 "protocol_registration_failed",
                 "startup",
-                "无法注册扫描助手启动协议",
+                "스캔 도우미 시작 프로토콜을 등록하지 못했습니다",
                 ex.Message,
-                "请检查当前用户注册表权限；仍可手动运行 Helper 后回到网页重连。",
+                "현재 사용자의 레지스트리 권한을 확인하세요. Helper를 직접 실행한 뒤 웹 페이지로 돌아가 다시 연결할 수도 있습니다.",
                 retryable: true,
                 innerException: ex);
             ShowStartupError(HelperErrors.FromException(warning, "startup"));
@@ -92,7 +92,7 @@ internal static partial class Program
 
     private static void ShowStartupError(HelperErrorMessage error)
     {
-        var text = $"{error.Message}\n\n处理方法：{error.Remedy}\n诊断编号：{error.DiagnosticId}\n日志：{HelperLog.DirectoryPath}";
+        var text = $"{error.Message}\n\n해결 방법: {error.Remedy}\n진단 번호: {error.DiagnosticId}\n로그: {HelperLog.DirectoryPath}";
         try
         {
             MessageBox(IntPtr.Zero, text, error.Title, 0x10);
@@ -152,9 +152,9 @@ internal static partial class Program
             throw new HelperFailureException(
                 "protocol_registration_failed",
                 "startup",
-                "无法注册扫描助手启动协议",
-                "Windows 不允许 Helper 注册 zzz-scanner 启动协议。",
-                "可以手动运行 Helper；如需网页自动唤起，请检查账户注册表策略。",
+                "스캔 도우미 시작 프로토콜을 등록하지 못했습니다",
+                "Windows가 Helper의 zzz-scanner 시작 프로토콜 등록을 허용하지 않습니다.",
+                "Helper를 직접 실행할 수 있습니다. 웹 페이지에서 자동으로 실행되게 하려면 계정 레지스트리 정책을 확인하세요.",
                 retryable: false,
                 innerException: ex);
         }
@@ -461,7 +461,7 @@ internal static partial class Program
             await _ensureGate.WaitAsync(token);
             try
             {
-                await report(new LauncherProgress { Stage = "manifest", Message = "正在获取扫描器版本清单..." }, token);
+                await report(new LauncherProgress { Stage = "manifest", Message = "스캐너 버전 목록을 가져오는 중입니다..." }, token);
                 var manifestUrl = ResolveManifestUrl();
                 ScannerManifest manifest;
                 try
@@ -475,9 +475,9 @@ internal static partial class Program
                     throw new HelperFailureException(
                         ex is HttpRequestException ? "manifest_unreachable" : "manifest_invalid",
                         "manifest",
-                        ex is HttpRequestException ? "无法获取扫描器版本信息" : "扫描器版本信息无效",
+                        ex is HttpRequestException ? "스캐너 버전 정보를 가져올 수 없습니다" : "스캐너 버전 정보가 올바르지 않습니다",
                         ex.Message,
-                        ex is HttpRequestException ? "请检查网络后重试。" : "请更新 Helper；如果问题持续，请打开日志。",
+                        ex is HttpRequestException ? "네트워크를 확인한 뒤 다시 시도하세요." : "Helper를 업데이트하세요. 문제가 계속되면 로그를 여세요.",
                         retryable: true,
                         innerException: ex);
                 }
@@ -505,12 +505,12 @@ internal static partial class Program
                     $"scanner-{manifest.ScannerVersion}-{package.Id}.zip");
 
                 var selectionMessage = selection.Reason == "desktop-runtime-missing"
-                    ? "未检测到 .NET 8 Desktop Runtime，正在使用兼容包，无需安装 .NET。"
+                    ? ".NET 8 Desktop Runtime이 없어 호환 패키지를 사용합니다. .NET을 설치할 필요가 없습니다."
                     : selection.Reason == "desktop-runtime-disappeared"
-                        ? ".NET 8 在启动前不可用，正在自动切换兼容包。"
+                        ? ".NET 8을 시작 전에 사용할 수 없어 호환 패키지로 자동 전환합니다."
                     : selection.Reason == "desktop-runtime-available"
-                        ? "已检测到 .NET 8 Desktop Runtime，使用精简包。"
-                        : "正在使用兼容的旧版扫描器包。";
+                        ? ".NET 8 Desktop Runtime을 찾아 간소 패키지를 사용합니다."
+                        : "호환되는 이전 스캐너 패키지를 사용합니다.";
                 await report(new LauncherProgress
                 {
                     Stage = "select",
@@ -548,7 +548,7 @@ internal static partial class Program
                             await HelperSecurity.VerifyInstalledRuntimeAsync(packagePath, installDir, package.Entry, token);
                         }
                         _entryPath = entryPath;
-                        await report(PackageProgress("ready", "扫描器已是最新版本。", manifest.ScannerVersion, package), token);
+                        await report(PackageProgress("ready", "스캐너가 최신 버전입니다.", manifest.ScannerVersion, package), token);
                         return;
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
@@ -556,7 +556,7 @@ internal static partial class Program
                         await report(new LauncherProgress
                         {
                             Stage = "repair",
-                            Message = $"扫描器完整性校验失败，正在自动修复：{ex.Message}",
+                            Message = $"스캐너 무결성 검사에 실패해 자동으로 복구합니다: {ex.Message}",
                             Version = manifest.ScannerVersion,
                             PackageId = package.Id,
                             PackageMode = package.Mode
@@ -580,7 +580,7 @@ internal static partial class Program
                         await report(new LauncherProgress
                         {
                             Stage = "download",
-                            Message = $"本地安装包校验失败，正在重新下载：{ex.Message}",
+                            Message = $"로컬 설치 파일 검사에 실패해 다시 내려받습니다: {ex.Message}",
                             Version = manifest.ScannerVersion,
                             PackageId = package.Id,
                             PackageMode = package.Mode,
@@ -595,7 +595,7 @@ internal static partial class Program
                     await report(new LauncherProgress
                     {
                         Stage = "download",
-                        Message = "正在下载 OCR 扫描器...",
+                        Message = "OCR 스캐너를 내려받는 중입니다...",
                         Version = manifest.ScannerVersion,
                         PackageId = package.Id,
                         PackageMode = package.Mode,
@@ -604,7 +604,7 @@ internal static partial class Program
                     await DownloadAndVerifyPackageAsync(manifestUrl, manifest.ScannerVersion, package, packagePath, report, token);
                 }
 
-                await report(PackageProgress("checksum", "正在校验扫描器文件...", manifest.ScannerVersion, package), token);
+                await report(PackageProgress("checksum", "스캐너 파일을 검사하는 중입니다...", manifest.ScannerVersion, package), token);
                 await VerifyPackageSizeAsync(packagePath, package.Size);
                 await VerifySha256Async(packagePath, package.Sha256, token);
 
@@ -615,7 +615,7 @@ internal static partial class Program
                 }
 
                 Directory.CreateDirectory(tempDir);
-                await report(PackageProgress("extract", "正在安装扫描器...", manifest.ScannerVersion, package), token);
+                await report(PackageProgress("extract", "스캐너를 설치하는 중입니다...", manifest.ScannerVersion, package), token);
                 try
                 {
                     ExtractZipSafe(packagePath, tempDir);
@@ -633,9 +633,9 @@ internal static partial class Program
                     throw new HelperFailureException(
                         ex is InvalidDataException ? "package_corrupt" : "install_failed",
                         "install",
-                        ex is InvalidDataException ? "扫描器安装包内容损坏" : "扫描器安装失败",
+                        ex is InvalidDataException ? "스캐너 설치 파일이 손상되었습니다" : "스캐너 설치 실패",
                         ex.Message,
-                        "请选择重新下载并修复；Helper 会清除临时文件后重新安装。",
+                        "‘다시 내려받아 복구’를 선택하세요. Helper가 임시 파일을 지우고 다시 설치합니다.",
                         retryable: true,
                         new Dictionary<string, string> { ["packageId"] = package.Id },
                         ex);
@@ -651,7 +651,7 @@ internal static partial class Program
                     SafeDelete(packagePath);
                 }
                 _entryPath = entryPath;
-                await report(PackageProgress("ready", "扫描器准备完成。", manifest.ScannerVersion, package), token);
+                await report(PackageProgress("ready", "스캐너 준비 완료.", manifest.ScannerVersion, package), token);
             }
             finally
             {
@@ -758,7 +758,7 @@ internal static partial class Program
                 var existingBytes = File.Exists(temp) ? new FileInfo(temp).Length : 0L;
                 if (expectedSize > 0 && existingBytes == expectedSize)
                 {
-                    await report(DownloadProgress(version, package, url, existingBytes, expectedSize, stopwatch, attempt, "OCR 扫描器下载完成。"), token);
+                    await report(DownloadProgress(version, package, url, existingBytes, expectedSize, stopwatch, attempt, "OCR 스캐너 다운로드 완료."), token);
                     MoveCompletedPackage(temp, destination);
                     return;
                 }
@@ -792,7 +792,7 @@ internal static partial class Program
                         && expectedSize > 0
                         && existingBytes == expectedSize)
                     {
-                        await report(DownloadProgress(version, package, url, existingBytes, expectedSize, stopwatch, attempt, "OCR 扫描器下载完成。"), token);
+                        await report(DownloadProgress(version, package, url, existingBytes, expectedSize, stopwatch, attempt, "OCR 스캐너 다운로드 완료."), token);
                         MoveCompletedPackage(temp, destination);
                         return;
                     }
@@ -806,7 +806,7 @@ internal static partial class Program
                     response.EnsureSuccessStatusCode();
                     var responseLength = response.Content.Headers.ContentLength ?? 0;
                     var totalBytes = expectedSize > 0 ? expectedSize : existingBytes + responseLength;
-                    await report(DownloadProgress(version, package, url, existingBytes, totalBytes, stopwatch, attempt, "正在下载 OCR 扫描器..."), token);
+                    await report(DownloadProgress(version, package, url, existingBytes, totalBytes, stopwatch, attempt, "OCR 스캐너를 내려받는 중입니다..."), token);
 
                     var downloaded = existingBytes;
                     await using (var input = await response.Content.ReadAsStreamAsync(token))
@@ -833,7 +833,7 @@ internal static partial class Program
                             if (lastReport.ElapsedMilliseconds >= DownloadProgressIntervalMs
                                 || (totalBytes > 0 && downloaded >= totalBytes))
                             {
-                                await report(DownloadProgress(version, package, url, downloaded, totalBytes, stopwatch, attempt, "正在下载 OCR 扫描器..."), token);
+                                await report(DownloadProgress(version, package, url, downloaded, totalBytes, stopwatch, attempt, "OCR 스캐너를 내려받는 중입니다..."), token);
                                 lastReport.Restart();
                             }
                         }
@@ -841,7 +841,7 @@ internal static partial class Program
                         await output.FlushAsync(token);
                     }
 
-                    await report(DownloadProgress(version, package, url, downloaded, totalBytes, stopwatch, attempt, "OCR 扫描器下载完成。"), token);
+                    await report(DownloadProgress(version, package, url, downloaded, totalBytes, stopwatch, attempt, "OCR 스캐너 다운로드 완료."), token);
                     MoveCompletedPackage(temp, destination);
                     return;
                 }
@@ -851,7 +851,7 @@ internal static partial class Program
                     var downloaded = File.Exists(temp) ? new FileInfo(temp).Length : 0L;
                     if (expectedSize > 0 && downloaded == expectedSize)
                     {
-                        await report(DownloadProgress(version, package, url, downloaded, expectedSize, stopwatch, attempt, "OCR 扫描器下载完成。"), token);
+                        await report(DownloadProgress(version, package, url, downloaded, expectedSize, stopwatch, attempt, "OCR 스캐너 다운로드 완료."), token);
                         MoveCompletedPackage(temp, destination);
                         return;
                     }
@@ -869,7 +869,7 @@ internal static partial class Program
                         expectedSize,
                         stopwatch,
                         attempt + 1,
-                        $"下载连接中断，正在第 {attempt + 1}/{PackageDownloadMaxAttempts} 次重试..."), token);
+                        $"다운로드 연결이 끊겨 {attempt + 1}/{PackageDownloadMaxAttempts}번째로 다시 시도합니다..."), token);
                     await Task.Delay(TimeSpan.FromSeconds(Math.Min(8, attempt * 2)), token);
                 }
             }
@@ -952,9 +952,9 @@ internal static partial class Program
             throw new HelperFailureException(
                 "download_failed",
                 "download",
-                "扫描器下载失败",
-                $"所有下载地址均失败：{string.Join(" | ", errors)}",
-                "请检查网络后重试；Helper 会重新尝试所有备用地址。",
+                "스캐너 다운로드 실패",
+                $"모든 다운로드 주소에 실패했습니다: {string.Join(" | ", errors)}",
+                "네트워크를 확인한 뒤 다시 시도하세요. Helper가 모든 대체 주소를 다시 시도합니다.",
                 retryable: true,
                 new Dictionary<string, string> { ["packageId"] = package.Id });
         }
@@ -1211,7 +1211,7 @@ internal static partial class Program
                     await SendAsync("launcher_progress", new LauncherProgress
                     {
                         Stage = "logs",
-                        Message = "已打开 Helper 日志目录。"
+                        Message = "Helper 로그 폴더를 열었습니다."
                     }, token);
                     break;
 
@@ -1248,8 +1248,8 @@ internal static partial class Program
                         var error = HelperErrors.FromException(ex, "helper_update");
                         error.Code = "helper_update_confirmation_failed";
                         error.Phase = "helper";
-                        error.Title = "扫描助手更新确认失败";
-                        error.Remedy = "旧版 Helper 会自动恢复；请等待网页重新连接后重试。";
+                        error.Title = "스캔 도우미 업데이트 확인 실패";
+                        error.Remedy = "구버전 Helper가 자동으로 복구됩니다. 웹 페이지가 다시 연결될 때까지 기다린 뒤 다시 시도하세요.";
                         error.Retryable = true;
                         error.Details["requestId"] = confirmRequestId;
                         await SendAsync("helper_update_error", error, CancellationToken.None);
@@ -1308,14 +1308,14 @@ internal static partial class Program
                         var sourceCode = source.Code;
                         source.Code = "helper_update_failed";
                         source.Phase = "helper";
-                        source.Title = "扫描助手更新失败";
-                        source.Remedy = "请检查网络后重试；仍然失败时请手动下载最新版 Helper。";
+                        source.Title = "스캔 도우미 업데이트 실패";
+                        source.Remedy = "네트워크를 확인한 뒤 다시 시도하세요. 계속 실패하면 최신 Helper를 직접 내려받으세요.";
                         source.Retryable = true;
                         source.Actions =
                         [
-                            new HelperErrorAction { Kind = "update_helper", Label = "重试自动更新" },
-                            new HelperErrorAction { Kind = "download_helper", Label = "手动下载" },
-                            new HelperErrorAction { Kind = "open_logs", Label = "打开日志目录" }
+                            new HelperErrorAction { Kind = "update_helper", Label = "자동 업데이트 다시 시도" },
+                            new HelperErrorAction { Kind = "download_helper", Label = "직접 내려받기" },
+                            new HelperErrorAction { Kind = "open_logs", Label = "로그 폴더 열기" }
                         ];
                         source.Details["requestId"] = updateRequestId;
                         source.Details["sourceCode"] = sourceCode;
@@ -1476,7 +1476,7 @@ internal static partial class Program
                 _scanner = null;
             }
 
-            await SendAsync("launcher_progress", new LauncherProgress { Stage = "queue", Message = "正在准备扫描器任务..." }, token);
+            await SendAsync("launcher_progress", new LauncherProgress { Stage = "queue", Message = "스캐너 작업을 준비하는 중입니다..." }, token);
             await _server.EnsureScannerAsync(
                 (progress, ct) => SendAsync("launcher_progress", progress, ct),
                 token,
@@ -1499,7 +1499,7 @@ internal static partial class Program
                 await SendAsync("launcher_progress", new LauncherProgress
                 {
                     Stage = "fallback",
-                    Message = ".NET 8 在启动前不可用，正在自动切换兼容包。",
+                    Message = ".NET 8을 시작 전에 사용할 수 없어 호환 패키지로 자동 전환합니다.",
                     SelectionReason = "desktop-runtime-disappeared"
                 }, token);
                 await _server.EnsureScannerAsync(
@@ -1596,14 +1596,14 @@ internal static partial class Program
             {
                 Code = "capture_busy",
                 Phase = "scan",
-                Title = "抓包任务正在进行",
-                Message = "当前已有抓包任务正在运行，无法同时启动屏幕扫描（OCR）。",
-                Remedy = "请先停止或等待当前抓包任务完成，再启动 OCR 扫描。",
+                Title = "패킷 캡처 작업이 진행 중입니다",
+                Message = "지금 패킷 캡처 작업이 실행 중이라 화면 스캔(OCR)을 함께 시작할 수 없습니다.",
+                Remedy = "먼저 패킷 캡처 작업을 중지하거나 끝날 때까지 기다린 뒤 OCR 스캔을 시작하세요.",
                 Retryable = true,
                 Actions =
                 [
-                    new HelperErrorAction { Kind = "retry_scan", Label = "重试扫描" },
-                    new HelperErrorAction { Kind = "open_logs", Label = "打开日志目录" },
+                    new HelperErrorAction { Kind = "retry_scan", Label = "스캔 다시 시도" },
+                    new HelperErrorAction { Kind = "open_logs", Label = "로그 폴더 열기" },
                 ],
             };
         }
@@ -1660,14 +1660,14 @@ internal static partial class Program
             {
                 Code = "scanner_process_exited",
                 Phase = "scan",
-                Title = "Scanner 进程意外退出",
-                Message = $"扫描过程中 Scanner 子进程已退出（退出码 0x{unsignedCode:X8}）。",
-                Remedy = "请重新连接并扫描；持续发生时请打开日志并提供退出码。",
+                Title = "스캐너 프로세스가 예기치 않게 종료되었습니다",
+                Message = $"스캔 중에 스캐너 하위 프로세스가 종료되었습니다(종료 코드 0x{unsignedCode:X8}).",
+                Remedy = "다시 연결해 스캔하세요. 계속되면 로그를 열고 종료 코드를 알려 주세요.",
                 Retryable = true,
                 Actions =
                 {
-                    new HelperErrorAction { Kind = "retry_connect", Label = "重新连接" },
-                    new HelperErrorAction { Kind = "open_logs", Label = "打开日志目录" }
+                    new HelperErrorAction { Kind = "retry_connect", Label = "다시 연결" },
+                    new HelperErrorAction { Kind = "open_logs", Label = "로그 폴더 열기" }
                 },
                 DiagnosticId = diagnosticId,
                 Details = new Dictionary<string, string> { ["exitCode"] = $"0x{unsignedCode:X8}" }
@@ -1688,16 +1688,16 @@ internal static partial class Program
             {
                 Code = code,
                 Phase = "scan",
-                Title = messageTooLarge ? "扫描结果消息过大" : "Scanner 结果传输失败",
+                Title = messageTooLarge ? "스캔 결과 메시지가 너무 큽니다" : "스캐너 결과 전송 실패",
                 Message = messageTooLarge
-                    ? $"Scanner 返回的单条消息超过 {MaxWebSocketMessageBytes / 1024 / 1024} MiB 安全上限。"
-                    : "Helper 读取或转发 Scanner 结果时发生异常。",
-                Remedy = "已识别结果会由网页安全保留；请更新 Scanner 后重试，持续发生时请打开日志。",
+                    ? $"스캐너가 반환한 메시지 하나가 안전 한도 {MaxWebSocketMessageBytes / 1024 / 1024} MiB를 넘었습니다."
+                    : "Helper가 스캐너 결과를 읽거나 전달할 때 예외가 발생했습니다.",
+                Remedy = "인식한 결과는 웹 페이지에 안전하게 남습니다. 스캐너를 업데이트한 뒤 다시 시도하고, 계속되면 로그를 여세요.",
                 Retryable = true,
                 Actions =
                 {
-                    new HelperErrorAction { Kind = "retry_scan", Label = "重新扫描" },
-                    new HelperErrorAction { Kind = "open_logs", Label = "打开日志目录" }
+                    new HelperErrorAction { Kind = "retry_scan", Label = "다시 스캔" },
+                    new HelperErrorAction { Kind = "open_logs", Label = "로그 폴더 열기" }
                 },
                 DiagnosticId = diagnosticId
             }, token);
@@ -1945,9 +1945,9 @@ internal static partial class Program
                 throw new HelperFailureException(
                     "uac_cancelled",
                     "launch",
-                    "已取消管理员授权",
-                    "你取消了 Windows 管理员权限确认，扫描器没有启动。",
-                    "如游戏以管理员身份运行，请重新选择管理员启动并确认 UAC。",
+                    "관리자 권한 승인을 취소했습니다",
+                    "Windows 관리자 권한 확인을 취소해 스캐너가 시작되지 않았습니다.",
+                    "게임이 관리자 권한으로 실행 중이면 관리자 권한으로 다시 시작하고 UAC를 확인하세요.",
                     retryable: true,
                     innerException: ex);
             }
@@ -1956,9 +1956,9 @@ internal static partial class Program
                 throw new HelperFailureException(
                     "child_start_failed",
                     "launch",
-                    "无法启动 OCR 扫描器",
+                    "OCR 스캐너를 시작할 수 없습니다",
                     ex.Message,
-                    "请选择重新下载并修复；如果问题持续，请打开日志。",
+                    "‘다시 내려받아 복구’를 선택하세요. 문제가 계속되면 로그를 여세요.",
                     retryable: true,
                     innerException: ex);
             }
@@ -2067,9 +2067,9 @@ internal static partial class Program
             throw new HelperFailureException(
                 "child_handshake_timeout",
                 "launch",
-                "扫描器启动超时",
-                $"扫描器进程已启动，但 {timeoutSeconds} 秒内没有完成本地连接：{last?.Message}",
-                "请重试；如果问题持续，请打开日志查看启动阶段错误。",
+                "스캐너 시작 시간 초과",
+                $"스캐너 프로세스는 시작됐지만 {timeoutSeconds}초 안에 로컬 연결을 마치지 못했습니다: {last?.Message}",
+                "다시 시도하세요. 문제가 계속되면 로그를 열어 시작 단계 오류를 확인하세요.",
                 retryable: true);
         }
 
@@ -2220,9 +2220,9 @@ internal static partial class Program
                 return new HelperFailureException(
                     "native_dependency_missing",
                     "launch",
-                    "扫描器缺少运行组件",
-                    $"扫描器启动时找不到原生 DLL（退出码 0x{unsignedCode:X8}）。",
-                    "请选择重新下载并修复；VC 运行组件应已随包提供。",
+                    "스캐너 실행 구성 요소가 없습니다",
+                    $"스캐너를 시작할 때 기본 DLL을 찾지 못했습니다(종료 코드 0x{unsignedCode:X8}).",
+                    "‘다시 내려받아 복구’를 선택하세요. VC 실행 구성 요소는 패키지에 포함되어야 합니다.",
                     retryable: true,
                     new Dictionary<string, string> { ["exitCode"] = $"0x{unsignedCode:X8}" });
             }
@@ -2230,9 +2230,9 @@ internal static partial class Program
             return new HelperFailureException(
                 "child_exited",
                 "launch",
-                "扫描器启动后立即退出",
-                $"扫描器尚未连接就退出，退出码为 0x{unsignedCode:X8}。",
-                "请选择重新下载并修复；如果问题持续，请打开日志并提供诊断编号。",
+                "스캐너가 시작한 뒤 바로 종료되었습니다",
+                $"스캐너가 연결되기 전에 종료되었습니다. 종료 코드는 0x{unsignedCode:X8}입니다.",
+                "‘다시 내려받아 복구’를 선택하세요. 문제가 계속되면 로그를 열고 진단 번호를 알려 주세요.",
                 retryable: true,
                 new Dictionary<string, string> { ["exitCode"] = $"0x{unsignedCode:X8}" });
         }

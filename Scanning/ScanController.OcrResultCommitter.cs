@@ -179,7 +179,7 @@ public sealed partial class ScanController
                     scanLog.WriteEvent("OCR_DIAGNOSTICS_ERROR", $"index={result.Index}, error={error.GetType().Name}");
                 }
                 scanLog.Write($"Stop at #{result.Index}: detected non-15 drive disc {level.Rarity} {level.Current}/{level.Maximum}.");
-                Report(progress, counters, $"检测到非15级驱动盘 #{result.Index}：{level.Current}/{level.Maximum}，扫描停止。");
+                Report(progress, counters, $"레벨 15가 아닌 드라이브 디스크를 찾았습니다 #{result.Index}: {level.Current}/{level.Maximum}, 스캔을 중지합니다.");
                 linked.Cancel();
                 return nextIndex;
             }
@@ -192,7 +192,7 @@ public sealed partial class ScanController
                     Interlocked.CompareExchange(ref counters.StopAfterIndex, result.Index, 0);
                     Interlocked.CompareExchange(ref counters.StopReason, "duplicate_guard", null);
                     scanLog.Write($"Duplicate guard canceled scan at #{result.Index}: {duplicateReason}");
-                    Report(progress, counters, $"重复保护触发：{duplicateReason}");
+                    Report(progress, counters, $"중복 보호 작동: {duplicateReason}");
                     linked.Cancel();
                     return nextIndex;
                 }
@@ -207,7 +207,7 @@ public sealed partial class ScanController
                 checkpoint.Commit(result.Export, results);
                 Interlocked.Increment(ref counters.Completed);
                 var message = result.Export.Index % 25 == 0
-                    ? $"识别 #{result.Export.Index}：{result.Export.Name} {result.Export.Rarity} {result.Export.Level}/{result.Export.MaxLevel}"
+                    ? $"인식 #{result.Export.Index}: {result.Export.Name} {result.Export.Rarity} {result.Export.Level}/{result.Export.MaxLevel}"
                     : "";
                 Report(progress, counters, message, result.Export);
             }
@@ -245,7 +245,7 @@ public sealed partial class ScanController
                     scanLog.WriteEvent("OCR_DIAGNOSTICS_ERROR", $"index={result.Index}, error={ex.GetType().Name}");
                 }
                 scanLog.Write($"OCR item failed #{result.Index}: {result.ErrorMessage}");
-                Report(progress, counters, $"第 {result.Index} 件无法识别，已跳过并继续扫描。");
+                Report(progress, counters, $"{result.Index}번 항목을 인식하지 못해 건너뛰고 스캔을 계속합니다.");
             }
         }
 

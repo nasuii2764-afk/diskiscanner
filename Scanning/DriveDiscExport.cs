@@ -4,28 +4,28 @@ namespace ZZZScannerNext.Scanning;
 
 public sealed class DriveDiscExport
 {
-    [JsonPropertyName("序号")]
+    [JsonPropertyName("순번")]
     public int Index { get; set; }
 
-    [JsonPropertyName("名称")]
+    [JsonPropertyName("이름")]
     public string Name { get; set; } = "";
 
-    [JsonPropertyName("槽位")]
+    [JsonPropertyName("슬롯")]
     public int Slot { get; set; }
 
-    [JsonPropertyName("品质")]
+    [JsonPropertyName("등급")]
     public string Rarity { get; set; } = "";
 
-    [JsonPropertyName("等级")]
+    [JsonPropertyName("레벨")]
     public int Level { get; set; }
 
-    [JsonPropertyName("最大等级")]
+    [JsonPropertyName("최대 레벨")]
     public int MaxLevel { get; set; }
 
-    [JsonPropertyName("主属性")]
+    [JsonPropertyName("주옵션")]
     public Dictionary<string, object> MainStat { get; set; } = new();
 
-    [JsonPropertyName("副属性")]
+    [JsonPropertyName("부옵션")]
     public List<Dictionary<string, object>> SubStats { get; set; } = new();
 
     [JsonIgnore]

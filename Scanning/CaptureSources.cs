@@ -536,7 +536,7 @@ internal sealed class DxgiDesktopCaptureSource : IWindowCaptureSource
             selectedAdapter?.Dispose();
             selectedOutput?.Dispose();
             factory.Dispose();
-            throw new InvalidOperationException($"DXGI 初始化失败：找不到覆盖游戏客户区 {clientScreenRect} 的显示器。");
+            throw new InvalidOperationException($"DXGI 초기화 실패: 게임 클라이언트 영역 {clientScreenRect}을 덮는 모니터를 찾지 못했습니다.");
         }
 
         ID3D11Device? device = null;
@@ -630,12 +630,12 @@ internal sealed class DxgiDesktopCaptureSource : IWindowCaptureSource
             screenRect.Bottom - _desktopBounds.Top);
         if (localRect.Left < 0 || localRect.Top < 0 || localRect.Right > _desktopBounds.Width || localRect.Bottom > _desktopBounds.Height)
         {
-            throw new InvalidOperationException($"DXGI 截图范围 {screenRect} 超出当前显示器范围 {_desktopBounds}。");
+            throw new InvalidOperationException($"DXGI 캡처 범위 {screenRect}가 현재 모니터 범위 {_desktopBounds}를 벗어났습니다.");
         }
 
         var sourceBox = new Vortice.Mathematics.Box(localRect.Left, localRect.Top, 0, localRect.Right, localRect.Bottom, 1);
         DxgiStallException Stall(double ms, Exception? inner = null) =>
-            new($"DXGI 连续 {ms:F0}ms 没有更新桌面画面。", ms,
+            new($"DXGI가 {ms:F0}ms 동안 데스크톱 화면을 갱신하지 않았습니다.", ms,
                 _timeoutState.CachedFrameCount, _timeoutState.StallCount, inner);
 
         T Cached(string reason, double ms)
@@ -666,7 +666,7 @@ internal sealed class DxgiDesktopCaptureSource : IWindowCaptureSource
                 result.CheckError();
                 frameAcquired = true;
                 if (resource is null)
-                    throw new InvalidOperationException("DXGI 未返回桌面资源。");
+                    throw new InvalidOperationException("DXGI가 데스크톱 리소스를 반환하지 않았습니다.");
 
                 _lastPresentTime = frameInfo.LastPresentTime;
                 if (!_timeoutState.ObserveDesktop(_lastPresentTime, frameInfo.AccumulatedFrames))

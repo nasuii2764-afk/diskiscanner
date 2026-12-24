@@ -4,19 +4,18 @@ namespace ZZZScannerNext.Cleaning;
 
 public static class StringMatcher
 {
-    public static string SimplifyChinese(string text, bool keepChineseAndDigits = false)
+    public static string NormalizeText(string text, bool lettersAndDigitsOnly = false)
     {
         text ??= string.Empty;
         // Normalize Hangul compatibility jamo and compose them into syllables.
         text = NormalizeHangul(text);
 
-        if (!keepChineseAndDigits)
+        if (!lettersAndDigitsOnly)
         {
             return text.Trim();
         }
 
         // Keep Latin letters too: the Korean HP stat uses "HP".
-        // The parameter name is kept for call-site compatibility.
         return string.Concat(text.Where(c => char.IsLetter(c) || char.IsDigit(c))).Trim();
     }
 

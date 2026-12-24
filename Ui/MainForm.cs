@@ -49,9 +49,9 @@ public sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "ZZZ Scanner Next";
+        Text = "ZZZ 스캐너 Next";
         AutoScaleMode = AutoScaleMode.Dpi;
-        Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+        Font = new Font("Malgun Gothic", 9F, FontStyle.Regular, GraphicsUnit.Point);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         MinimumSize = new Size(430, 520);
@@ -86,18 +86,18 @@ public sealed class MainForm : Form
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         scroll.Controls.Add(root);
 
-        var basic = CreateGroup(root, "基础设置");
-        AddLabel(basic, "进程名");
+        var basic = CreateGroup(root, "기본 설정");
+        AddLabel(basic, "프로세스 이름");
         ConfigureSingleLine(_processBox);
         basic.Controls.Add(_processBox);
 
-        AddLabel(basic, "读取上限（0=不限制）");
+        AddLabel(basic, "읽기 한도(0=제한 없음)");
         _maxItems.Minimum = 0;
         _maxItems.Maximum = 9999;
         ConfigureSingleLine(_maxItems);
         basic.Controls.Add(_maxItems);
 
-        AddLabel(basic, "品质");
+        AddLabel(basic, "등급");
         var rarityLabel = new Label
         {
             Text = "S",
@@ -107,15 +107,15 @@ public sealed class MainForm : Form
         };
         basic.Controls.Add(rarityLabel);
 
-        _onlyLevel15.Text = "只读取15级驱动盘";
+        _onlyLevel15.Text = "레벨 15 디스크만 읽기";
         _onlyLevel15.AutoSize = true;
         basic.Controls.Add(_onlyLevel15);
 
-        _bringToFront.Text = "前置游戏窗口";
+        _bringToFront.Text = "게임 창을 앞으로 가져오기";
         _bringToFront.AutoSize = true;
         basic.Controls.Add(_bringToFront);
 
-        var action = CreateGroup(root, "操作与产物");
+        var action = CreateGroup(root, "작업 및 결과물");
         var actionRow = new TableLayoutPanel
         {
             ColumnCount = 3,
@@ -128,23 +128,23 @@ public sealed class MainForm : Form
         actionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34));
         action.Controls.Add(actionRow);
 
-        _detectButton.Text = "检测窗口";
+        _detectButton.Text = "창 확인";
         ConfigureButton(_detectButton);
         _detectButton.Click += (_, _) => DetectWindow();
         actionRow.Controls.Add(_detectButton, 0, 0);
 
-        _startButton.Text = "开始扫描";
+        _startButton.Text = "스캔 시작";
         ConfigureButton(_startButton);
         _startButton.Click += async (_, _) => await StartScanAsync();
         actionRow.Controls.Add(_startButton, 1, 0);
 
-        _stopButton.Text = "停止";
+        _stopButton.Text = "중지";
         ConfigureButton(_stopButton);
         _stopButton.Enabled = false;
         _stopButton.Click += (_, _) => _scanCancellation?.Cancel();
         actionRow.Controls.Add(_stopButton, 2, 0);
 
-        _openOutputButton.Text = "打开产物文件夹";
+        _openOutputButton.Text = "결과물 폴더 열기";
         _openOutputButton.Dock = DockStyle.Top;
         _openOutputButton.Height = 34;
         _openOutputButton.Enabled = false;
@@ -152,8 +152,8 @@ public sealed class MainForm : Form
         _openOutputButton.Click += (_, _) => OpenOutputDirectory();
         action.Controls.Add(_openOutputButton);
 
-        AddLabel(action, "产物链接");
-        _outputLink.Text = "扫描完成后显示产物文件夹";
+        AddLabel(action, "결과물 경로");
+        _outputLink.Text = "스캔을 마치면 결과물 폴더가 표시됩니다";
         _outputLink.Dock = DockStyle.Top;
         _outputLink.Height = 42;
         _outputLink.Enabled = false;
@@ -162,77 +162,77 @@ public sealed class MainForm : Form
         _outputLink.LinkClicked += (_, _) => OpenOutputDirectory();
         action.Controls.Add(_outputLink);
 
-        _statusLabel.Text = "就绪";
+        _statusLabel.Text = "준비됨";
         _statusLabel.AutoSize = false;
         _statusLabel.Dock = DockStyle.Top;
         _statusLabel.Height = 24;
         _statusLabel.TextAlign = ContentAlignment.MiddleLeft;
         action.Controls.Add(_statusLabel);
 
-        _advancedToggleButton.Text = "展开高级设置";
+        _advancedToggleButton.Text = "고급 설정 펼치기";
         _advancedToggleButton.Dock = DockStyle.Top;
         _advancedToggleButton.Height = 34;
         _advancedToggleButton.Margin = new Padding(0, 0, 0, 10);
         _advancedToggleButton.Click += (_, _) => ToggleAdvancedSettings();
         root.Controls.Add(_advancedToggleButton);
 
-        var advanced = CreateGroup(root, "高级设置", out _advancedGroup);
+        var advanced = CreateGroup(root, "고급 설정", out _advancedGroup);
         _advancedGroup.Visible = false;
 
-        AddLabel(advanced, "遍历模式");
+        AddLabel(advanced, "순회 모드");
         _traversalModeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
         ConfigureSingleLine(_traversalModeCombo);
         advanced.Controls.Add(_traversalModeCombo);
 
-        _highSpeedOcr.Text = "高速 OCR";
+        _highSpeedOcr.Text = "고속 OCR";
         _highSpeedOcr.AutoSize = true;
         advanced.Controls.Add(_highSpeedOcr);
 
-        _showDebugImages.Text = "生成调试截图";
+        _showDebugImages.Text = "디버그 캡처 생성";
         _showDebugImages.AutoSize = true;
         advanced.Controls.Add(_showDebugImages);
 
-        _ocrShadowDataset.Text = "采集 OCR 影子数据集";
+        _ocrShadowDataset.Text = "OCR 섀도 데이터셋 수집";
         _ocrShadowDataset.AutoSize = true;
         advanced.Controls.Add(_ocrShadowDataset);
 
-        _fastOcrShadow.Text = "OCR快路径影子对照";
+        _fastOcrShadow.Text = "OCR 빠른 경로 섀도 비교";
         _fastOcrShadow.AutoSize = true;
         advanced.Controls.Add(_fastOcrShadow);
 
-        _fastOcrAssist.Text = "OCR快路径辅助识别";
+        _fastOcrAssist.Text = "OCR 빠른 경로 보조 인식";
         _fastOcrAssist.AutoSize = true;
         advanced.Controls.Add(_fastOcrAssist);
 
-        _fastMode.Text = "已验证高速模式";
+        _fastMode.Text = "검증된 고속 모드";
         _fastMode.AutoSize = true;
         advanced.Controls.Add(_fastMode);
 
-        _adaptiveTiming.Text = "本轮自适应等待";
+        _adaptiveTiming.Text = "이번 회차 적응형 대기";
         _adaptiveTiming.AutoSize = true;
         advanced.Controls.Add(_adaptiveTiming);
 
-        AddLabel(advanced, "截图后端");
+        AddLabel(advanced, "캡처 백엔드");
         _captureModeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
         ConfigureSingleLine(_captureModeCombo);
         advanced.Controls.Add(_captureModeCombo);
 
-        AddLabel(advanced, "面板稳定判定");
+        AddLabel(advanced, "패널 안정 판정");
         _panelStabilityModeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
         ConfigureSingleLine(_panelStabilityModeCombo);
         advanced.Controls.Add(_panelStabilityModeCombo);
 
-        AddLabel(advanced, "滚动接受策略");
+        AddLabel(advanced, "스크롤 수락 정책");
         _scrollAcceptModeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
         ConfigureSingleLine(_scrollAcceptModeCombo);
         advanced.Controls.Add(_scrollAcceptModeCombo);
 
-        AddLabel(advanced, "面板接受策略");
+        AddLabel(advanced, "패널 수락 정책");
         _panelAcceptModeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
         ConfigureSingleLine(_panelAcceptModeCombo);
         advanced.Controls.Add(_panelAcceptModeCombo);
 
-        AddLabel(advanced, "滚动后首格策略");
+        AddLabel(advanced, "스크롤 후 첫 칸 정책");
         _postScrollPanelAcceptModeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
         ConfigureSingleLine(_postScrollPanelAcceptModeCombo);
         advanced.Controls.Add(_postScrollPanelAcceptModeCombo);
@@ -249,11 +249,11 @@ public sealed class MainForm : Form
         numericGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         advanced.Controls.Add(numericGrid);
 
-        AddNumericSetting(numericGrid, "OCR线程（0=自动）", _ocrWorkers, 0, 4);
-        AddNumericSetting(numericGrid, "OCR批量", _ocrBatchSize, 1, 16);
-        AddNumericSetting(numericGrid, "队列容量", _ocrQueueCapacity, 1, 256);
-        AddNumericSetting(numericGrid, "IntraOp线程", _ocrIntraOpThreads, 1, 8);
-        AddNumericSetting(numericGrid, "面板下限ms", _panelMinAcceptFloorMs, 90, 120);
+        AddNumericSetting(numericGrid, "OCR 스레드(0=자동)", _ocrWorkers, 0, 4);
+        AddNumericSetting(numericGrid, "OCR 배치 크기", _ocrBatchSize, 1, 16);
+        AddNumericSetting(numericGrid, "대기열 용량", _ocrQueueCapacity, 1, 256);
+        AddNumericSetting(numericGrid, "IntraOp 스레드", _ocrIntraOpThreads, 1, 8);
+        AddNumericSetting(numericGrid, "패널 최소 대기(ms)", _panelMinAcceptFloorMs, 90, 120);
     }
 
     private void LoadDefaults()
@@ -271,16 +271,16 @@ public sealed class MainForm : Form
         _fastOcrAssist.Checked = defaults.FastOcrAssist;
         _fastMode.Checked = defaults.FastMode;
         _adaptiveTiming.Checked = defaults.AdaptiveTiming == true;
-        _captureModeCombo.Items.AddRange(["gdi", "dxgi"]);
-        _captureModeCombo.SelectedItem = defaults.CaptureMode == CaptureMode.Dxgi ? "dxgi" : "gdi";
-        _panelStabilityModeCombo.Items.AddRange(["panel", "text-core", "auto"]);
-        _panelStabilityModeCombo.SelectedItem = "panel";
-        _scrollAcceptModeCombo.Items.AddRange(["safe", "early-one-row"]);
-        _scrollAcceptModeCombo.SelectedItem = "safe";
-        _panelAcceptModeCombo.Items.AddRange(["safe", "adaptive-early-full-roi"]);
-        _panelAcceptModeCombo.SelectedItem = "safe";
-        _postScrollPanelAcceptModeCombo.Items.AddRange(["safe", "adaptive-after-scroll"]);
-        _postScrollPanelAcceptModeCombo.SelectedItem = "safe";
+        _captureModeCombo.Items.AddRange(["GDI", "DXGI"]);
+        _captureModeCombo.SelectedIndex = defaults.CaptureMode == CaptureMode.Dxgi ? 1 : 0;
+        _panelStabilityModeCombo.Items.AddRange(["패널", "텍스트 핵심", "자동"]);
+        _panelStabilityModeCombo.SelectedIndex = 0;
+        _scrollAcceptModeCombo.Items.AddRange(["안전", "빠른 한 줄"]);
+        _scrollAcceptModeCombo.SelectedIndex = 0;
+        _panelAcceptModeCombo.Items.AddRange(["안전", "적응형 빠른 전체 ROI"]);
+        _panelAcceptModeCombo.SelectedIndex = 0;
+        _postScrollPanelAcceptModeCombo.Items.AddRange(["안전", "스크롤 후 적응형"]);
+        _postScrollPanelAcceptModeCombo.SelectedIndex = 0;
         _panelMinAcceptFloorMs.Value = defaults.PanelMinAcceptFloorMs;
         _ocrWorkers.Value = defaults.OcrWorkerCount;
         _ocrBatchSize.Value = defaults.OcrBatchSize;
@@ -289,11 +289,11 @@ public sealed class MainForm : Form
         _fastMode.CheckedChanged += (_, _) => SyncFastModeDefaults();
 
         _traversalModeCombo.Items.AddRange([
-            "按配置（默认重叠签名）",
-            "重叠签名扫描",
-            "安全带扫描",
-            "校准翻页",
-            "旧版第3行"
+            "설정 따름(기본 겹침 서명)",
+            "겹침 서명 스캔",
+            "안전 밴드 스캔",
+            "보정 페이지 넘김",
+            "구버전 3행"
         ]);
         _traversalModeCombo.SelectedIndex = 0;
         SyncFastModeDefaults();
@@ -301,28 +301,20 @@ public sealed class MainForm : Form
 
     private void SyncFastModeDefaults()
     {
-        if (_panelStabilityModeCombo.SelectedItem is null)
+        if (_panelStabilityModeCombo.SelectedIndex < 0)
         {
-            _panelStabilityModeCombo.SelectedItem = "panel";
+            _panelStabilityModeCombo.SelectedIndex = 0;
         }
 
         if (!_fastMode.Checked)
         {
-            _scrollAcceptModeCombo.SelectedItem = ScanModeDefaults.ScrollAccept(false) == ScrollAcceptMode.Safe
-                ? "safe"
-                : "early-one-row";
-            _panelAcceptModeCombo.SelectedItem = ScanModeDefaults.PanelAccept(false) == PanelAcceptMode.Safe
-                ? "safe"
-                : "adaptive-early-full-roi";
+            _scrollAcceptModeCombo.SelectedIndex = ScanModeDefaults.ScrollAccept(false) == ScrollAcceptMode.Safe ? 0 : 1;
+            _panelAcceptModeCombo.SelectedIndex = ScanModeDefaults.PanelAccept(false) == PanelAcceptMode.Safe ? 0 : 1;
             return;
         }
 
-        _scrollAcceptModeCombo.SelectedItem = ScanModeDefaults.ScrollAccept(true) == ScrollAcceptMode.EarlyOneRow
-            ? "early-one-row"
-            : "safe";
-        _panelAcceptModeCombo.SelectedItem = ScanModeDefaults.PanelAccept(true) == PanelAcceptMode.AdaptiveEarlyFullRoi
-            ? "adaptive-early-full-roi"
-            : "safe";
+        _scrollAcceptModeCombo.SelectedIndex = ScanModeDefaults.ScrollAccept(true) == ScrollAcceptMode.EarlyOneRow ? 1 : 0;
+        _panelAcceptModeCombo.SelectedIndex = ScanModeDefaults.PanelAccept(true) == PanelAcceptMode.AdaptiveEarlyFullRoi ? 1 : 0;
     }
 
     private async Task StartScanAsync()
@@ -330,12 +322,12 @@ public sealed class MainForm : Form
         var options = ReadOptions();
         if (options.Rarities.Count == 0)
         {
-            MessageBox.Show("至少选择一个品质。", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("등급을 하나 이상 선택하세요.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
         SetOutputDirectory(null);
-        _statusLabel.Text = "扫描中";
+        _statusLabel.Text = "스캔 중";
         _scanCancellation = new CancellationTokenSource();
         SetScanningState(true);
 
@@ -351,12 +343,12 @@ public sealed class MainForm : Form
         }
         catch (OperationCanceledException)
         {
-            _statusLabel.Text = "已停止";
+            _statusLabel.Text = "중지됨";
         }
         catch (Exception ex)
         {
             if (ex is ScanSessionDiagnosticException session) SetOutputDirectory(session.TerminalSnapshot.OutputDirectory);
-            _statusLabel.Text = "扫描异常";
+            _statusLabel.Text = "스캔 오류";
             MessageBox.Show(ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
@@ -403,43 +395,27 @@ public sealed class MainForm : Form
         return options;
     }
 
-    private CaptureMode SelectedCaptureMode()
-    {
-        return string.Equals(_captureModeCombo.SelectedItem?.ToString(), "dxgi", StringComparison.OrdinalIgnoreCase)
-            ? CaptureMode.Dxgi
-            : CaptureMode.Gdi;
-    }
+    private CaptureMode SelectedCaptureMode() =>
+        _captureModeCombo.SelectedIndex == 1 ? CaptureMode.Dxgi : CaptureMode.Gdi;
 
-    private PanelStabilityMode SelectedPanelStabilityMode()
-    {
-        return _panelStabilityModeCombo.SelectedItem?.ToString() switch
+    private PanelStabilityMode SelectedPanelStabilityMode() =>
+        _panelStabilityModeCombo.SelectedIndex switch
         {
-            "auto" => PanelStabilityMode.Auto,
-            "text-core" => PanelStabilityMode.TextCore,
+            2 => PanelStabilityMode.Auto,
+            1 => PanelStabilityMode.TextCore,
             _ => PanelStabilityMode.Panel
         };
-    }
 
-    private ScrollAcceptMode SelectedScrollAcceptMode()
-    {
-        return string.Equals(_scrollAcceptModeCombo.SelectedItem?.ToString(), "early-one-row", StringComparison.OrdinalIgnoreCase)
-            ? ScrollAcceptMode.EarlyOneRow
-            : ScrollAcceptMode.Safe;
-    }
+    private ScrollAcceptMode SelectedScrollAcceptMode() =>
+        _scrollAcceptModeCombo.SelectedIndex == 1 ? ScrollAcceptMode.EarlyOneRow : ScrollAcceptMode.Safe;
 
-    private PanelAcceptMode SelectedPanelAcceptMode()
-    {
-        return string.Equals(_panelAcceptModeCombo.SelectedItem?.ToString(), "adaptive-early-full-roi", StringComparison.OrdinalIgnoreCase)
-            ? PanelAcceptMode.AdaptiveEarlyFullRoi
-            : PanelAcceptMode.Safe;
-    }
+    private PanelAcceptMode SelectedPanelAcceptMode() =>
+        _panelAcceptModeCombo.SelectedIndex == 1 ? PanelAcceptMode.AdaptiveEarlyFullRoi : PanelAcceptMode.Safe;
 
-    private PostScrollPanelAcceptMode SelectedPostScrollPanelAcceptMode()
-    {
-        return string.Equals(_postScrollPanelAcceptModeCombo.SelectedItem?.ToString(), "adaptive-after-scroll", StringComparison.OrdinalIgnoreCase)
+    private PostScrollPanelAcceptMode SelectedPostScrollPanelAcceptMode() =>
+        _postScrollPanelAcceptModeCombo.SelectedIndex == 1
             ? PostScrollPanelAcceptMode.AdaptiveAfterScroll
             : PostScrollPanelAcceptMode.Safe;
-    }
 
     private string ResolveProfileName(string? requestedProfileName = null)
     {
@@ -474,17 +450,17 @@ public sealed class MainForm : Form
     {
         try
         {
-            var window = GameWindow.Find(_processBox.Text.Trim());
+            using var window = GameWindow.Find(_processBox.Text.Trim());
             if (_bringToFront.Checked)
             {
                 window.BringToFront();
             }
 
-            _statusLabel.Text = "窗口检测成功";
+            _statusLabel.Text = "창 확인 성공";
         }
         catch (Exception ex)
         {
-            _statusLabel.Text = "窗口检测失败";
+            _statusLabel.Text = "창 확인 실패";
             MessageBox.Show(ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
@@ -503,7 +479,7 @@ public sealed class MainForm : Form
         var canOpen = !string.IsNullOrWhiteSpace(outputDirectory) && Directory.Exists(outputDirectory);
         _openOutputButton.Enabled = canOpen;
         _outputLink.Enabled = canOpen;
-        _outputLink.Text = canOpen ? outputDirectory! : "扫描完成后显示产物文件夹";
+        _outputLink.Text = canOpen ? outputDirectory! : "스캔을 마치면 결과물 폴더가 표시됩니다";
     }
 
     private void SetScanningState(bool scanning)
@@ -522,7 +498,7 @@ public sealed class MainForm : Form
             _advancedGroup.Visible = _advancedExpanded;
         }
 
-        _advancedToggleButton.Text = _advancedExpanded ? "收起高级设置" : "展开高级设置";
+        _advancedToggleButton.Text = _advancedExpanded ? "고급 설정 접기" : "고급 설정 펼치기";
     }
 
     protected override void OnHandleCreated(EventArgs e)

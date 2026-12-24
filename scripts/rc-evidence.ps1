@@ -2,7 +2,7 @@
 function Get-RcEvidenceVersion([string[]]$Lines) {
     $events = @($Lines -cmatch ' SCAN_PROCESS:')
     $tokens = [regex]::Matches(($events -join ' '), '\bcandidate=([^\s,]*)')
-    if ($events.Count -ne 1 -or $tokens.Count -ne 1) { throw '候选版本缺失或重复。' }
+    if ($events.Count -ne 1 -or $tokens.Count -ne 1) { throw '후보 버전이 없거나 중복되었습니다.' }
     $stamp = $tokens[0].Groups[1].Value
     $rules = Get-Content (Join-Path $PSScriptRoot 'rc-evidence-versions.json') -Raw | ConvertFrom-Json
     $names = @('legacy','coverage','positions','details','inventory','returns','levelPosition','viewport')
@@ -10,7 +10,7 @@ function Get-RcEvidenceVersion([string[]]$Lines) {
     for ($i = 0; $i -lt $names.Count; $i++) {
         if ($stamp -cmatch ('\A(?:' + $rules.($names[$i]) + ')\z')) { $level = $i; break }
     }
-    if ($level -lt 0) { throw '无法识别候选版本。' }
+    if ($level -lt 0) { throw '후보 버전을 인식할 수 없습니다.' }
     [pscustomobject]@{ Stamp=$stamp; Coverage=$level -ge 4; Returns=$level -ge 5; LevelPosition=$level -ge 6; Viewport=$level -ge 7 }
 }
 
@@ -30,7 +30,7 @@ function Get-RcProducerStamp([string]$Path) {
             }
         } finally { $pe.Dispose() }
     } finally { $stream.Dispose() }
-    if (@($labels).Count -ne 1) { throw '候选 DLL 版本标识不可确认。' }
+    if (@($labels).Count -ne 1) { throw '후보 DLL 버전 식별자를 확인할 수 없습니다.' }
     return $labels
 }
 
@@ -87,22 +87,22 @@ function Get-RcMeasurement([string[]]$Lines, $Summary, [string]$Requested, [bool
 
 function Assert-RcTerminal($Summary, $Cli, [string[]]$Lines) {
     foreach ($key in 'items','Visited','Queued','Completed','Failed','Filtered','Missing','uncommitted','StopAfterIndex') {
-        if ($Summary.$key -isnot [long] -or $Summary.$key -lt 0) { throw "摘要计数无效 $key" }
+        if ($Summary.$key -isnot [long] -or $Summary.$key -lt 0) { throw "요약 카운트가 잘못되었습니다: $key" }
     }
     foreach ($key in 'TaskComplete','TraversalComplete','partial') {
-        if ($Summary.$key -isnot [bool]) { throw "摘要状态无效 $key" }
+        if ($Summary.$key -isnot [bool]) { throw "요약 상태가 잘못되었습니다: $key" }
     }
     foreach ($key in 'items','Visited','Queued','Completed','Failed','TaskComplete','TraversalComplete','partial','status','terminationCode') {
-        if (!$Summary.$key.Equals($Cli.$key)) { throw "命令行结果与摘要不一致 $key" }
+        if (!$Summary.$key.Equals($Cli.$key)) { throw "명령줄 결과와 요약이 일치하지 않습니다: $key" }
     }
     $s = $Summary
     if (!$s.TaskComplete.Equals($Cli.Success) -or [IO.Path]::GetFileName($Cli.ExportFile) -cne $s.exportFile -or
         $s.items -ne $s.Completed -or $s.Queued -ne $s.Completed+$s.Failed+$s.Missing+$s.uncommitted -or
-        $s.Visited -lt $s.Queued+$s.Filtered) { throw '结果数量或文件不一致。' }
+        $s.Visited -lt $s.Queued+$s.Filtered) { throw '결과 수량 또는 파일이 일치하지 않습니다.' }
     $end = @($Lines -cmatch ' SCAN_TERMINAL:')
     $expected = "visited=$($s.Visited), queued=$($s.Queued), completed=$($s.Completed), failed=$($s.Failed), partial=$($s.partial), terminationCode=$($s.terminationCode), exportFile=$($s.exportFile)"
     if ($end.Count -ne 1 -or !$end[0].EndsWith(" SCAN_TERMINAL: $expected",[StringComparison]::Ordinal)) {
-        throw '扫描摘要与终止日志不一致。'
+        throw '스캔 요약과 종료 로그가 일치하지 않습니다.'
     }
 }
 
@@ -112,46 +112,46 @@ function Get-RcQueue([array]$Reference, [string[]]$Rarities, [string[]]$Lines, $
     $slots = [Collections.Generic.List[int]]::new()
     $filters = @($Lines -cmatch ' ITEM_FILTERED:')
     $filtered = 0
-    if ($Summary.Visited -gt $Reference.Count) { throw '访问数超过参照库存。' }
+    if ($Summary.Visited -gt $Reference.Count) { throw '방문 수가 참조 재고를 초과했습니다.' }
     # Visited can include the last slot before its quality decision or enqueue.
     $decided = $Summary.Queued + $Summary.Filtered
-    if ($Summary.Visited -gt $decided+1) { throw '在途位置超过一格。' }
+    if ($Summary.Visited -gt $decided+1) { throw '진행 중 위치가 한 칸을 초과했습니다.' }
     if ($Summary.Visited -gt $decided) {
         $row = 1+[math]::Floor($decided/9)
         $col = 1+$decided%9
         $moves = @($Lines -match ' CELL_MOVE:')
-        if (!$moves.Count -or $moves[-1] -notmatch "logicalRow=$row, .*col=$col/") { throw '缺少在途末格依据。' }
+        if (!$moves.Count -or $moves[-1] -notmatch "logicalRow=$row, .*col=$col/") { throw '진행 중 마지막 칸 근거가 없습니다.' }
     }
     for ($i=0; $i -lt $decided; $i++) {
         $disc = $Reference[$i]
         $row = 1+[math]::Floor($i/9)
         $col = 1+$i%9
-        if ($disc.品质 -cin $Rarities) { $slots.Add($i); continue }
+        if ($disc.등급 -cin $Rarities) { $slots.Add($i); continue }
         if ($filtered -ge $filters.Count -or
-            !$filters[$filtered].EndsWith(" ITEM_FILTERED: logicalRow=$row, column=$col, rarity=$($disc.品质)")) {
-            throw '过滤记录与对照位置或品质不一致。'
+            !$filters[$filtered].EndsWith(" ITEM_FILTERED: logicalRow=$row, column=$col, rarity=$($disc.등급)")) {
+            throw '필터 기록이 참조 위치 또는 등급과 일치하지 않습니다.'
         }
         $filtered++
     }
     if ($filtered -ne $Summary.Filtered -or $filtered -ne $filters.Count -or $slots.Count -lt $Summary.Queued) {
-        throw '过滤计数不一致。'
+        throw '필터 카운트가 일치하지 않습니다.'
     }
     $skipped = @{}
     foreach ($line in ($Lines -cmatch ' OCR_ITEM_SKIPPED:')) {
         if ($line -cnotmatch ' OCR_ITEM_SKIPPED: index=(\d+), logicalRow=(\d+), column=([1-9]), kind=(ChangedText|IdenticalNeighborRoundTrip|SingleDisc)$') {
-            throw '失败件缺少位置依据。'
+            throw '실패 항목에 위치 근거가 없습니다.'
         }
         $n = [int]$Matches[1]
         if ($n -lt 1 -or $n -gt $Summary.Queued -or $skipped.ContainsKey($n) -or
-            $slots[$n-1] -ne (([int]$Matches[2]-1)*9+[int]$Matches[3]-1)) { throw '失败件原始位置或序号错误。' }
+            $slots[$n-1] -ne (([int]$Matches[2]-1)*9+[int]$Matches[3]-1)) { throw '실패 항목의 원래 위치 또는 순번이 잘못되었습니다.' }
         $id = $n.ToString('0000')
         $diagnosis = Get-Content -LiteralPath "$Dir/failed-items/$id.json" -Raw | ConvertFrom-Json
         if ($diagnosis.Index -ne $n -or $diagnosis.Position.Row -ne [int]$Matches[2] -or
             $diagnosis.Position.Column -ne [int]$Matches[3] -or $diagnosis.verification -cne $Matches[4] -or
-            !(Test-Path -LiteralPath "$Dir/$id.error.txt" -PathType Leaf)) { throw '失败件诊断不一致。' }
+            !(Test-Path -LiteralPath "$Dir/$id.error.txt" -PathType Leaf)) { throw '실패 항목 진단이 일치하지 않습니다.' }
         $skipped[$n]=$true
     }
-    if ($skipped.Count -ne $Summary.Failed -or $Lines -match ' OCR_RESULT_(MISSING|DUPLICATED):') { throw '识别故障证据不一致。' }
+    if ($skipped.Count -ne $Summary.Failed -or $Lines -match ' OCR_RESULT_(MISSING|DUPLICATED):') { throw '인식 장애 근거가 일치하지 않습니다.' }
     [pscustomobject]@{ Slots=$slots; Skipped=$skipped }
 }
 
@@ -160,13 +160,13 @@ function Get-RcQueue([array]$Reference, [string[]]$Rarities, [string[]]$Lines, $
 # the benchmark's contiguous-prefix metric inapplicable.
 function Assert-RcRetainedEvidence([string[]]$Lines, [string[]]$Bench, $Version, $Summary) {
     foreach ($gate in 'ocr_drain_consistency','slot_safety','no_false_scroll_advance') {
-        if (!($Bench -match "^acceptance\.$gate=(pass|skip)$")) { throw "保留结果缺少验收依据 $gate" }
+        if (!($Bench -match "^acceptance\.$gate=(pass|skip)$")) { throw "보존 결과에 검수 근거가 없습니다: $gate" }
     }
     if ($Summary.terminationCode -in 'scan_navigation_failed','warehouse_context_lost') {
         $drain = @($Lines -match ' OCR_DRAIN_(START|DONE):')
         if ($drain.Count -ne 2 -or $drain[0] -notmatch ' OCR_DRAIN_START: reason=capture_failure,' -or
             $drain[1] -notmatch " OCR_DRAIN_DONE: queued=$($Summary.Queued), completed=$($Summary.Completed), failed=$($Summary.Failed), remaining=0, discarded=0$" -or
-            $Summary.uncommitted) { throw '采集异常缺少完整排空记录。' }
+            $Summary.uncommitted) { throw '캡처 예외에 전체 배출 기록이 없습니다.' }
     }
 
     # A blocked final wheel invalidates the benchmark's global position map.
@@ -175,7 +175,7 @@ function Assert-RcRetainedEvidence([string[]]$Lines, [string[]]$Bench, $Version,
     $blocked = $lastAction.Count -and $lastAction[-1] -match ' (WHEEL_ANCHOR_CONFLICT|ROW_SCROLL_OVERSHOT_BLOCKED):'
     if (!$blocked -and !$Summary.Failed -and
         (!($Bench -contains 'acceptance.target_verification_consistency=pass') -or
-         !($Bench -contains 'acceptance.no_export_duplicates=pass'))) { throw '已提交前缀的目标验证不完整。' }
+         !($Bench -contains 'acceptance.no_export_duplicates=pass'))) { throw '커밋된 접두사의 대상 검증이 불완전합니다.' }
 
     $returned = @{}
     $pair = [Collections.Generic.List[string]]::new()
@@ -191,25 +191,25 @@ function Assert-RcRetainedEvidence([string[]]$Lines, [string[]]$Bench, $Version,
         if ($line -match ' PAIR_SELECTION_CONFIRMED:') { $pair.Add($line); continue }
         if ($line -match ' PAIR_DETAILS_CONFIRMED: generation=(\d+), rounds=([23]),') {
             $gen=$Matches[1]; $rounds=[int]$Matches[2]
-            if ($pair.Count -ne 2*$rounds) { throw '双件回访记录不完整。' }
+            if ($pair.Count -ne 2*$rounds) { throw '두 항목 재방문 기록이 불완전합니다.' }
             for ($i=0; $i -lt $pair.Count; $i++) {
-                if ($pair[$i] -notmatch "column=$($i%2+1), generation=$gen, stableFrames=2$") { throw '双件回访不一致。' }
+                if ($pair[$i] -notmatch "column=$($i%2+1), generation=$gen, stableFrames=2$") { throw '두 항목 재방문이 일치하지 않습니다.' }
             }
             $returned['1/1']=$returned['1/2']=$true
             continue
         }
-        if ($stopSeen -or $line -notmatch " index=$next,") { throw '识别提交与停止顺序不一致。' }
+        if ($stopSeen -or $line -notmatch " index=$next,") { throw '인식 커밋과 중지 순서가 일치하지 않습니다.' }
         if ($line -match ' ITEM_TARGET_VERIFICATION:') {
-            if ($pending) { throw '重复提交目标。' }
+            if ($pending) { throw '대상이 중복 커밋되었습니다.' }
             $pending=$true
             continue
         }
-        if ($pending -ne ($line -match ' ITEM_POSITION_VERIFIED:')) { throw '目标与位置顺序不一致。' }
+        if ($pending -ne ($line -match ' ITEM_POSITION_VERIFIED:')) { throw '대상과 위치 순서가 일치하지 않습니다.' }
         $pending=$false
         $stopSeen=$line -match ' LEVEL_STOP_CONFIRMED:'
         if ($Version.Returns -and $line -match 'logicalRow=(\d+), column=(\d+), kind=IdenticalNeighborRoundTrip$') {
             $key="$($Matches[1])/$($Matches[2])"
-            if (!$returned.ContainsKey($key)) { throw '缺少邻格回访依据。' }
+            if (!$returned.ContainsKey($key)) { throw '인접 칸 재방문 근거가 없습니다.' }
             $returned.Remove($key)
         }
         $next++

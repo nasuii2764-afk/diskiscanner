@@ -66,7 +66,7 @@ public sealed partial class ScanController
             new(false, message, Evidence: evidence, DiagnosticDetails: diagnosticDetails);
 
         public static ScrollRowsResult Bottom(RowVisualSignature[] rows, ScrollbarThumbProbe thumb) =>
-            new(false, "已确认仓库末尾", Proof: RowShiftProof.Bottom, AfterRows: rows, Thumb: thumb);
+            new(false, "창고 끝을 확인함", Proof: RowShiftProof.Bottom, AfterRows: rows, Thumb: thumb);
     }
 
     private static Task<RowVisualSignature[]> ConfirmHandoffAsync(GameWindow window, ScanProfile profile,
@@ -165,9 +165,9 @@ public sealed partial class ScanController
         if (handoff is not null)
         {
             scanLog.WriteEvent("VIEWPORT_HANDOFF_FAILED", $"samples={handoff.Attempts}");
-            throw NavigationFailure("滚动后列表位置再次变化，已保存确认过的物品。");
+            throw NavigationFailure("스크롤 뒤 목록 위치가 다시 바뀌었습니다. 확인한 아이템은 저장했습니다.");
         }
-        throw NavigationFailure("列表仍在移动，无法确认当前驱动盘位置。");
+        throw NavigationFailure("목록이 계속 움직여 현재 드라이브 디스크 위치를 확인할 수 없습니다.");
     }
 
     private static async Task<ScrollRowsResult> ScrollVerifiedRowAsync(
@@ -271,7 +271,7 @@ public sealed partial class ScanController
             if (baselineAnchor is null || beforeViewport.Anchor is not { Unique: true } restored || restored.Row != baselineAnchor.Row
                 || restored.Column != baselineAnchor.Column ||
                 !await continuity.CheckAsync(visibleTopLogicalRow, beforeRows, "before_wheel", token, beforeScrollbar))
-                return ScrollRowsResult.Fail("滚动前的列表位置反复变化。");
+                return ScrollRowsResult.Fail("스크롤 전 목록 위치가 여러 번 바뀌었습니다.");
             baselineAnchor = restored;
         }
         var latestThumb = default(ScrollbarThumbProbe);
@@ -691,7 +691,7 @@ public sealed partial class ScanController
                             await Task.Delay(Math.Max(60, profile.LoadPollMs), token);
                             if (!SameViewport(latestViewport.Rows, CaptureRowSignatures(window, rowSignatureRects))
                                 || recoveryGeneration != window.CaptureGeneration)
-                                return ScrollRowsResult.Fail("延迟滚动后列表再次移动。");
+                                return ScrollRowsResult.Fail("지연 스크롤 뒤 목록이 다시 움직였습니다.");
                         }
                         scanLog.WriteEvent("WHEEL_ANCHOR_RESCUE", $"fromTop={visibleTopLogicalRow}, reason=late_stable_release, delayed={delayedConfirmed}");
                     }
@@ -728,7 +728,7 @@ public sealed partial class ScanController
             && releasedAnchorRows == 2))
         {
             scanLog.WriteEvent("ROW_SCROLL_OVERSHOT_BLOCKED", $"fromTop={visibleTopLogicalRow}, reason=unsafe_shift");
-            return ScrollRowsResult.Fail("滚动方向或行数异常，未继续发送滚轮。", evidence: finalObservation.Evidence);
+            return ScrollRowsResult.Fail("스크롤 방향이나 행 수가 이상해 휠 입력을 더 보내지 않았습니다.", evidence: finalObservation.Evidence);
         }
         if (anchorActive && releaseAnchorConflict)
             scanLog.WriteEvent("WHEEL_ANCHOR_CONFLICT", $"fromTop={visibleTopLogicalRow}, reason={finalObservation.Evidence.Reason}");

@@ -98,7 +98,7 @@ internal sealed class ScanCheckpoint(string directory, Action<string, string> lo
             AddVerified(record.RootElement, result);
             bytes = bytes[(end + 1)..];
         }
-        if (result.Count == 0) throw new InvalidDataException("没有完整的已确认记录。");
+        if (result.Count == 0) throw new InvalidDataException("완전한 확인 완료 기록이 없습니다.");
         return result;
     }
 
@@ -116,14 +116,14 @@ internal sealed class ScanCheckpoint(string directory, Action<string, string> lo
     {
         var reader = new Utf8JsonReader(File.ReadAllBytes(path));
         if (!reader.Read() || reader.TokenType != JsonTokenType.StartArray)
-            throw new InvalidDataException("快照格式错误。");
+            throw new InvalidDataException("스냅샷 형식이 올바르지 않습니다.");
         while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
         {
             using var record = JsonDocument.ParseValue(ref reader);
             AddVerified(record.RootElement, prefix);
         }
         if (reader.TokenType != JsonTokenType.EndArray || reader.Read() || prefix.Count == 0)
-            throw new InvalidDataException("快照缺少完整记录。");
+            throw new InvalidDataException("스냅샷에 완전한 기록이 없습니다.");
     }
 
     internal static string Recover(string directory, out string source)
@@ -146,7 +146,7 @@ internal sealed class ScanCheckpoint(string directory, Action<string, string> lo
         catch (Exception ex) when (ex is JsonException or InvalidDataException or FileNotFoundException)
         {
             if (journalItems is null)
-                throw new InvalidDataException($"日志和快照均无法恢复。{invalidJournal?.Message} {ex.Message}", ex);
+                throw new InvalidDataException($"로그와 스냅샷 모두 복구하지 못했습니다. {invalidJournal?.Message} {ex.Message}", ex);
         }
         if (journalPrefix.Count > 0 && snapshotPrefix.Count > 0)
         {
@@ -154,7 +154,7 @@ internal sealed class ScanCheckpoint(string directory, Action<string, string> lo
             {
                 if (a.Index != b.Index || !System.Text.Json.Nodes.JsonNode.DeepEquals(
                     JsonSerializer.SerializeToNode(a, JsonDefaults.Wire), JsonSerializer.SerializeToNode(b, JsonDefaults.Wire)))
-                    throw new InvalidDataException($"日志与快照在第 {a.Index} 件存在冲突，未覆盖或拼接结果。");
+                    throw new InvalidDataException($"로그와 스냅샷의 {a.Index}번 항목이 서로 다릅니다. 결과를 덮어쓰거나 합치지 않았습니다.");
             }
         }
         var useSnapshot = (snapshot?.Count ?? 0) > (journalItems?.Count ?? 0);

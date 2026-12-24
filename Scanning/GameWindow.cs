@@ -90,13 +90,13 @@ public sealed class GameWindow : IDisposable, IPanelWindow
             });
 
             if (process is null)
-                throw new ScannerFailureException("game_not_found", "未找到绝区零窗口",
-                    $"未找到游戏窗口进程：{processName}", "请启动游戏并进入驱动盘仓库后重试。");
+                throw new ScannerFailureException("game_not_found", "젠레스 존 제로 창을 찾지 못했습니다",
+                    $"게임 창 프로세스를 찾지 못했습니다: {processName}", "게임을 실행하고 드라이브 디스크 창고를 연 뒤 다시 시도하세요.");
 
             if (NativeMethods.RequiresElevationForProcess(process.Id))
             {
                 throw new ScannerElevationRequiredException(
-                    $"游戏进程 {processName} 的权限高于当前扫描器，普通权限无法可靠截图或发送输入。");
+                    $"게임 프로세스 {processName}의 권한이 현재 스캐너보다 높아 일반 권한으로는 캡처나 입력을 안정적으로 보낼 수 없습니다.");
             }
 
             return new GameWindow(process.MainWindowHandle, GetClientMetrics(process.MainWindowHandle));
@@ -134,20 +134,20 @@ public sealed class GameWindow : IDisposable, IPanelWindow
             else matches = 0;
             await Task.Delay(60, token);
         }
-        throw WindowLost("请切回游戏，等待窗口稳定后重试。");
+        throw WindowLost("게임으로 돌아가 창이 안정된 뒤 다시 시도하세요.");
     }
 
     private static ScannerFailureException WindowLost(string reason) =>
-        new("warehouse_context_lost", "游戏窗口发生变化", reason, "请保持游戏窗口可见，重新开始扫描。");
+        new("warehouse_context_lost", "게임 창이 바뀌었습니다", reason, "게임 창이 보이게 둔 채 스캔을 다시 시작하세요.");
 
     private void CheckWindow(bool allowPause = true)
     {
         _token.ThrowIfCancellationRequested();
         if (!IsForeground)
         {
-            if (!allowPause || _verifyingResume) throw WindowLost("游戏已离开前台。");
+            if (!allowPause || _verifyingResume) throw WindowLost("게임 창이 앞에 있지 않습니다.");
             _log?.Invoke($"WINDOW_PAUSE reason=focus_lost, timeoutMs={FocusWaitMilliseconds}");
-            FocusStatus?.Invoke("扫描已暂停，请切回游戏中的驱动盘仓库。");
+            FocusStatus?.Invoke("스캔을 일시정지했습니다. 게임의 드라이브 디스크 창고로 돌아가세요.");
             var watch = Stopwatch.StartNew();
             while (watch.ElapsedMilliseconds < FocusWaitMilliseconds)
             {
@@ -158,21 +158,21 @@ public sealed class GameWindow : IDisposable, IPanelWindow
                 }
                 Wait(60);
             }
-            if (!IsForeground) throw WindowLost("请切回游戏。");
+            if (!IsForeground) throw WindowLost("게임으로 돌아가세요.");
             _verifyingResume = true;
             try
             {
                 if (!GeometryMatches || (_verifyResume is not null && !_verifyResume()))
-                    throw WindowLost("切回游戏后无法确认原来的列表位置，已保留识别结果。");
+                    throw WindowLost("게임으로 돌아온 뒤 원래 목록 위치를 확인하지 못했습니다. 인식 결과는 보관했습니다.");
             }
             finally { _verifyingResume = false; }
             _activeClock.Exclude(watch.ElapsedMilliseconds);
             _focusGeneration++;
             _invalidateGuard?.Invoke();
             _log?.Invoke($"WINDOW_RESUME elapsedMs={watch.ElapsedMilliseconds}");
-            FocusStatus?.Invoke("已切回游戏，正在核对仓库位置。");
+            FocusStatus?.Invoke("게임으로 돌아왔습니다. 창고 위치를 확인하는 중입니다.");
         }
-        if (!GeometryMatches) throw WindowLost("扫描期间窗口位置或尺寸发生了变化。");
+        if (!GeometryMatches) throw WindowLost("스캔 중에 창 위치나 크기가 바뀌었습니다.");
     }
 
     private void Wait(int ms)
@@ -229,7 +229,7 @@ public sealed class GameWindow : IDisposable, IPanelWindow
                 }
             }
         }
-        throw WindowLost("鼠标位置已改变或游戏被遮挡。");
+        throw WindowLost("마우스 위치가 바뀌었거나 게임 창이 가려졌습니다.");
     }
 
     public void ConfigureCaptureMode(CaptureMode mode, Action<string>? log = null)
@@ -362,7 +362,7 @@ public sealed class GameWindow : IDisposable, IPanelWindow
     private void PlaceCursor(Point point)
     {
         if (!_clientScreenRect.Contains(point) || !NativeMethods.SetCursorPos(point.X, point.Y))
-            throw WindowLost("无法定位游戏内的目标位置。");
+            throw WindowLost("게임 안의 대상 위치를 찾지 못했습니다.");
         _cursor = point;
     }
 
@@ -439,7 +439,7 @@ public sealed class GameWindow : IDisposable, IPanelWindow
             _inputGuard?.Invoke(frame);
             if (generation == _focusGeneration) return;
         }
-        throw WindowLost("游戏前台状态反复变化，已停止输入。");
+        throw WindowLost("게임 창의 앞 상태가 여러 번 바뀌어 입력을 멈췄습니다.");
     }
 
     internal static Point MapToScreenPoint(
@@ -474,14 +474,14 @@ public sealed class GameWindow : IDisposable, IPanelWindow
     {
         if (!NativeMethods.GetClientRect(handle, out var nativeRect))
         {
-            throw new InvalidOperationException("无法读取游戏客户区。");
+            throw new InvalidOperationException("게임 클라이언트 영역을 읽지 못했습니다.");
         }
 
         Rectangle client = nativeRect;
         var point = new NativePoint { X = client.X, Y = client.Y };
         if (!NativeMethods.ClientToScreen(handle, ref point))
         {
-            throw new InvalidOperationException("无法换算游戏窗口坐标。");
+            throw new InvalidOperationException("게임 창 좌표를 변환하지 못했습니다.");
         }
 
         var logicalClientScreen = new Rectangle(point.X, point.Y, client.Width, client.Height);
@@ -518,8 +518,8 @@ public sealed class ScannerElevationRequiredException : InvalidOperationExceptio
     }
 
     public string Code => "elevation_required";
-    public string Title => "需要管理员权限";
-    public string Remedy => "请以管理员权限重启扫描器；只有这一次启动会请求 UAC。";
+    public string Title => "관리자 권한이 필요합니다";
+    public string Remedy => "관리자 권한으로 스캐너를 다시 시작하세요. 이번 실행에서만 UAC 권한 요청이 표시됩니다.";
     public bool Retryable => true;
     public IReadOnlyDictionary<string, object?> DiagnosticDetails { get; } =
         new Dictionary<string, object?>();

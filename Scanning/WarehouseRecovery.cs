@@ -9,10 +9,7 @@ namespace ZZZScannerNext.Scanning;
 internal sealed class WarehouseRecovery(WikiData wiki, Rectangle[] detailFields)
 {
     internal static bool WrongCategory(string? text) =>
-        text?.Contains("音擎", StringComparison.Ordinal) == true
-        || text?.Contains("邦布", StringComparison.Ordinal) == true
-        || text?.Contains("材料仓库", StringComparison.Ordinal) == true
-        || text?.Contains("W-엔진", StringComparison.Ordinal) == true
+        text?.Contains("W-엔진", StringComparison.Ordinal) == true
         || text?.Contains("W엔진", StringComparison.Ordinal) == true
         || text?.Contains("뱅부", StringComparison.Ordinal) == true
         || text?.Contains("재료창고", StringComparison.Ordinal) == true
@@ -24,10 +21,7 @@ internal sealed class WarehouseRecovery(WikiData wiki, Rectangle[] detailFields)
     {
         if (fields.Count != 3 || fields[0].Score < 0.8f || fields[1].Score < 0.85f || fields[2].Score < 0.85f
             || fields.Any(x => string.IsNullOrWhiteSpace(x.Text))) return false;
-        var name = StringMatcher.SimplifyChinese(fields[0].Text, keepChineseAndDigits: true);
-        // Observed OCR spelling on the 1080p warehouse fixture. Page identity only.
-        if (name.StartsWith("纤羽之誓", StringComparison.Ordinal) || name.StartsWith("纖羽之誓", StringComparison.Ordinal))
-            name = "깃털에얽힌맹세" + name[4..];
+        var name = StringMatcher.NormalizeText(fields[0].Text, lettersAndDigitsOnly: true);
         if (name.Length < 3 || name[^1] is < '1' or > '6') return false;
         var compactName = StringMatcher.Compact(name[..^1]);
         if (!wiki.DiscCatalog.Sets.Any(x => StringMatcher.Compact(x.Name) == compactName)) return false;

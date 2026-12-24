@@ -350,14 +350,14 @@ internal static partial class Program
                 new HelperProcessCandidate(21, @"E:\legacy-b\ZZZ-Scanner-Helper.exe", "1.1.0"),
             ]);
         AssertTrue(ambiguous.Candidate is null);
-        AssertTrue(ambiguous.Reason.Contains("多个", StringComparison.Ordinal));
+        AssertTrue(ambiguous.Reason.Contains("여러 개", StringComparison.Ordinal));
 
         var missing = HelperInstallationManager.SelectTakeoverCandidate(
             "1.1.0",
             currentPath,
             [new HelperProcessCandidate(30, @"E:\other\ZZZ-Scanner-Helper.exe", "1.0.2")]);
         AssertTrue(missing.Candidate is null);
-        AssertTrue(missing.Reason.Contains("未找到", StringComparison.Ordinal));
+        AssertTrue(missing.Reason.Contains("찾지 못했습니다", StringComparison.Ordinal));
         return Task.CompletedTask;
     }
 
@@ -649,7 +649,7 @@ internal static partial class Program
         var openCvBaseline = new[]
         {
             new OcrResult(0.90290445f, "울부짖는 살롱[1]"),
-            new OcrResult(0.9952606f, "等级15/15"),
+            new OcrResult(0.9952606f, "레벨15/15"),
             new OcrResult(0.9990817f, "HP"),
             new OcrResult(0.9960429f, "2200"),
             new OcrResult(0.9936991f, "공격력+2"),
@@ -812,7 +812,7 @@ internal static partial class Program
         var core = new List<OcrResult>
         {
             new(1, "울부짖는 살롱[1]"),
-            new(1, "等级12/15"),
+            new(1, "레벨12/15"),
             new(1, "HP"),
             new(1, "1870")
         };
@@ -855,7 +855,7 @@ internal static partial class Program
             var export = cleaner.Clean(1, "S",
             [
                 new OcrResult(1, $"{name}[1]"),
-                new OcrResult(1, "等级15/15"),
+                new OcrResult(1, "레벨15/15"),
                 new OcrResult(1, "HP"),
                 new OcrResult(1, "2200")
             ]);
@@ -883,7 +883,7 @@ internal static partial class Program
             var export = cleaner.Clean(1, testCase.Rarity,
             [
                 new OcrResult(1, "울부짖는 살롱[5]"),
-                new OcrResult(1, $"等级{testCase.MaxLevel:D2}/{testCase.MaxLevel:D2}"),
+                new OcrResult(1, $"레벨{testCase.MaxLevel:D2}/{testCase.MaxLevel:D2}"),
                 new OcrResult(1, "바람 속성 피해 보너스"),
                 new OcrResult(1, testCase.Value)
             ]);
@@ -896,7 +896,7 @@ internal static partial class Program
         var inferred = cleaner.Clean(2, "S",
         [
             new OcrResult(1, "울부짖는 살롱"),
-            new OcrResult(1, "等级15/15"),
+            new OcrResult(1, "레벨15/15"),
             new OcrResult(1, "바람 속성 피해 보너스"),
             new OcrResult(1, "30%")
         ]);
@@ -1050,14 +1050,14 @@ internal static partial class Program
     {
         var item = new Dictionary<string, object?>
         {
-            ["序号"] = 9999,
-            ["名称"] = "울부짖는 살롱",
-            ["槽位"] = 6,
-            ["品质"] = "S",
-            ["等级"] = 15,
-            ["最大等级"] = 15,
-            ["主属性"] = new Dictionary<string, object?> { ["공격력"] = "30%" },
-            ["副属性"] = new object[]
+            ["순번"] = 9999,
+            ["이름"] = "울부짖는 살롱",
+            ["슬롯"] = 6,
+            ["등급"] = "S",
+            ["레벨"] = 15,
+            ["최대 레벨"] = 15,
+            ["주옵션"] = new Dictionary<string, object?> { ["공격력"] = "30%" },
+            ["부옵션"] = new object[]
             {
                 new Dictionary<string, object?> { ["치명타 확률"] = "7.2%" },
                 new Dictionary<string, object?> { ["치명타 피해"] = "14.4%" },
@@ -1066,7 +1066,7 @@ internal static partial class Program
             }
         };
         var items = Enumerable.Range(1, 9999)
-            .Select(index => new Dictionary<string, object?>(item) { ["序号"] = index })
+            .Select(index => new Dictionary<string, object?>(item) { ["순번"] = index })
             .ToArray();
         var compact = Encoding.UTF8.GetByteCount(JsonSerializer.Serialize(
             new { cmd = "scan_complete", data = new { items, completed = items.Length } },
@@ -1180,7 +1180,7 @@ internal static partial class Program
         var export = cleaner.Clean(512, "S",
         [
             new OcrResult(1, "자유의 블루스[3]"),
-            new OcrResult(1, "等级04/15"),
+            new OcrResult(1, "레벨04/15"),
             new OcrResult(1, "방어력"),
             new OcrResult(1, "82"),
             new OcrResult(1, "방어력"),
@@ -2157,13 +2157,13 @@ internal static partial class Program
 
         var failure = new ScannerFailureException(
             "inventory_count_ocr_failed",
-            "仓库数量识别失败",
-            "无法识别仓库数量。",
-            "请确认数量区域完整可见。",
+            "창고 수량 인식 실패",
+            "창고 수량을 인식하지 못했습니다.",
+            "수량 영역이 완전히 보이는지 확인하세요.",
             new Dictionary<string, object?> { ["attempts"] = 3 });
         AssertEqual("inventory_count_ocr_failed", failure.Code);
-        AssertTrue(failure.Title.Contains("识别失败", StringComparison.Ordinal));
-        AssertTrue(failure.Remedy.Contains("请", StringComparison.Ordinal));
+        AssertTrue(failure.Title.Contains("인식 실패", StringComparison.Ordinal));
+        AssertTrue(failure.Remedy.Contains("확인", StringComparison.Ordinal));
         AssertEqual(3, Convert.ToInt32(failure.DiagnosticDetails["attempts"]));
         AssertTrue(failure.Retryable);
 
@@ -2208,13 +2208,13 @@ internal static partial class Program
         AssertEqual(24, runResult.Completed);
 
         var elevationFailure = new ScannerElevationRequiredException(
-            "游戏进程 ZenlessZoneZero 的权限高于当前扫描器，普通权限无法可靠截图或发送输入。");
+            "게임 프로세스 ZenlessZoneZero의 권한이 현재 스캐너보다 높아 일반 권한으로는 캡처나 입력을 안정적으로 보낼 수 없습니다.");
         var wrappedElevation = new ScanSessionDiagnosticException(
             elevationFailure,
             diagnostics: null,
             terminal with { Items = 0, Visited = 0, Queued = 0, Completed = 0 });
         AssertEqual("elevation_required", wrappedElevation.Code);
-        AssertEqual("需要管理员权限", wrappedElevation.Title);
+        AssertEqual("관리자 권한이 필요합니다", wrappedElevation.Title);
         AssertTrue(wrappedElevation.Remedy.Contains("UAC", StringComparison.Ordinal));
         AssertTrue(wrappedElevation.Retryable);
 
@@ -2341,12 +2341,12 @@ internal static partial class Program
     private static Task TestWarehouseHeaderSemanticsAsync()
     {
         var policy = new WarehousePreflightPolicy();
-        var exact = WarehousePreflightEvaluator.EvaluateHeader("驱动仓库【2875 / 3000】", 0.91f, policy);
+        var exact = WarehousePreflightEvaluator.EvaluateHeader("디스크 창고[2875 / 3000]", 0.91f, policy);
         AssertTrue(exact.HeaderDetected);
         AssertEqual(2875, exact.InventoryCount!.Value);
         AssertEqual(3000, exact.InventoryCapacity!.Value);
 
-        var fuzzy = WarehousePreflightEvaluator.EvaluateHeader("驱动苍库[614/3000]", 0.88f, policy);
+        var fuzzy = WarehousePreflightEvaluator.EvaluateHeader("디스크 창그[614/3000]", 0.88f, policy);
         AssertTrue(fuzzy.HeaderDetected);
         AssertEqual(1, fuzzy.TitleEditDistance);
 
@@ -2354,27 +2354,27 @@ internal static partial class Program
         AssertTrue(!digitsOnly.HeaderDetected, "A valid-looking count must not identify the warehouse page by itself.");
         AssertTrue(digitsOnly.InventoryCountDetected);
 
-        var overflowCount = WarehousePreflightEvaluator.EvaluateHeader("驱动仓库[3001/3000]", 0.95f, policy);
+        var overflowCount = WarehousePreflightEvaluator.EvaluateHeader("디스크 창고[3001/3000]", 0.95f, policy);
         AssertTrue(overflowCount.HeaderDetected);
         AssertTrue(overflowCount.InventoryCountDetected, "Genuine warehouse overflow slightly above capacity must be accepted.");
         AssertEqual(3001, overflowCount.InventoryCount!.Value);
         AssertEqual(3000, overflowCount.InventoryCapacity!.Value);
 
-        var pipeSeparator = WarehousePreflightEvaluator.EvaluateHeader("驱动仓库[537|3000]", 0.95f, policy);
+        var pipeSeparator = WarehousePreflightEvaluator.EvaluateHeader("디스크 창고[537|3000]", 0.95f, policy);
         AssertTrue(pipeSeparator.HeaderDetected && pipeSeparator.InventoryCountDetected);
         AssertEqual(537, pipeSeparator.InventoryCount!.Value);
 
-        var truncatedCapacity = WarehousePreflightEvaluator.EvaluateHeader("驱动仓库[537/300]", 0.95f, policy);
+        var truncatedCapacity = WarehousePreflightEvaluator.EvaluateHeader("디스크 창고[537/300]", 0.95f, policy);
         AssertTrue(truncatedCapacity.HeaderDetected);
         AssertTrue(!truncatedCapacity.InventoryCountDetected, "Truncated capacity must remain rejected.");
 
-        var excessiveOverflow = WarehousePreflightEvaluator.EvaluateHeader("驱动仓库[3600/3000]", 0.95f, policy);
+        var excessiveOverflow = WarehousePreflightEvaluator.EvaluateHeader("디스크 창고[3600/3000]", 0.95f, policy);
         AssertTrue(excessiveOverflow.HeaderDetected);
         AssertTrue(!excessiveOverflow.InventoryCountDetected, "Implausibly high overflow beyond policy bound must remain rejected.");
 
-        var lowConfidence = WarehousePreflightEvaluator.EvaluateHeader("驱动仓库[614/3000]", 0.40f, policy);
+        var lowConfidence = WarehousePreflightEvaluator.EvaluateHeader("디스크 창고[614/3000]", 0.40f, policy);
         AssertTrue(!lowConfidence.HeaderDetected);
-        var normalized = WarehousePreflightEvaluator.EvaluateHeader("驱动仓库[614/3000]", 0.92f, policy, usedNormalizedImage: true);
+        var normalized = WarehousePreflightEvaluator.EvaluateHeader("디스크 창고[614/3000]", 0.92f, policy, usedNormalizedImage: true);
         var selected = WarehousePreflightEvaluator.ChooseHeaderResult(lowConfidence, normalized);
         AssertTrue(selected.HeaderDetected && selected.UsedNormalizedImage);
         return Task.CompletedTask;
@@ -2946,7 +2946,7 @@ internal static partial class Program
             ]);
             File.WriteAllText(
                 Path.Combine(scanDirectory, "export.partial.json"),
-                "[{\"序号\":1,\"名称\":\"딱따구리 일렉트로\",\"槽位\":1,\"品质\":\"S\",\"等级\":15,\"最大等级\":15,\"主属性\":{\"HP\":2200},\"副属性\":[]}]");
+                "[{\"순번\":1,\"이름\":\"딱따구리 일렉트로\",\"슬롯\":1,\"등급\":\"S\",\"레벨\":15,\"최대 레벨\":15,\"주옵션\":{\"HP\":2200},\"부옵션\":[]}]");
             File.WriteAllText(Path.Combine(scanDirectory, "0002.non15.txt"), "level=12");
             File.WriteAllText(
                 Path.Combine(scanDirectory, "scan-once-result.json"),
@@ -3023,7 +3023,7 @@ internal static partial class Program
             AssertTrue(overshotOutput.Contains("current.overlap_confirmed_two_row_accept_count=1", StringComparison.Ordinal));
             AssertTrue(overshotOutput.Contains("acceptance.strict_one_way_scroll=fail", StringComparison.Ordinal));
 
-            const string identicalExport = "[{\"序号\":1,\"名称\":\"딱따구리 일렉트로\",\"槽位\":1,\"品质\":\"S\",\"等级\":15,\"最大等级\":15,\"主属性\":{\"HP\":2200},\"副属性\":[]},{\"序号\":2,\"名称\":\"딱따구리 일렉트로\",\"槽位\":1,\"品质\":\"S\",\"等级\":15,\"最大等级\":15,\"主属性\":{\"HP\":2200},\"副属性\":[]}]";
+            const string identicalExport = "[{\"순번\":1,\"이름\":\"딱따구리 일렉트로\",\"슬롯\":1,\"등급\":\"S\",\"레벨\":15,\"최대 레벨\":15,\"주옵션\":{\"HP\":2200},\"부옵션\":[]},{\"순번\":2,\"이름\":\"딱따구리 일렉트로\",\"슬롯\":1,\"등급\":\"S\",\"레벨\":15,\"최대 레벨\":15,\"주옵션\":{\"HP\":2200},\"부옵션\":[]}]";
             File.WriteAllText(Path.Combine(scanDirectory, "export.json"), identicalExport);
             File.WriteAllLines(Path.Combine(scanDirectory, "scan.log"),
             [

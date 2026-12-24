@@ -50,11 +50,11 @@ function New-Evidence([string]$Scenario, [string]$Defect) {
     foreach ($col in 1..3) {
         $grade = if (($inFlight -and $col -eq 2) -or ($filter -and ($empty -or $col -eq 2)) -or ($failure -and $col -eq 1)) {'A'} else {'S'}
         $disc = [pscustomobject][ordered]@{
-            序号=$col; 名称=@('啄木鸟电音','自由蓝调','赤翼夜曲')[$col-1]; 槽位=1; 品质=$grade
-            等级=15; 最大等级=15; 主属性=@{生命值=2200}; 副属性=@(@{暴击率='2.4%'})
+            '순번'=$col; '이름'=@('딱따구리 일렉트로','자유의 블루스','붉은 날개의 야상곡')[$col-1]; '슬롯'=1; '등급'=$grade
+            '레벨'=15; '최대 레벨'=15; '주옵션'=@{HP=2200}; '부옵션'=@(@{'치명타 확률'='2.4%'})
         }
-        if ($grade -eq 'A') { $disc.等级=12; $disc.最大等级=12; $disc.主属性.生命值=1468 }
-        if ($level -and $col -eq 3) { $disc.等级=12; $disc.主属性.生命值=1870 }
+        if ($grade -eq 'A') { $disc.'레벨'=12; $disc.'최대 레벨'=12; $disc.'주옵션'.HP=1468 }
+        if ($level -and $col -eq 3) { $disc.'레벨'=12; $disc.'주옵션'.HP=1870 }
         $reference += $disc
         if (($cancel -or $interrupted) -and ($empty -or $col -eq 3)) { continue }
         $visited++
@@ -84,7 +84,7 @@ function New-Evidence([string]$Scenario, [string]$Defect) {
             continue
         }
         $item=$disc.PSObject.Copy()
-        $item.序号=$queued
+        $item.'순번'=$queued
         $items+=$item
         Add-LogEvent ITEM_TARGET_VERIFICATION "index=$queued, kind=ChangedText"
         Add-LogEvent ITEM_POSITION_VERIFIED "index=$queued, logicalRow=1, column=$col, kind=ChangedText"
@@ -120,7 +120,7 @@ function New-Evidence([string]$Scenario, [string]$Defect) {
         }
         'staleCli' { $cli.status='failed' }
         'wrongPhysical' { $text=$text.Replace('ITEM_FILTERED: logicalRow=1, column=2','ITEM_FILTERED: logicalRow=1, column=1') }
-        'renumber' { $items[0].序号=1 }
+        'renumber' { $items[0].'순번'=1 }
         'lostSkip' { $text=$text.Replace('OCR_ITEM_SKIPPED:', 'LOST:') }
         'missingEntry' { $text=$text.Replace('phase=entry','phase=lost') }
         'missingTiming' { $text=$text.Replace('CELL_TIMING: index=1,','LOST: index=1,') }
@@ -178,21 +178,21 @@ foreach ($stamp in '1.0.54','1.0.54-rc3.2-d','1.0.54-rc3.2-e1','1.0.54-rc4','1.0
 foreach ($bad in '1.0.54!','1.0.54-','1.0.54-final','1.0.54.0','1.0.54-rc99','1.0.55') {
     $rejected = $false
     try { $null = Get-RcEvidenceVersion @(" EVENT #1 SCAN_PROCESS: candidate=$bad") }
-    catch { if ($_.Exception.Message -match '无法识别候选版本') { $rejected = $true } else { throw } }
+    catch { if ($_.Exception.Message -match '후보 버전을 인식할 수 없습니다') { $rejected = $true } else { throw } }
     if (!$rejected) { throw "Accepted invalid version stamp: $bad" }
 }
 Test-Record Success
-Test-Record Success wrongStamp '日志版本与采集 DLL 不符'
+Test-Record Success wrongStamp '로그 버전이 수집 DLL과 일치하지 않습니다'
 Test-Record Success noStats '' backend_end_unconfirmed
 Test-Record Success lostActive '' backend_end_unconfirmed
 Test-Record Interrupted valid '' nonstandard_task
 Test-Record Interrupted blocked '' nonstandard_task
-Test-Record Interrupted lostDrain '排空记录'
-Test-Record FailureThenLevel lateSkip '识别提交与停止顺序不一致'
-Test-Record Cancelled noReturn '验证不完整|缺少邻格'
+Test-Record Interrupted lostDrain '배출 기록'
+Test-Record FailureThenLevel lateSkip '인식 커밋과 중지 순서가 일치하지 않습니다'
+Test-Record Cancelled noReturn '뷰포트 검증이 불완전합니다|인접 칸 재방문 근거가 없습니다'
 Test-Record Cancelled noDrain 'ocr_drain_consistency'
-Test-Record Cancelled oldJournal '零提交'
-Test-Record Filtered oldSnapshot '零提交'
+Test-Record Cancelled oldJournal '커밋 0건'
+Test-Record Filtered oldSnapshot '커밋 0건'
 Test-Record Cancelled beforeFilter '' nonstandard_task
 Test-Record FailureThenLevel valid '' nonstandard_task
 Test-Record Filtered
@@ -200,15 +200,15 @@ Test-Record Filtered empty
 Test-Record ItemFailure valid '' nonstandard_task
 Test-Record Cancelled valid '' nonstandard_task
 Test-Record Cancelled empty '' nonstandard_task
-Test-Record Success unknown '无法识别候选版本'
-Test-Record Success missingEntry '视口验证不完整'
-Test-Record Success duplicateEnd '视口验证不完整'
-Test-Record Success missingTiming '采集序号异常|缺少采集计时'
-Test-Record Filtered wrongPhysical '过滤记录|基准验收未通过'
-Test-Record ItemFailure renumber '与对照数据不符'
-Test-Record ItemFailure lostSkip '识别故障证据不一致'
-Test-Record Cancelled staleCli '命令行结果'
-Test-Record Cancelled miscount '结果数量或文件'
+Test-Record Success unknown '후보 버전을 인식할 수 없습니다'
+Test-Record Success missingEntry '뷰포트 검증이 불완전합니다'
+Test-Record Success duplicateEnd '뷰포트 검증이 불완전합니다'
+Test-Record Success missingTiming '수집 순번이 비정상입니다|수집 타이밍 또는 첫 쌍 커밋 기록이 없습니다'
+Test-Record Filtered wrongPhysical '필터 기록|기준 검수를 통과하지 못했습니다'
+Test-Record ItemFailure renumber '참조 데이터와 일치하지 않습니다'
+Test-Record ItemFailure lostSkip '인식 장애 근거가 일치하지 않습니다'
+Test-Record Cancelled staleCli '명령줄 결과'
+Test-Record Cancelled miscount '결과 수량 또는 파일'
 Test-Record Success fastOff '' fast_mode_unconfirmed
 Test-Record Success wrongBackend '' backend_unconfirmed
 Test-Record Success fallback '' backend_fallback

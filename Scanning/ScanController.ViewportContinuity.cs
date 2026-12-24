@@ -43,7 +43,7 @@ public sealed partial class ScanController
                 var a = CaptureScrollbarThumbProbe(window, profile);
                 var b = CaptureScrollbarThumbProbe(window, profile);
                 if (!a.Found || !Matches(logicalTop, logicalTop, confirmed, CaptureRowSignatures(window, rects), a, b))
-                    throw NavigationFailure("无法重新确认滚动条和当前列表位置。");
+                    throw NavigationFailure("스크롤 막대와 현재 목록 위치를 다시 확인하지 못했습니다.");
                 track = b;
             }
             thumb = track;
@@ -202,7 +202,7 @@ public sealed partial class ScanController
                 sample = null;
                 track = null;
             }
-            throw NavigationFailure("仓库位置发生变化，重试后仍无法确认原来的列表位置。");
+            throw NavigationFailure("창고 위치가 바뀌어 다시 시도한 뒤에도 원래 목록 위치를 확인하지 못했습니다.");
         }
     }
 }

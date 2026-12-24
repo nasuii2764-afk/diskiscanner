@@ -670,7 +670,7 @@ $commonProperties = @(
     "-p:DebugType=none",
     "-p:DebugSymbols=false",
     "-p:PublishReadyToRun=false",
-    "-p:SatelliteResourceLanguages=zh-Hans"
+    "-p:SatelliteResourceLanguages=ko"
 )
 
 $vcRedist = $null

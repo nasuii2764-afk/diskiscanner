@@ -136,8 +136,7 @@ public sealed class RuntimeVisualProfile
             return "unknown";
         }
 
-        if (processName.Contains("cloud", StringComparison.OrdinalIgnoreCase)
-            || processName.Contains("云", StringComparison.OrdinalIgnoreCase))
+        if (processName.Contains("cloud", StringComparison.OrdinalIgnoreCase))
         {
             return "cloud";
         }

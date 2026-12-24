@@ -74,14 +74,14 @@ public sealed partial class ScanController
             if (bufferedRow is null && ReachedItemLimit(options.MaxItems, counters.Queued))
             {
                 scanLog.Write($"End: max items reached. MaxItems={options.MaxItems}, queued={counters.Queued}.");
-                Report(progress, counters, $"已达到读取上限：{options.MaxItems}");
+                Report(progress, counters, $"읽기 한도에 도달했습니다: {options.MaxItems}");
                 return RowScanResult.Stop;
             }
 
             if (enforceSafeBand && !IsSafeBandClick(row, visibleTopLogicalRow, maxVisibleTop, logicalRow ?? -1))
             {
                 scanLog.WriteEvent("EDGE_CLICK_BLOCKED", $"pass={pass}, logicalRow={logicalRow?.ToString() ?? "unknown"}, visualRow={row}, col={col}/{maxColumns}, visibleTopLogicalRow={visibleTopLogicalRow}, maxVisibleTop={maxVisibleTop}, state={ViewportStateLabel(visibleTopLogicalRow, maxVisibleTop)}");
-                throw NavigationFailure($"安全带保护阻止点击：逻辑行 {logicalRow} 当前位于视觉第 {row} 行。");
+                throw NavigationFailure($"안전 밴드 보호로 클릭을 막았습니다: 논리 행 {logicalRow}이(가) 현재 화면 {row}행에 있습니다.");
             }
 
             var ocrBacklogBeforeClick = CurrentOcrBacklog(counters);
@@ -173,7 +173,7 @@ public sealed partial class ScanController
                 scanLog.WriteEvent("CELL_RECHECK", $"logicalRow={logicalRow}, col={col}, rarity={candidate.Rarity ?? "unknown"}, empty={candidate.Empty}");
                 checkLevel = candidate.Rarity is null && candidate.Occupied && runtimeState.QualityRecognizer is not null;
                 if (!checkLevel && candidate.Rarity is null && (!treatBlankAsEnd || !candidate.Empty))
-                    throw NavigationFailure($"第 {logicalRow} 行第 {col} 列的物品品质未能确认。");
+                    throw NavigationFailure($"{logicalRow}행 {col}열 아이템의 등급을 확인하지 못했습니다.");
                 window.MoveCursor(clickPoint);
                 inputFrame = default;
                 probeGeneration = generation;
@@ -196,14 +196,14 @@ public sealed partial class ScanController
                         var nextPoint = window.ToScreenPoint(new PointF(offset.X + step.X * next, currentY));
                         using var patch = window.Capture(CellPatch(window, nextPoint));
                         if (CellObservation.HasCardFeatures(patch) || DetectRarity(profile, patch).Rarity is not null)
-                            throw NavigationFailure("末行空格后仍有物品，无法确认列表末尾。");
+                            throw NavigationFailure("마지막 행 빈 칸 뒤에 아이템이 있어 목록 끝을 확인할 수 없습니다.");
                     }
                     scanLog.Write($"End: blank cell at pass={pass}, visualRow={row}, col={col}. This is treated as list end after retry.");
-                    Report(progress, counters, $"第 {pass} 轮第 {row} 行第 {col} 列未检测到驱动盘卡片，扫描结束。详情见本次输出目录的 scan.log。");
+                    Report(progress, counters, $"{pass}회차 {row}행 {col}열에서 드라이브 디스크 카드를 찾지 못해 스캔을 마쳤습니다. 자세한 내용은 이번 출력 폴더의 scan.log를 보세요.");
                     return RowScanResult.Stop;
                 }
 
-                throw NavigationFailure($"预期存在驱动盘，但第 {logicalRow} 行第 {col} 列未检测到品质颜色。可能发生漏扫或列表未稳定。");
+                throw NavigationFailure($"드라이브 디스크가 있어야 할 {logicalRow}행 {col}열에서 등급 색을 찾지 못했습니다. 빠뜨렸거나 목록이 안정되지 않았을 수 있습니다.");
             }
 
             if (bufferedRow is null)
@@ -224,7 +224,7 @@ public sealed partial class ScanController
             if (runtimeState.Continuity is { } position &&
                 !await position.StillCurrentAsync(inputFrame.Sequence, probeGeneration, token))
             {
-                if (resampling) throw NavigationFailure("列表反复移动，无法确认品质。");
+                if (resampling) throw NavigationFailure("목록이 여러 번 움직여 등급을 확인할 수 없습니다.");
                 resamplingColumn = col;
                 window.MoveCursor(clickPoint);
                 col--;
@@ -232,7 +232,7 @@ public sealed partial class ScanController
             }
             if (!selectedForExport && !window.ProbeStillValid(inputFrame, probeGeneration))
             {
-                if (resampling) throw NavigationFailure("目标位置反复变化，无法确认物品品质。");
+                if (resampling) throw NavigationFailure("대상 위치가 여러 번 바뀌어 아이템 등급을 확인할 수 없습니다.");
                 resamplingColumn = col;
                 col--;
                 continue;
@@ -244,7 +244,7 @@ public sealed partial class ScanController
                 {
                     counters.Filtered++;
                     scanLog.WriteEvent("ITEM_FILTERED", $"logicalRow={logicalRow}, column={col}, rarity={rarity}");
-                    Report(progress, counters, $"跳过 {rarity} 级驱动盘。");
+                    Report(progress, counters, $"{rarity} 등급 드라이브 디스크를 건너뜁니다.");
                 }
                 else
                 {
@@ -299,7 +299,7 @@ public sealed partial class ScanController
                     if (runtimeState.Continuity is { } afterPair &&
                         !await afterPair.StillCurrentAsync(0, bootstrap.First.Generation, token))
                     {
-                        if (resampling) throw NavigationFailure("列表反复移动，无法确认首对驱动盘。");
+                        if (resampling) throw NavigationFailure("목록이 여러 번 움직여 첫 번째 디스크 쌍을 확인할 수 없습니다.");
                         resamplingColumn = col;
                         window.MoveCursor(clickPoint);
                         col--;
@@ -343,7 +343,7 @@ public sealed partial class ScanController
                             runtimeState.LastQueuedPanel = commit.Capture.ProbeSignatures;
                             runtimeState.LastPanelEpoch = commit.Capture.Generation;
 
-                            Report(progress, counters, options.ShowDebugImages ? $"首对识别入队 #{pairItemIndex}。" : "", debugImage: pairDebugImage);
+                            Report(progress, counters, options.ShowDebugImages ? $"첫 디스크 쌍을 인식 대기열에 넣었습니다 #{pairItemIndex}." : "", debugImage: pairDebugImage);
                         }
                         catch
                         {
@@ -380,7 +380,7 @@ public sealed partial class ScanController
             var clickStart = Stopwatch.GetTimestamp();
             if (!window.TryClickProbedCell(selectionBaseline.HasValue ? inputFrame : default, probeGeneration))
             {
-                if (resampling) throw NavigationFailure("目标位置反复变化，未点击当前物品。");
+                if (resampling) throw NavigationFailure("대상 위치가 여러 번 바뀌어 현재 아이템을 클릭하지 않았습니다.");
                 resamplingColumn = col;
                 col--;
                 continue;
@@ -493,7 +493,7 @@ public sealed partial class ScanController
                 }
                 if (selectionLost || generation != window.CaptureGeneration)
                 {
-                    if (resampling) throw NavigationFailure("核验品质时无法确认同一件驱动盘。");
+                    if (resampling) throw NavigationFailure("등급을 확인할 때 같은 드라이브 디스크인지 확인하지 못했습니다.");
                     // A resumed session must prove selection and content again.
                     resamplingColumn = col;
                     window.MoveCursor(clickPoint);
@@ -517,7 +517,7 @@ public sealed partial class ScanController
                 {
                     counters.Filtered++;
                     scanLog.WriteEvent("ITEM_FILTERED", $"logicalRow={logicalRow}, column={col}, rarity={rarity}");
-                    Report(progress, counters, $"跳过 {rarity} 级驱动盘。");
+                    Report(progress, counters, $"{rarity} 등급 드라이브 디스크를 건너뜁니다.");
                 }
                 else
                 {
@@ -568,7 +568,7 @@ public sealed partial class ScanController
                 scanLog.WriteEvent("CELL_TIMING", $"index={itemIndex}, pass={pass}, logicalRow={logicalRow?.ToString() ?? "unknown"}, visualRow={row}, col={col}/{maxColumns}, afterScroll={afterScroll}, postScrollFirstCell={currentPostScrollFirstCell}, panelWaitMs={panelCapture.WaitMilliseconds:F1}, enqueueWaitMs={enqueueWait.Elapsed.TotalMilliseconds:F1}, fallback={panelCapture.UsedFallback}, visibleRois={panelCapture.VisibleRoiCount}/{rois.Length}, totalMs={sw.ElapsedMilliseconds}, panelFrames={panelCapture.FrameCount}, changeMs={FormatOptionalMs(panelCapture.ChangeMilliseconds)}, selectionChangeMs={FormatOptionalMs(panelCapture.SelectionChangeMilliseconds)}, fullRoiMs={FormatOptionalMs(panelCapture.FullRoiMilliseconds)}, stableMs={FormatOptionalMs(panelCapture.StableMilliseconds)}, panelTextStableMs={FormatOptionalMs(panelCapture.PanelTextStableMilliseconds)}, panelStableSource={panelCapture.PanelStableSource}, panelStabilityReason={panelCapture.PanelStabilityReason}, targetSelectionStableFrames={panelCapture.TargetSelectionStableFrames}, targetVerificationKind={panelCapture.TargetVerificationKind}, rarityProbeMs={rarityProbeWatch.Elapsed.TotalMilliseconds:F1}, selectionProbeMs={selectionProbeWatch.Elapsed.TotalMilliseconds:F1}, captureMs={panelCapture.CaptureMilliseconds:F1}, signatureMs={panelCapture.SignatureMilliseconds:F1}, visibleRoiMs={panelCapture.VisibleRoiMilliseconds:F1}, frameLoopMs={panelCapture.FrameLoopMilliseconds:F1}, frameToBitmapMs={panelCapture.FrameToBitmapMilliseconds:F1}, bitmapCreatedCount={panelCapture.BitmapCreatedCount}, quickAccept=False, quickRejectReason=disabled, adaptiveThrottleMs={adaptiveThrottleMs}, ocrBacklogBeforeEnqueue={ocrBacklogBeforeEnqueue}, adaptivePanelMinMs={panelCapture.MinimumAcceptMilliseconds}, adaptivePanelSamples={panelCapture.AdaptiveSampleCount}, adaptivePanelReason={panelCapture.AdaptiveReason}, panelAcceptMode={panelCapture.PanelAcceptMode}, postScrollAcceptMode={panelCapture.PostScrollPanelAcceptMode}, panelMinFloorMs={panelCapture.PanelMinAcceptFloorMs}, roiCompleteFrames={panelCapture.RoiCompleteFrames}, selectedStableFrames={panelCapture.SelectedStableFrames}, acceptGateReason={panelCapture.AcceptGateReason}, panelFloorMode={panelCapture.PanelFloorMode}, sameRowPanelFloorMs={panelCapture.SameRowPanelFloorMs}, postScrollPanelFloorMs={panelCapture.PostScrollPanelFloorMs}, panelFloorReason={panelCapture.PanelFloorReason}, floorWaitLimitedMs={panelCapture.FloorWaitLimitedMilliseconds:F1}, panelAcceptElapsedVsFloorMs={panelCapture.PanelAcceptElapsedVsFloorMilliseconds:F1}, scrollTickDelayMs={runtimeState.EffectiveScrollTickDelayMs}, accept={panelCapture.AcceptReason}, moveMs={moveMs:F2}, clickMs={clickMs:F2}, clickToReadyMs={clickToReadyMs}, initialWaitMs={panelCapture.InitialWaitMs:F2}, frameWaitMs={panelCapture.AcquireMs:F2}, sharedReads={panelCapture.SharedReads}");
                 postScrollFirstCellPending = false;
                 var queueMessage = options.ShowDebugImages || itemIndex % 25 == 0
-                    ? $"入队 #{itemIndex}：{rarity}，{captureRois.Length} 个文本区域，用时 {sw.ElapsedMilliseconds}ms。"
+                    ? $"대기열에 넣음 #{itemIndex}: {rarity}, 텍스트 영역 {captureRois.Length}개, {sw.ElapsedMilliseconds}ms 소요."
                     : "";
                 Report(progress, counters, queueMessage, debugImage: debugImage);
             }
@@ -607,7 +607,7 @@ public sealed partial class ScanController
             if (!cell.HasCapture)
             {
                 counters.Filtered++;
-                Report(progress, counters, $"跳过 {cell.Rarity} 级驱动盘。");
+                Report(progress, counters, $"{cell.Rarity} 등급 드라이브 디스크를 건너뜁니다.");
                 continue;
             }
 
@@ -633,7 +633,7 @@ public sealed partial class ScanController
             }
 
             scanLog.WriteEvent("EDGE_CLICK_BUFFER_COMMIT", $"logicalRow={logicalRow}, col={cell.Column}, index={itemIndex}, rarity={cell.Rarity}, queued={counters.Queued}, visited={counters.Visited}");
-            Report(progress, counters, options.ShowDebugImages ? $"缓冲行入队 #{itemIndex}。" : "");
+            Report(progress, counters, options.ShowDebugImages ? $"버퍼 행을 대기열에 넣었습니다 #{itemIndex}." : "");
         }
 
         // Check here as well: the last column may have satisfied the task

@@ -17,15 +17,15 @@ internal readonly record struct ScanOutcome(string Code, bool TraversalComplete,
 
     public string Message(int items, int failed) => Code switch
     {
-        "scan_cancelled" => $"已停止，已保存 {items} 件。",
-        "traversal_incomplete" => $"未能确认仓库已扫完，已保存 {items} 件。",
-        "duplicate_guard" => $"无法确认是否重复读取，已保存 {items} 件。",
-        "ocr_incomplete" => $"部分识别任务未完成，已保存 {items} 件。",
-        "non_level_15_stop" when TaskComplete => $"已遇到非满级驱动盘，已保存 {items} 件。",
-        "item_limit_reached" => $"已达到读取上限，已保存 {items} 件。",
-        _ when failed > 0 => $"已保存 {items} 件，另有 {failed} 件未能识别。",
-        _ when !TaskComplete => $"扫描中断，已保存 {items} 件。",
-        _ => $"扫描完成，共导出 {items} 件。"
+        "scan_cancelled" => $"중지했습니다. {items}개를 저장했습니다.",
+        "traversal_incomplete" => $"창고를 끝까지 훑었는지 확인하지 못했습니다. {items}개를 저장했습니다.",
+        "duplicate_guard" => $"중복으로 읽었는지 확인하지 못했습니다. {items}개를 저장했습니다.",
+        "ocr_incomplete" => $"일부 인식 작업이 끝나지 않았습니다. {items}개를 저장했습니다.",
+        "non_level_15_stop" when TaskComplete => $"최대 레벨이 아닌 디스크를 만나 중지했습니다. {items}개를 저장했습니다.",
+        "item_limit_reached" => $"읽기 한도에 도달했습니다. {items}개를 저장했습니다.",
+        _ when failed > 0 => $"{items}개를 저장했고, {failed}개는 인식하지 못했습니다.",
+        _ when !TaskComplete => $"스캔이 중단되었습니다. {items}개를 저장했습니다.",
+        _ => $"스캔을 마쳤습니다. 모두 {items}개를 내보냈습니다."
     };
 
     internal static ScanOutcome Decide(string? reason, bool cancelled, bool captureCompleted,

@@ -17,7 +17,7 @@ internal static class CaptureSecurity
     public const string NapFileName = "nap.json";
     public const int MaxConfiguredPorts = 8;
     public const string UnsupportedWindowsBuildReason =
-        "当前 Windows 版本低于 10 (2004 / Build 19041)，不支持原生 pktmon 抓包，请使用屏幕扫描（OCR）。";
+        "현재 Windows 버전이 10 (2004 / Build 19041)보다 낮아 기본 pktmon 캡처를 지원하지 않습니다. 화면 스캔(OCR)을 사용하세요.";
 
     public static CaptureSystemInfo GetCurrentSystemInfo()
     {
@@ -37,7 +37,7 @@ internal static class CaptureSecurity
             return new CaptureSystemSupportResult(
                 Supported: false,
                 UnsupportedCode: "unsupported_os",
-                UnsupportedReason: "原生 pktmon 抓包仅支持 Windows 10 (2004 / Build 19041) 及以上系统，请使用屏幕扫描（OCR）。");
+                UnsupportedReason: "기본 pktmon 캡처는 Windows 10 (2004 / Build 19041) 이상에서만 지원합니다. 화면 스캔(OCR)을 사용하세요.");
         }
 
         var requiredBuild = Math.Max(MinSupportedWindowsBuild, manifestSupport?.MinWindowsBuild ?? MinSupportedWindowsBuild);
@@ -45,7 +45,7 @@ internal static class CaptureSecurity
         {
             var reason = requiredBuild == MinSupportedWindowsBuild
                 ? UnsupportedWindowsBuildReason
-                : $"当前 Windows 版本 Build {system.WindowsBuild} 低于抓包引擎要求的 Build {requiredBuild}，不支持原生 pktmon 抓包，请使用屏幕扫描（OCR）。";
+                : $"현재 Windows 버전 Build {system.WindowsBuild}가 캡처 엔진이 요구하는 Build {requiredBuild}보다 낮아 기본 pktmon 캡처를 지원하지 않습니다. 화면 스캔(OCR)을 사용하세요.";
             return new CaptureSystemSupportResult(
                 Supported: false,
                 UnsupportedCode: "unsupported_os",
@@ -57,7 +57,7 @@ internal static class CaptureSecurity
             return new CaptureSystemSupportResult(
                 Supported: false,
                 UnsupportedCode: "unsupported_arch",
-                UnsupportedReason: "当前系统架构不受支持，原生 pktmon 抓包仅支持 Windows x64，请使用屏幕扫描（OCR）。");
+                UnsupportedReason: "현재 시스템 아키텍처는 지원하지 않습니다. 기본 pktmon 캡처는 Windows x64에서만 지원합니다. 화면 스캔(OCR)을 사용하세요.");
         }
 
         return new CaptureSystemSupportResult(Supported: true, UnsupportedCode: null, UnsupportedReason: null);
@@ -572,9 +572,9 @@ internal static class CaptureSecurity
             throw new CaptureFailureException(
                 "snapshot_file_invalid",
                 "snapshot",
-                "抓包快照文件名不合法",
-                $"抓包引擎声明了非法快照文件名：{snapshotFile ?? "(empty)"}。",
-                "已拒绝加载该快照，本地库存未受影响；请重试或更新抓包引擎。",
+                "캡처 스냅샷 파일 이름이 올바르지 않습니다",
+                $"캡처 엔진이 잘못된 스냅샷 파일 이름을 선언했습니다: {snapshotFile ?? "(비어 있음)"}.",
+                "스냅샷을 불러오지 않았습니다. 로컬 목록은 그대로입니다. 다시 시도하거나 캡처 엔진을 업데이트하세요.",
                 retryable: true);
         }
 
@@ -583,9 +583,9 @@ internal static class CaptureSecurity
             throw new CaptureFailureException(
                 "snapshot_sha256_mismatch",
                 "snapshot",
-                "抓包快照校验摘要无效",
-                "抓包状态文件未提供有效的 SHA-256 校验值。",
-                "已拒绝加载该快照，本地库存未受影响；请重试抓包。",
+                "캡처 스냅샷 검증 요약이 올바르지 않습니다",
+                "캡처 상태 파일에 올바른 SHA-256 검증 값이 없습니다.",
+                "스냅샷을 불러오지 않았습니다. 로컬 목록은 그대로입니다. 캡처를 다시 시도하세요.",
                 retryable: true);
         }
 
@@ -599,9 +599,9 @@ internal static class CaptureSecurity
             throw new CaptureFailureException(
                 "snapshot_file_invalid",
                 "snapshot",
-                "抓包快照路径越界",
-                "抓包快照路径不在任务目录内，已被安全拦截。",
-                "已拒绝加载该快照，本地库存未受影响。",
+                "캡처 스냅샷 경로가 허용 범위를 벗어났습니다",
+                "캡처 스냅샷 경로가 작업 폴더 밖에 있어 차단했습니다.",
+                "스냅샷을 불러오지 않았습니다. 로컬 목록은 그대로입니다.",
                 retryable: true,
                 innerException: ex);
         }
@@ -611,9 +611,9 @@ internal static class CaptureSecurity
             throw new CaptureFailureException(
                 "snapshot_missing",
                 "snapshot",
-                "抓包快照文件缺失",
-                "抓包引擎报告快照就绪，但任务目录中未找到 snapshot.json。",
-                "请重新启动抓包；如持续发生，请打开日志目录排查。",
+                "캡처 스냅샷 파일이 없습니다",
+                "캡처 엔진은 스냅샷이 준비됐다고 했지만 작업 폴더에서 snapshot.json을 찾지 못했습니다.",
+                "캡처를 다시 시작하세요. 계속되면 로그 폴더를 확인하세요.",
                 retryable: true);
         }
 
@@ -623,9 +623,9 @@ internal static class CaptureSecurity
             throw new CaptureFailureException(
                 "snapshot_file_invalid",
                 "snapshot",
-                "抓包快照路径不安全",
-                "抓包快照文件是符号链接或重解析点，已被安全拦截。",
-                "已拒绝加载该快照，本地库存未受影响。",
+                "캡처 스냅샷 경로가 안전하지 않습니다",
+                "캡처 스냅샷 파일이 기호 링크나 재분석 지점이라 차단했습니다.",
+                "스냅샷을 불러오지 않았습니다. 로컬 목록은 그대로입니다.",
                 retryable: false);
         }
 
@@ -634,9 +634,9 @@ internal static class CaptureSecurity
             throw new CaptureFailureException(
                 "snapshot_json_invalid",
                 "snapshot",
-                "抓包快照为空",
-                "抓包引擎生成的 snapshot.json 文件为空。",
-                "已拒绝加载该快照，本地库存未受影响；请重试抓包。",
+                "캡처 스냅샷이 비어 있습니다",
+                "캡처 엔진이 만든 snapshot.json 파일이 비어 있습니다.",
+                "스냅샷을 불러오지 않았습니다. 로컬 목록은 그대로입니다. 캡처를 다시 시도하세요.",
                 retryable: true);
         }
 
@@ -645,9 +645,9 @@ internal static class CaptureSecurity
             throw new CaptureFailureException(
                 "snapshot_too_large",
                 "snapshot",
-                "抓包快照超过安全大小限制",
-                $"抓包快照大小为 {fileInfo.Length} 字节，超过 {MaxSnapshotBytes / (1024 * 1024)} MB 安全上限。",
-                "已拒绝加载该快照，本地库存未受影响；请检查抓包引擎版本。",
+                "캡처 스냅샷이 안전 크기 한도를 넘었습니다",
+                $"캡처 스냅샷 크기가 {fileInfo.Length}바이트로 안전 한도 {MaxSnapshotBytes / (1024 * 1024)} MB를 넘었습니다.",
+                "스냅샷을 불러오지 않았습니다. 로컬 목록은 그대로입니다. 캡처 엔진 버전을 확인하세요.",
                 retryable: true,
                 new Dictionary<string, string> { ["snapshotBytes"] = fileInfo.Length.ToString() });
         }
@@ -678,9 +678,9 @@ internal static class CaptureSecurity
                     throw new CaptureFailureException(
                         "snapshot_too_large",
                         "snapshot",
-                        "抓包快照超过安全大小限制",
-                        $"抓包快照读取超过 {MaxSnapshotBytes / (1024 * 1024)} MB 安全上限。",
-                        "已拒绝加载该快照，本地库存未受影响。",
+                        "캡처 스냅샷이 안전 크기 한도를 넘었습니다",
+                        $"캡처 스냅샷을 읽는 크기가 안전 한도 {MaxSnapshotBytes / (1024 * 1024)} MB를 넘었습니다.",
+                        "스냅샷을 불러오지 않았습니다. 로컬 목록은 그대로입니다.",
                         retryable: true);
                 }
 
@@ -695,9 +695,9 @@ internal static class CaptureSecurity
             throw new CaptureFailureException(
                 "snapshot_json_invalid",
                 "snapshot",
-                "抓包快照为空",
-                "抓包快照文件无有效内容。",
-                "已拒绝加载该快照，本地库存未受影响；请重试抓包。",
+                "캡처 스냅샷이 비어 있습니다",
+                "캡처 스냅샷 파일에 유효한 내용이 없습니다.",
+                "스냅샷을 불러오지 않았습니다. 로컬 목록은 그대로입니다. 캡처를 다시 시도하세요.",
                 retryable: true);
         }
 
@@ -708,9 +708,9 @@ internal static class CaptureSecurity
             throw new CaptureFailureException(
                 "snapshot_sha256_mismatch",
                 "snapshot",
-                "抓包快照完整性校验失败",
-                "snapshot.json 的 SHA-256 哈希与状态文件声明不一致，可能被损坏或篡改。",
-                "已拒绝加载该快照，本地库存未受影响；请重新抓包。",
+                "캡처 스냅샷 무결성 검사 실패",
+                "snapshot.json의 SHA-256 해시가 상태 파일의 값과 달라 파일이 손상되었거나 바뀌었을 수 있습니다.",
+                "스냅샷을 불러오지 않았습니다. 로컬 목록은 그대로입니다. 캡처를 다시 실행하세요.",
                 retryable: true);
         }
 
@@ -725,9 +725,9 @@ internal static class CaptureSecurity
             throw new CaptureFailureException(
                 "snapshot_json_invalid",
                 "snapshot",
-                "抓包快照 JSON 解析失败",
-                $"snapshot.json 不是合法的 JSON 文档：{ex.Message}",
-                "已拒绝加载该快照，本地库存未受影响；请重新抓包。",
+                "캡처 스냅샷 JSON 분석 실패",
+                $"snapshot.json이 올바른 JSON 문서가 아닙니다: {ex.Message}",
+                "스냅샷을 불러오지 않았습니다. 로컬 목록은 그대로입니다. 캡처를 다시 실행하세요.",
                 retryable: true,
                 innerException: ex);
         }

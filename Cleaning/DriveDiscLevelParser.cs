@@ -9,7 +9,7 @@ internal readonly record struct DriveDiscLevel(int Current, int Maximum)
     public bool Matches(string rarity) => Rarity is { } known && known == rarity && Current >= 0 && Current <= Maximum;
 
     // NumericToken intentionally removes separators for stats. A level needs the separator.
-    private static readonly Regex Pattern = new(@"^(?:等级|레벨|Lv\.?)?([0-9Oo]{1,2})/([0-9Oo]{1,2})$",
+    private static readonly Regex Pattern = new(@"^(?:레벨|Lv\.?)?([0-9Oo]{1,2})/([0-9Oo]{1,2})$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     public static DriveDiscLevel? Parse(string? raw)

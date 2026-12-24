@@ -44,12 +44,12 @@ internal sealed class DuplicateGuard
         {
             if (!Enum.IsDefined(targetVerificationKind) || verified.Row < 1 || verified.Column < 1)
             {
-                reason = "目标切换或格子位置证据无效。";
+                reason = "목표 전환 또는 칸 위치 증거가 올바르지 않습니다.";
                 return false;
             }
             if (_seenPositions.Contains(verified))
             {
-                reason = $"同一已验证格子被重复读取：逻辑行 {verified.Row}，列 {verified.Column}。";
+                reason = $"이미 확인한 같은 칸을 다시 읽었습니다: 논리 행 {verified.Row}, 열 {verified.Column}.";
                 return false;
             }
 
@@ -59,7 +59,7 @@ internal sealed class DuplicateGuard
                 && string.Equals(_previousFingerprint, fingerprint, StringComparison.Ordinal)
                 && !TargetVerificationPolicy.AllowsAdjacentIdentical(targetVerificationKind))
             {
-                reason = "相邻驱动盘指纹完全相同，但目标格没有邻格往返验证证据，已拒绝继续扫描。";
+                reason = "인접 디스크의 지문이 완전히 같지만 대상 칸의 이웃 왕복 확인 증거가 없어 스캔을 계속하지 않습니다.";
                 return false;
             }
 
@@ -92,13 +92,13 @@ internal sealed class DuplicateGuard
                 return true;
             }
 
-            reason = "相邻驱动盘指纹完全相同，但目标格没有邻格往返验证证据，已拒绝继续扫描。";
+            reason = "인접 디스크의 지문이 완전히 같지만 대상 칸의 이웃 왕복 확인 증거가 없어 스캔을 계속하지 않습니다.";
             return false;
         }
 
         if (_consecutiveSeenDuplicateCount >= _threshold)
         {
-            reason = $"连续 {_consecutiveSeenDuplicateCount} 条都已在本轮扫描中出现，疑似整行重复或滚动位移误判。";
+            reason = $"연속 {_consecutiveSeenDuplicateCount}개가 이번 스캔에 이미 나타났습니다. 같은 행을 반복했거나 스크롤 이동을 잘못 판단했을 수 있습니다.";
             return false;
         }
 

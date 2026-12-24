@@ -1370,7 +1370,7 @@ public static partial class ScanBenchmark
         return element.ValueKind switch
         {
             JsonValueKind.Object => "{" + string.Join(",", element.EnumerateObject()
-                .Where(property => !string.Equals(property.Name, "序号", StringComparison.Ordinal))
+                .Where(property => !string.Equals(property.Name, "순번", StringComparison.Ordinal))
                 .OrderBy(property => property.Name, StringComparer.Ordinal)
                 .Select(property => $"{property.Name}:{ExportFingerprint(property.Value)}")) + "}",
             JsonValueKind.Array => "[" + string.Join(",", element.EnumerateArray().Select(ExportFingerprint)) + "]",

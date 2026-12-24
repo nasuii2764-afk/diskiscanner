@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 
-const item = (名称, 序号 = 1) => ({序号,名称,槽位:1,品质:'S',等级:15,最大等级:15,
-  主属性:{生命值:2200}, 副属性:[{攻击力:'6%'},{暴击率:'4.8%'},{暴击伤害:'14.4%'},{异常精通:9}]})
-const seed = item('混沌爵士'), other = item('啄木鸟电音'), fresh = item('流光咏叹')
+const item = (name, index = 1) => ({순번:index, 이름:name, 슬롯:1, 등급:'S', 레벨:15, '최대 레벨':15,
+  주옵션:{HP:2200}, 부옵션:[{공격력:'6%'},{'치명타 확률':'4.8%'},{'치명타 피해':'14.4%'},{'이상 마스터리':9}]})
+const seed = item('카오스 재즈'), other = item('딱따구리 일렉트로'), fresh = item('별의 비석')
 const digest = data => createHash('sha256').update(data).digest('hex')
 
 function build(calculatorRoot) {
@@ -207,7 +207,7 @@ async function playCase(page, scenario) {
     const after = await snapshot()
     if (mode==='retry' || mode==='duplicate' || mode==='switch') await store.importRetainedScan()
     return {before,after,retried:await snapshot(),dispatch}
-  },{...scenario,old:item('呼啸沙龙')})
+  },{...scenario,old:item('울부짖는 살롱')})
 }
 
 function envelope(count) {
@@ -222,37 +222,38 @@ function scenarios(results) {
     cases.push({id,mode,items,terminal,complete,expectedItems})
   }
   add('S14-short','short',[fresh],envelope(2),false)
-  add('S14-gap','gap',[fresh,item('震星迪斯科',3)],envelope(2),false)
-  for (const [label,invalid] of [['index',{序号:1}],['rarity',{...fresh,品质:'A'}]]) {
+  add('S14-gap','gap',[fresh,item('쇼크스타 디스코',3)],envelope(2),false)
+  for (const [label,invalid] of [['index',{순번:1}],['rarity',{...fresh,등급:'A'}]]) {
     add('S14-'+label,'bad-row',[invalid],envelope(1),false,[])
-    add('S14-mixed-'+label,'bad-row',[fresh,{...invalid,序号:2}],envelope(2),false,[fresh])
+    add('S14-mixed-'+label,'bad-row',[fresh,{...invalid,순번:2}],envelope(2),false,[fresh])
   }
   add('S18-contradiction','array-only',[fresh],{...envelope(1),items:[fresh]},false)
-  const zero = {...fresh,等级:0,主属性:{生命值:550},副属性:[{攻击力:19},{穿透值:9},{异常精通:9}]}
+  const zero = {...fresh, 레벨:0, 주옵션:{HP:550},
+    부옵션:[{공격력:19},{'관통 수치':9},{'이상 마스터리':9}]}
   add('S14-three-substats','normal',[zero])
   for (let n=0;n<3;n++) {
-    add('S14-substats-'+n,'bad-row',[{...zero,副属性:zero.副属性.slice(0,n)}],envelope(1),false,[])
+    add('S14-substats-'+n,'bad-row',[{...zero, 부옵션:zero.부옵션.slice(0,n)}],envelope(1),false,[])
   }
-  add('S14-unknown-main','bad-row',[{...zero,主属性:{未知:550}}],envelope(1),false,[])
+  add('S14-unknown-main','bad-row',[{...zero, 주옵션:{'알 수 없는 옵션':550}}],envelope(1),false,[])
   for(const [label,fields] of [
-    ['wrong-slot',{主属性:{攻击力:316}}],
-    ['wrong-unit',{主属性:{生命值:'2200%'}}],
-    ['wrong-level',{等级:0}],
-    ['wrong-rolls',{副属性:[...zero.副属性,{暴击率:'2400%'}]}],
-    ['wrong-sub',{副属性:[...zero.副属性,{穿透率:'3%'}]}],
+    ['wrong-slot',{주옵션:{공격력:316}}],
+    ['wrong-unit',{주옵션:{HP:'2200%'}}],
+    ['wrong-level',{레벨:0}],
+    ['wrong-rolls',{부옵션:[...zero.부옵션,{'치명타 확률':'2400%'}]}],
+    ['wrong-sub',{부옵션:[...zero.부옵션,{관통률:'3%'}]}],
   ]) add('S14-'+label,'bad-row',[{...fresh,...fields}],envelope(1),false,[])
   add('S14-short-visit','normal',[fresh],{...envelope(1),visited:0},false)
   add('S18-invalid-array','normal',[fresh],{...envelope(1),items:'invalid'},false)
-  add('S14-unknown-sub','bad-row',[{...zero,副属性:[...zero.副属性,{未知:9}]}],envelope(1),false,[])
-  add('S14-repeat','bad-row',[{...zero,副属性:[...zero.副属性,{攻击力:38}]}],envelope(1),false,[])
-  add('S14-repeat-normalized','bad-row',[{...zero,副属性:[...zero.副属性,{' 攻击力 ':38}]}],envelope(1),false,[])
-  add('S14-flat-percent','normal',[{...zero,副属性:[...zero.副属性,{攻击力:'3%'}]}])
+  add('S14-unknown-sub','bad-row',[{...zero, 부옵션:[...zero.부옵션,{'알 수 없는 옵션':9}]}],envelope(1),false,[])
+  add('S14-repeat','bad-row',[{...zero, 부옵션:[...zero.부옵션,{공격력:38}]}],envelope(1),false,[])
+  add('S14-repeat-normalized','bad-row',[{...zero, 부옵션:[...zero.부옵션,{' 공격력 ':38}]}],envelope(1),false,[])
+  add('S14-flat-percent','normal',[{...zero, 부옵션:[...zero.부옵션,{공격력:'3%'}]}])
   const legacy = {...envelope(1),resultDelivery:'legacy-items',items:[fresh]}
   add('S18-legacy-array','array-only',[fresh],legacy)
   add('S18-malformed-then-array','bad-row',[[]],legacy,false,[fresh])
   add('S18-unknown-delivery','normal',[fresh],{...envelope(1),resultDelivery:'unsupported'},false)
   add('S18-stream-empty-array','normal',[fresh],{...envelope(1),items:[]},false)
-  add('S18-stream-legacy','normal',[fresh],{...legacy,items:[item('呼啸沙龙')]},false)
+  add('S18-stream-legacy','normal',[fresh],{...legacy,items:[item('울부짖는 살롱')]},false)
   add('S15','disconnect',[fresh],null,false)
   add('S16','retry',[fresh],envelope(2),false)
   add('S17','switch')
@@ -323,7 +324,7 @@ function verify(scenario,observation) {
   const {expectedItems:items,mode,complete,cleanup} = scenario
   const authorized = cleanup && complete && items.length>0
   const expected = authorized ? items : [...items,seed]
-  const ordered = rows=>[...rows].sort((a,b)=>a.序号-b.序号 || a.名称.localeCompare(b.名称))
+  const ordered = rows=>[...rows].sort((a,b)=>a.순번-b.순번 || a.이름.localeCompare(b.이름))
   assert.equal(dispatch.length,mode.startsWith('late-')?2:1)
   assert.equal(before.discs.length,2)
   assert.equal(after.owner,mode==='switch'?'second':'default')
@@ -365,7 +366,7 @@ async function run() {
     const {before,after} = report.manual
     assert.equal(after.discs.length,3)
     for (const disc of before.discs) assert.deepEqual(after.discs.find(d=>d.id===disc.id),disc)
-    const added = after.discs.find(d=>d.name===fresh.名称)
+    const added = after.discs.find(d=>d.name===fresh.이름)
     assert.equal(added.owner,'default')
     assert.deepEqual(added.raw,fresh)
     for (const scenario of cases) for (const cleanup of [true,false]) {

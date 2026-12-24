@@ -27,20 +27,20 @@ public static class DriveDiscSlotSafety
         var (mainStat, mainValue) = MainStat(item);
         if (string.IsNullOrWhiteSpace(mainStat))
         {
-            issues.Add(new DriveDiscSlotSafetyIssue(MissingMainStat, "主属性缺失。"));
+            issues.Add(new DriveDiscSlotSafetyIssue(MissingMainStat, "주옵션이 없습니다."));
             return issues;
         }
 
         if (item.Slot < 1 || item.Slot > 6)
         {
-            issues.Add(new DriveDiscSlotSafetyIssue(SlotOutOfRange, $"槽位超出范围：{item.Slot}。"));
+            issues.Add(new DriveDiscSlotSafetyIssue(SlotOutOfRange, $"슬롯 번호가 범위를 벗어났습니다: {item.Slot}."));
             return issues;
         }
 
         if (!rules.SlotMainStats.TryGetValue(item.Slot.ToString(CultureInfo.InvariantCulture), out var allowedStats)
             || !allowedStats.Contains(mainStat, StringComparer.OrdinalIgnoreCase))
         {
-            issues.Add(new DriveDiscSlotSafetyIssue(SlotMainStatViolation, $"{item.Slot}号位不允许主属性 {mainStat}。"));
+            issues.Add(new DriveDiscSlotSafetyIssue(SlotMainStatViolation, $"{item.Slot}번 슬롯에는 주옵션 {mainStat}을 쓸 수 없습니다."));
         }
 
         if (item.Slot is 1 or 2 or 3)
@@ -50,7 +50,7 @@ public static class DriveDiscSlotSafety
         else if (item.Slot is >= 4 and <= 6 && mainStat is "HP" or "공격력" or "방어력"
             && !IsPercentValue(mainValue))
         {
-            issues.Add(new DriveDiscSlotSafetyIssue(SlotMainStatViolation, $"{item.Slot}号位的{mainStat}应为百分比。"));
+            issues.Add(new DriveDiscSlotSafetyIssue(SlotMainStatViolation, $"{item.Slot}번 슬롯의 {mainStat}은(는) 퍼센트여야 합니다."));
         }
 
         var key = IsPercentValue(mainValue) ? mainStat + "%" : mainStat;
@@ -59,7 +59,7 @@ public static class DriveDiscSlotSafety
                 range.All[item.Level] != ValueText(mainValue).Replace(',', '.')))
         {
             issues.Add(new DriveDiscSlotSafetyIssue(item.Slot <= 3 ? SlotFixedValueViolation : SlotMainStatViolation,
-                $"{item.Slot}号位的{mainStat}与当前等级不符。"));
+                $"{item.Slot}번 슬롯의 {mainStat}이(가) 현재 레벨과 맞지 않습니다."));
         }
         return issues;
     }
@@ -84,13 +84,13 @@ public static class DriveDiscSlotSafety
         };
         if (!string.Equals(mainStat, expectedStat, StringComparison.OrdinalIgnoreCase))
         {
-            issues.Add(new DriveDiscSlotSafetyIssue(SlotFixedValueViolation, $"{item.Slot}号位固定主属性应为 {expectedStat}，实际为 {mainStat}。"));
+            issues.Add(new DriveDiscSlotSafetyIssue(SlotFixedValueViolation, $"{item.Slot}번 슬롯의 고정 주옵션은 {expectedStat}이어야 하지만 실제 값은 {mainStat}입니다."));
             return;
         }
 
         if (IsPercentValue(mainValue))
         {
-            issues.Add(new DriveDiscSlotSafetyIssue(SlotFixedValueViolation, $"{item.Slot}号位固定主属性不应为百分比值：{ValueText(mainValue)}。"));
+            issues.Add(new DriveDiscSlotSafetyIssue(SlotFixedValueViolation, $"{item.Slot}번 슬롯의 고정 주옵션은 퍼센트 값일 수 없습니다: {ValueText(mainValue)}."));
             return;
         }
     }

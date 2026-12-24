@@ -50,9 +50,9 @@ internal static partial class Program
     {
         var policy = new WarehousePreflightPolicy();
         foreach (var bad in new[] { "100/300", "537/30", "3501/3000", "15370/3000", "537/30000", "2/3000 3/3000" })
-            AssertTrue(!WarehousePreflightEvaluator.EvaluateHeader($"驱动仓库[{bad}]", 1, policy).InventoryCountDetected);
+            AssertTrue(!WarehousePreflightEvaluator.EvaluateHeader($"디스크 창고[{bad}]", 1, policy).InventoryCountDetected);
         foreach (var good in new[] { "537|3000", "3001／3000", "3500\\3000", "537｜3000" })
-            AssertTrue(WarehousePreflightEvaluator.EvaluateHeader($"驱动仓库[{good}]", 1, policy).InventoryCountDetected);
+            AssertTrue(WarehousePreflightEvaluator.EvaluateHeader($"디스크 창고[{good}]", 1, policy).InventoryCountDetected);
         var votes = new InventoryVotes(2);
         AssertTrue(!votes.Add(537, 3000, false) && votes.Add(537, 3000, false));
         votes = new InventoryVotes(2);
@@ -65,9 +65,9 @@ internal static partial class Program
 
     private static Task TestHeaderMerge()
     {
-        var title = WarehousePreflightEvaluator.EvaluateHeader("驱动仓库", .9f);
+        var title = WarehousePreflightEvaluator.EvaluateHeader("디스크 창고", .9f);
         var number = WarehousePreflightEvaluator.EvaluateHeader("[872/3000]", .95f);
-        var wrong = WarehousePreflightEvaluator.EvaluateHeader("音擎仓库[872/3000]", .95f);
+        var wrong = WarehousePreflightEvaluator.EvaluateHeader("W-엔진 창고[872/3000]", .95f);
         foreach (var combined in new[] { WarehouseRecovery.MergeReadings(title, number), WarehouseRecovery.MergeReadings(number, title) })
         {
             AssertTrue(combined.HeaderDetected && combined.SeparateCount && combined.InventoryCount == 872);
@@ -86,13 +86,13 @@ internal static partial class Program
         bool Match(string label, string level, string stat, float confidence = 1) =>
             WarehouseRecovery.MatchesDisc(wiki, [new(confidence, label), new(1, level), new(1, stat)]);
         AssertTrue(Match(name + "[1]", "15/15", "HP"));
-        AssertTrue(Match("纖羽之誓[5]", "等级15/15", "전기 속성 피해 보너스", .82f));
+        AssertTrue(Match("깃털에 얽힌 맹세[5]", "레벨15/15", "전기 속성 피해 보너스", .82f));
         AssertTrue(!Match(name + "[1]", "16/15", "HP"));
         AssertTrue(!Match(name + "[1]", "15/15", "치명타 확률"));
         AssertTrue(!Match(name + "[1]", "15/15", "HP", .4f));
-        AssertTrue(!Match("識羽之哲[1]", "等级15/15", "HP", .769f));
-        AssertTrue(!Match("未知套装[1]", "15/15", "HP"));
-        AssertTrue(WarehouseRecovery.WrongCategory("音擎仓库[200/2000]"));
+        AssertTrue(!Match("깃털에 얽힌 맹세[1]", "레벨15/15", "HP", .769f));
+        AssertTrue(!Match("모르는 세트[1]", "15/15", "HP"));
+        AssertTrue(WarehouseRecovery.WrongCategory("W-엔진 창고[200/2000]"));
         return Task.CompletedTask;
     }
 
@@ -111,7 +111,7 @@ internal static partial class Program
                 if (readings.Observe(sample, out var rarity)) return rarity;
             return null;
         }
-        AssertEqual("S", Read(new(.95f, "等级15/15"), new(.96f, "等级15/15"))!);
+        AssertEqual("S", Read(new(.95f, "레벨15/15"), new(.96f, "레벨15/15"))!);
         AssertEqual("A", Read(new(1, "03/12"), new(1, "03/12"))!);
         AssertEqual("B", Read(new(1, "09/09"), new(1, "09/09"))!);
         AssertTrue(Read(new(.78f, "15/15"), new(1, "15/15")) is null);
@@ -262,7 +262,7 @@ internal static partial class Program
                 Map("driveDiscOffset"), (Size)Map("driveDiscStep"));
             var page = recovery.CheckPage(image, Rect("inventoryCount"), ref header, structure, new(), recognizer, Console.WriteLine);
             var detail = recovery.ConfirmDetail(image, default, structure, new(), recognizer);
-            AssertTrue(!recovery.ConfirmDetail(image, header with { NormalizedText = "音擎仓库" }, structure, new(), recognizer));
+            AssertTrue(!recovery.ConfirmDetail(image, header with { NormalizedText = "W-엔진 창고" }, structure, new(), recognizer));
             if (Path.GetFileName(file) == "preflight-1920.png")
             {
                 AssertTrue(!page && !detail && !header.HeaderDetected);

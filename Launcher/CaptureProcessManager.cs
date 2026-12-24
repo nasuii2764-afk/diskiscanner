@@ -176,7 +176,7 @@ internal sealed class CaptureProcessManager : IDisposable
             {
                 RequestId = requestId,
                 Stage = "manifest",
-                Message = "正在获取抓包引擎版本清单...",
+                Message = "패킷 캡처 엔진 버전 목록을 가져오는 중입니다...",
             }, token);
 
             var manifestUrl = _resolveManifestUrl();
@@ -196,9 +196,9 @@ internal sealed class CaptureProcessManager : IDisposable
                     throw new CaptureFailureException(
                         "helper_update_required",
                         "manifest",
-                        "需要更新扫描助手",
+                        "스캔 도우미를 업데이트해야 합니다",
                         ex.Message,
-                        "请先更新 Helper 到最新版本后再使用抓包功能。",
+                        "패킷 캡처 기능을 쓰려면 먼저 Helper를 최신 버전으로 업데이트하세요.",
                         retryable: false,
                         innerException: ex);
                 }
@@ -206,9 +206,9 @@ internal sealed class CaptureProcessManager : IDisposable
                 throw new CaptureFailureException(
                     ex is HttpRequestException ? "capture_manifest_unreachable" : "capture_manifest_invalid",
                     "manifest",
-                    ex is HttpRequestException ? "无法获取抓包引擎版本信息" : "抓包引擎版本信息无效",
+                    ex is HttpRequestException ? "패킷 캡처 엔진 버전 정보를 가져올 수 없습니다" : "패킷 캡처 엔진 버전 정보가 올바르지 않습니다",
                     ex.Message,
-                    ex is HttpRequestException ? "请检查网络后重试。" : "请更新 Helper；如果问题持续，请打开日志。",
+                    ex is HttpRequestException ? "네트워크를 확인한 뒤 다시 시도하세요." : "Helper를 업데이트하세요. 문제가 계속되면 로그를 여세요.",
                     retryable: true,
                     innerException: ex);
             }
@@ -233,9 +233,9 @@ internal sealed class CaptureProcessManager : IDisposable
                 ?? throw new CaptureFailureException(
                     "capture_manifest_invalid",
                     "manifest",
-                    "抓包引擎清单缺少安装包信息",
+                    "패킷 캡처 엔진 목록에 설치 파일 정보가 없습니다",
                     "Capture manifest status is ready but package is missing.",
-                    "请稍后重试或检查服务端抓包清单配置。",
+                    "잠시 후 다시 시도하거나 서버의 캡처 목록 설정을 확인하세요.",
                     retryable: true);
 
             EnsureWritableDirectory(CaptureRoot);
@@ -251,7 +251,7 @@ internal sealed class CaptureProcessManager : IDisposable
             {
                 if (IsCaptureActive)
                 {
-                    throw CreateCaptureBusyException("当前抓包任务正在运行，无法修复抓包引擎。");
+                    throw CreateCaptureBusyException("지금 패킷 캡처 작업이 실행 중이라 캡처 엔진을 복구할 수 없습니다.");
                 }
 
                 ThrowIfLingeringEngineActive();
@@ -275,7 +275,7 @@ internal sealed class CaptureProcessManager : IDisposable
                     {
                         RequestId = requestId,
                         Stage = "repair",
-                        Message = $"抓包引擎完整性校验失败，正在自动修复：{ex.Message}",
+                        Message = $"패킷 캡처 엔진 무결성 검사에 실패해 자동으로 복구합니다: {ex.Message}",
                         EngineVersion = manifest.EngineVersion,
                         PackageId = package.Id,
                     }, token);
@@ -295,7 +295,7 @@ internal sealed class CaptureProcessManager : IDisposable
                     {
                         if (IsCaptureActive)
                         {
-                            throw CreateCaptureBusyException("当前抓包任务正在运行，无法更新抓包协议数据。");
+                            throw CreateCaptureBusyException("지금 패킷 캡처 작업이 실행 중이라 캡처 프로토콜 데이터를 업데이트할 수 없습니다.");
                         }
 
                         ThrowIfLingeringEngineActive();
@@ -308,7 +308,7 @@ internal sealed class CaptureProcessManager : IDisposable
                     {
                         RequestId = requestId,
                         Stage = "ready",
-                        Message = "抓包引擎已是最新版本。",
+                        Message = "패킷 캡처 엔진이 최신 버전입니다.",
                         EngineVersion = manifest.EngineVersion,
                         PackageId = package.Id,
                         TotalBytes = package.Size,
@@ -321,7 +321,7 @@ internal sealed class CaptureProcessManager : IDisposable
 
             if (IsCaptureActive)
             {
-                throw CreateCaptureBusyException("当前抓包任务正在运行，无法更新或安装抓包引擎。");
+                throw CreateCaptureBusyException("지금 패킷 캡처 작업이 실행 중이라 캡처 엔진을 업데이트하거나 설치할 수 없습니다.");
             }
 
             ThrowIfLingeringEngineActive();
@@ -342,7 +342,7 @@ internal sealed class CaptureProcessManager : IDisposable
                     {
                         RequestId = requestId,
                         Stage = "download",
-                        Message = $"本地抓包引擎安装包校验失败，正在重新下载：{ex.Message}",
+                        Message = $"로컬 패킷 캡처 엔진 설치 파일 검사에 실패해 다시 내려받습니다: {ex.Message}",
                         EngineVersion = manifest.EngineVersion,
                         PackageId = package.Id,
                         TotalBytes = package.Size,
@@ -357,7 +357,7 @@ internal sealed class CaptureProcessManager : IDisposable
                 {
                     RequestId = requestId,
                     Stage = "download",
-                    Message = "正在下载抓包引擎...",
+                    Message = "패킷 캡처 엔진을 내려받는 중입니다...",
                     EngineVersion = manifest.EngineVersion,
                     PackageId = package.Id,
                     TotalBytes = package.Size,
@@ -371,20 +371,20 @@ internal sealed class CaptureProcessManager : IDisposable
                     manifest.EngineVersion,
                     package.Id,
                     "capture package",
-                    "正在下载抓包引擎...",
-                    "抓包引擎下载完成。",
+                    "패킷 캡처 엔진을 내려받는 중입니다...",
+                    "패킷 캡처 엔진 다운로드 완료.",
                     requestId,
                     report,
                     token,
                     corruptionCode: "capture_package_corrupt",
-                    corruptionTitle: "抓包引擎安装包校验失败");
+                    corruptionTitle: "패킷 캡처 엔진 설치 파일 검증 실패");
             }
 
             await report(new CaptureEnsureProgress
             {
                 RequestId = requestId,
                 Stage = "checksum",
-                Message = "正在校验抓包引擎文件...",
+                Message = "패킷 캡처 엔진 파일을 검사하는 중입니다...",
                 EngineVersion = manifest.EngineVersion,
                 PackageId = package.Id,
                 TotalBytes = package.Size,
@@ -401,9 +401,9 @@ internal sealed class CaptureProcessManager : IDisposable
                 throw new CaptureFailureException(
                     "capture_package_corrupt",
                     "checksum",
-                    "抓包引擎安装包校验失败",
+                    "패킷 캡처 엔진 설치 파일 검증 실패",
                     ex.Message,
-                    "请重试下载；Helper 会自动清除损坏缓存后重新安装。",
+                    "다시 내려받으세요. Helper가 손상된 캐시를 지우고 다시 설치합니다.",
                     retryable: true,
                     new Dictionary<string, string> { ["packageId"] = package.Id },
                     ex);
@@ -417,7 +417,7 @@ internal sealed class CaptureProcessManager : IDisposable
             {
                 RequestId = requestId,
                 Stage = "extract",
-                Message = "正在安装抓包引擎...",
+                Message = "패킷 캡처 엔진을 설치하는 중입니다...",
                 EngineVersion = manifest.EngineVersion,
                 PackageId = package.Id,
                 TotalBytes = package.Size,
@@ -452,9 +452,9 @@ internal sealed class CaptureProcessManager : IDisposable
                 throw new CaptureFailureException(
                     ex is InvalidDataException ? "capture_package_corrupt" : "capture_install_failed",
                     "install",
-                    ex is InvalidDataException ? "抓包引擎安装包内容损坏或存在不安全路径" : "抓包引擎安装失败",
+                    ex is InvalidDataException ? "패킷 캡처 엔진 설치 파일이 손상되었거나 안전하지 않은 경로가 있습니다" : "패킷 캡처 엔진 설치 실패",
                     ex.Message,
-                    "请选择重新下载并修复；Helper 会清除临时文件后重新安装。",
+                    "‘다시 내려받아 복구’를 선택하세요. Helper가 임시 파일을 지우고 다시 설치합니다.",
                     retryable: true,
                     new Dictionary<string, string> { ["packageId"] = package.Id },
                     ex);
@@ -473,7 +473,7 @@ internal sealed class CaptureProcessManager : IDisposable
             {
                 RequestId = requestId,
                 Stage = "ready",
-                Message = "抓包引擎准备完成。",
+                Message = "패킷 캡처 엔진 준비 완료.",
                 EngineVersion = manifest.EngineVersion,
                 PackageId = package.Id,
                 TotalBytes = package.Size,
@@ -502,9 +502,9 @@ internal sealed class CaptureProcessManager : IDisposable
             throw new CaptureFailureException(
                 "invalid_capture_options",
                 "capture",
-                "抓包模式参数无效",
-                $"不支持的抓包模式：{mode}。仅支持 once 或 live。",
-                "请使用 once（单次抓包）或 live（实时监听）模式。",
+                "패킷 캡처 모드 인자가 올바르지 않습니다",
+                $"지원하지 않는 패킷 캡처 모드입니다: {mode}. once 또는 live만 지원합니다.",
+                "once(한 번 캡처) 또는 live(실시간 감시) 모드를 사용하세요.",
                 retryable: false);
         }
 
@@ -513,9 +513,9 @@ internal sealed class CaptureProcessManager : IDisposable
             throw new CaptureFailureException(
                 "invalid_capture_options",
                 "capture",
-                "游戏区服参数无效",
-                $"不支持的游戏区服：{region}。仅支持 auto / CN / Asia / America / Europe / TW。",
-                "请选择正确的区服或使用 auto 自动识别。",
+                "게임 지역 서버 인자가 올바르지 않습니다",
+                $"지원하지 않는 게임 지역 서버입니다: {region}. auto / CN / Asia / America / Europe / TW만 지원합니다.",
+                "올바른 지역 서버를 고르거나 auto로 자동 인식하게 하세요.",
                 retryable: false);
         }
 
@@ -547,9 +547,9 @@ internal sealed class CaptureProcessManager : IDisposable
                 throw new CaptureFailureException(
                     support.UnsupportedCode ?? "unsupported_os",
                     "preflight",
-                    "当前系统不支持原生抓包",
+                    "현재 시스템은 기본 패킷 캡처를 지원하지 않습니다",
                     support.UnsupportedReason ?? CaptureSecurity.UnsupportedWindowsBuildReason,
-                    "请使用屏幕扫描（OCR）。",
+                    "화면 스캔(OCR)을 사용하세요.",
                     retryable: false);
             }
 
@@ -558,15 +558,15 @@ internal sealed class CaptureProcessManager : IDisposable
                 throw new CaptureFailureException(
                     "scanner_busy",
                     "capture",
-                    "OCR 扫描正在进行",
-                    "当前已有屏幕扫描（OCR）任务正在运行，无法同时启动抓包。",
-                    "请先停止或等待当前 OCR 扫描完成，再启动抓包。",
+                    "OCR 스캔이 진행 중입니다",
+                    "지금 화면 스캔(OCR) 작업이 실행 중이라 패킷 캡처를 함께 시작할 수 없습니다.",
+                    "먼저 OCR 스캔을 중지하거나 끝날 때까지 기다린 뒤 패킷 캡처를 시작하세요.",
                     retryable: true);
             }
 
             if (captureActive)
             {
-                throw CreateCaptureBusyException("当前已有抓包任务正在进行，请勿重复启动。");
+                throw CreateCaptureBusyException("이미 패킷 캡처 작업이 진행 중입니다. 다시 시작하지 마세요.");
             }
 
             if (lingering is not null)
@@ -579,23 +579,23 @@ internal sealed class CaptureProcessManager : IDisposable
                 throw new CaptureFailureException(
                     "capture_not_ready",
                     "prepare",
-                    "抓包引擎尚未准备",
-                    "请先检查并准备抓包引擎（ensure_capture），再启动抓包。",
-                    "请重新连接并执行抓包准备后重试。",
+                    "패킷 캡처 엔진이 아직 준비되지 않았습니다",
+                    "먼저 캡처 엔진을 확인하고 준비(ensure_capture)한 뒤 패킷 캡처를 시작하세요.",
+                    "다시 연결해 캡처 준비를 실행한 뒤 다시 시도하세요.",
                     retryable: true);
             }
 
             if (!string.Equals(manifest.Status, CaptureManifestStatuses.Ready, StringComparison.Ordinal))
             {
                 var statusMsg = string.IsNullOrWhiteSpace(manifest.StatusMessage)
-                    ? $"当前抓包引擎状态为 {manifest.Status}，暂不可启动抓包。"
+                    ? $"현재 패킷 캡처 엔진 상태가 {manifest.Status}라 지금은 패킷 캡처를 시작할 수 없습니다."
                     : manifest.StatusMessage;
                 throw new CaptureFailureException(
                     "capture_manifest_not_ready",
                     "prepare",
-                    "抓包引擎暂不可用",
+                    "패킷 캡처 엔진을 지금 쓸 수 없습니다",
                     statusMsg,
-                    "请稍后重试或改用屏幕扫描（OCR）。",
+                    "잠시 후 다시 시도하거나 화면 스캔(OCR)으로 바꾸세요.",
                     retryable: string.Equals(manifest.Status, CaptureManifestStatuses.Updating, StringComparison.Ordinal),
                     new Dictionary<string, string>
                     {
@@ -610,9 +610,9 @@ internal sealed class CaptureProcessManager : IDisposable
                 throw new CaptureFailureException(
                     "capture_not_installed",
                     "prepare",
-                    "抓包引擎尚未安装",
-                    "本地未安装与当前清单匹配的抓包引擎，请先准备抓包引擎。",
-                    "请重新执行 ensure_capture 安装或修复抓包引擎。",
+                    "패킷 캡처 엔진이 설치되어 있지 않습니다",
+                    "현재 목록과 맞는 패킷 캡처 엔진이 로컬에 설치되어 있지 않습니다. 먼저 캡처 엔진을 준비하세요.",
+                    "ensure_capture를 다시 실행해 캡처 엔진을 설치하거나 복구하세요.",
                     retryable: true);
             }
 
@@ -621,9 +621,9 @@ internal sealed class CaptureProcessManager : IDisposable
                 throw new CaptureFailureException(
                     "capture_not_installed",
                     "prepare",
-                    "抓包协议数据文件缺失",
-                    "抓包引擎所需的 datamine 文件缺失，请重新准备抓包引擎。",
-                    "请重新执行 ensure_capture 修复抓包引擎。",
+                    "패킷 캡처 프로토콜 데이터 파일이 없습니다",
+                    "패킷 캡처 엔진에 필요한 datamine 파일이 없습니다. 캡처 엔진을 다시 준비하세요.",
+                    "ensure_capture를 다시 실행해 캡처 엔진을 복구하세요.",
                     retryable: true);
             }
 
@@ -632,9 +632,9 @@ internal sealed class CaptureProcessManager : IDisposable
                 throw new CaptureFailureException(
                     "capture_not_installed",
                     "prepare",
-                    "抓包协议混淆表缺失",
-                    "抓包引擎所需的 nap.json 文件缺失，请重新准备抓包引擎。",
-                    "请重新执行 ensure_capture 修复抓包引擎。",
+                    "패킷 캡처 프로토콜 난독화 표가 없습니다",
+                    "패킷 캡처 엔진에 필요한 nap.json 파일이 없습니다. 캡처 엔진을 다시 준비하세요.",
+                    "ensure_capture를 다시 실행해 캡처 엔진을 복구하세요.",
                     retryable: true);
             }
 
@@ -683,9 +683,9 @@ internal sealed class CaptureProcessManager : IDisposable
                 throw new CaptureFailureException(
                     "uac_rejected",
                     "launch",
-                    "已取消管理员授权",
-                    "你取消了 Windows 管理员权限授权，抓包引擎未启动，本地库存未发生变化。",
-                    "抓包模式需要 Windows 管理员权限以启用原生 pktmon，请重新启动抓包并在 UAC 弹窗中点击“是”；也可改用屏幕扫描（OCR）。",
+                    "관리자 권한 승인을 취소했습니다",
+                    "Windows 관리자 권한 승인을 취소해 캡처 엔진이 시작되지 않았고 로컬 목록도 바뀌지 않았습니다.",
+                    "패킷 캡처 모드는 기본 pktmon을 켜기 위해 Windows 관리자 권한이 필요합니다. 패킷 캡처를 다시 시작하고 UAC 창에서 ‘예’를 누르세요. 화면 스캔(OCR)으로 바꿔도 됩니다.",
                     retryable: true,
                     innerException: ex);
             }
@@ -695,9 +695,9 @@ internal sealed class CaptureProcessManager : IDisposable
                 throw new CaptureFailureException(
                     "capture_engine_blocked_by_av",
                     "launch",
-                    "抓包程序可能被安全软件拦截",
-                    $"系统拒绝运行抓包引擎（Win32 错误 {ex.NativeErrorCode}），通常是 Windows Defender、360 或火绒误拦截了未签名的提权抓包程序。",
-                    "请检查安全软件拦截记录并将抓包引擎目录加入白名单后重试；如不想调整安全设置，可直接改用无需管理员权限的屏幕扫描（OCR）。",
+                    "보안 소프트웨어가 패킷 캡처 프로그램을 막았을 수 있습니다",
+                    $"시스템이 패킷 캡처 엔진 실행을 거부했습니다(Win32 오류 {ex.NativeErrorCode}). 보통 Windows Defender나 백신이 서명되지 않은 권한 상승 캡처 프로그램을 잘못 차단한 경우입니다.",
+                    "보안 소프트웨어의 차단 기록을 확인하고 캡처 엔진 폴더를 허용 목록에 넣은 뒤 다시 시도하세요. 보안 설정을 바꾸지 않으려면 관리자 권한이 필요 없는 화면 스캔(OCR)으로 바꾸면 됩니다.",
                     retryable: true,
                     new Dictionary<string, string>
                     {
@@ -711,9 +711,9 @@ internal sealed class CaptureProcessManager : IDisposable
                 throw new CaptureFailureException(
                     "capture_engine_start_failed",
                     "launch",
-                    "无法启动抓包引擎",
+                    "패킷 캡처 엔진을 시작할 수 없습니다",
                     ex.Message,
-                    "请尝试修复抓包引擎后重试；如果问题持续，请打开日志目录。",
+                    "캡처 엔진을 복구한 뒤 다시 시도하세요. 문제가 계속되면 로그 폴더를 여세요.",
                     retryable: true,
                     innerException: ex);
             }
@@ -725,7 +725,7 @@ internal sealed class CaptureProcessManager : IDisposable
                 Mode = normalizedMode,
                 Region = normalizedRegion,
                 Phase = CapturePhases.Preparing,
-                Message = "正在启动抓包引擎...",
+                Message = "패킷 캡처 엔진을 시작하는 중입니다...",
                 Seq = 0,
                 SnapshotSeq = 0,
                 StartedAt = startedAt,
@@ -1097,15 +1097,15 @@ internal sealed class CaptureProcessManager : IDisposable
                             TaskId = session.TaskId,
                             Code = "capture_engine_exited",
                             Phase = "capture",
-                            Title = "抓包引擎意外退出",
-                            Message = $"抓包过程中引擎进程已提前退出（退出码 0x{unsignedCode:X8}）。",
-                            Remedy = "请重试抓包；如持续发生，请打开日志目录排查或改用屏幕扫描（OCR）。",
+                            Title = "패킷 캡처 엔진이 예기치 않게 종료되었습니다",
+                            Message = $"캡처 중에 엔진 프로세스가 먼저 종료되었습니다(종료 코드 0x{unsignedCode:X8}).",
+                            Remedy = "패킷 캡처를 다시 시도하세요. 계속되면 로그 폴더를 확인하거나 화면 스캔(OCR)으로 바꾸세요.",
                             Retryable = true,
                             Actions =
                             [
-                                new HelperErrorAction { Kind = "retry", Label = "重试" },
-                                new HelperErrorAction { Kind = "open_logs", Label = "打开日志目录" },
-                                new HelperErrorAction { Kind = "copy_diagnostics", Label = "复制诊断信息" },
+                                new HelperErrorAction { Kind = "retry", Label = "다시 시도" },
+                                new HelperErrorAction { Kind = "open_logs", Label = "로그 폴더 열기" },
+                                new HelperErrorAction { Kind = "copy_diagnostics", Label = "진단 정보 복사" },
                             ],
                             DiagnosticId = diagnosticId,
                             Details = new Dictionary<string, string>
@@ -1344,9 +1344,9 @@ internal sealed class CaptureProcessManager : IDisposable
             var missing = new CaptureFailureException(
                 "snapshot_missing",
                 "snapshot",
-                "抓包完成但未生成快照",
-                "抓包引擎报告已完成，但未产生任何快照数据。",
-                "请重试抓包；如持续发生，请打开日志目录排查。",
+                "캡처는 끝났지만 스냅샷이 만들어지지 않았습니다",
+                "캡처 엔진은 끝났다고 했지만 스냅샷 데이터가 하나도 만들어지지 않았습니다.",
+                "패킷 캡처를 다시 시도하세요. 계속되면 로그 폴더를 확인하세요.",
                 retryable: true);
             await EmitErrorAsync(CaptureErrors.FromException(missing, "snapshot", taskId: session.TaskId), CancellationToken.None);
             return new PollStatusOutcome(lastSeq, lastSnapshotSeq, lastRejectedSnapshotSeq, ReachedTerminal: true);
@@ -1405,41 +1405,41 @@ internal sealed class CaptureProcessManager : IDisposable
         var (title, fallbackMessage, remedy) = normalizedCode switch
         {
             "CAPTURE_TIMEOUT" => (
-                "抓包等待超时",
-                "监听超过 3 分钟仍未检测到游戏进入街区，已自动停止。",
-                "请先点击开始抓包，再打开游戏并点击进入街区；如果开启了网易 UU / 雷神 / 奇游等加速器（进程代理模式）或 VPN/TUN，部分模式会遮蔽游戏端口流量，可临时关闭加速后重试，或直接使用屏幕扫描（OCR）。"),
+                "패킷 캡처 대기 시간 초과",
+                "3분 넘게 기다려도 게임이 거리로 들어가는 것을 감지하지 못해 자동으로 중지했습니다.",
+                "먼저 패킷 캡처 시작을 누른 뒤 게임을 열고 거리로 들어가세요. VPN이나 프로세스 프록시 방식 가속기를 켠 경우 일부 모드가 게임 포트 트래픽을 가려서 캡처하지 못할 수 있습니다. 가속기를 잠시 끄고 다시 시도하거나 화면 스캔(OCR)을 사용하세요."),
             "IN_TOWN_TIMEOUT" => (
-                "未检测到重新登录",
-                "检测到游戏一直在街区内，等待期间未退回登录页重新进入，已自动停止。",
-                "请点击重试抓包，并在游戏内按 ESC 菜单 → 返回登录页 → 重新点击进入游戏。"),
+                "다시 로그인한 것을 감지하지 못했습니다",
+                "기다리는 동안 게임이 계속 거리 안에 있어 로그인 화면으로 돌아가 다시 들어오지 않은 것으로 확인되어 자동으로 중지했습니다.",
+                "패킷 캡처 다시 시도를 누르고, 게임에서 ESC 메뉴 → 로그인 화면으로 돌아가기 → 게임 다시 들어가기를 차례로 실행하세요."),
             "UNSUPPORTED_VERSION" => (
-                "当前游戏版本暂未适配抓包",
-                "已检测到游戏登录流量，但未能解析出背包数据，可能是游戏刚更新了版本。",
-                "请等待适配更新，期间可直接切换到屏幕扫描（OCR）。"),
+                "현재 게임 버전은 아직 패킷 캡처를 지원하지 않습니다",
+                "게임 로그인 트래픽은 감지했지만 가방 데이터를 해석하지 못했습니다. 게임이 막 업데이트되었을 수 있습니다.",
+                "지원 업데이트를 기다리거나, 그동안 화면 스캔(OCR)으로 바꿔 사용하세요."),
             "PKTMON_BUSY" => (
-                "系统网络监听正被占用",
-                "另一个抓包工具或上次未正常退出的进程正在占用系统监听通道。",
-                "请先关闭其他抓包工具或重启本机助手后再试；也可以直接使用屏幕扫描（OCR）。"),
+                "시스템 네트워크 감시를 다른 프로그램이 쓰고 있습니다",
+                "다른 캡처 도구나 이전에 정상 종료되지 않은 프로세스가 시스템 감시 채널을 쓰고 있습니다.",
+                "다른 캡처 도구를 닫거나 이 Helper를 다시 시작한 뒤 시도하세요. 화면 스캔(OCR)을 바로 써도 됩니다."),
             "PERMISSION_DENIED" => (
-                "缺少管理员权限",
-                "未能获得读取本机网络数据所需的管理员权限。",
-                "请在系统弹出的授权窗口中点「是」，或改用屏幕扫描（OCR）。"),
+                "관리자 권한이 없습니다",
+                "이 컴퓨터의 네트워크 데이터를 읽는 데 필요한 관리자 권한을 얻지 못했습니다.",
+                "시스템 권한 창에서 ‘예’를 누르거나 화면 스캔(OCR)으로 바꾸세요."),
             "SEED_NOT_FOUND" => (
-                "未检测到登录数据",
-                "已监听到游戏网络通信，但未能识别到登录时的初始数据。",
-                "请退回游戏登录页重新点击进入游戏，或重启游戏客户端后再试。"),
+                "로그인 데이터를 감지하지 못했습니다",
+                "게임 네트워크 통신은 감지했지만 로그인 때의 초기 데이터를 찾지 못했습니다.",
+                "게임 로그인 화면으로 돌아가 다시 들어가거나 게임을 다시 시작한 뒤 시도하세요."),
             "LEASE_EXPIRED" => (
-                "抓包已自动停止",
-                "后台监听已超过有效时间，系统已自动停止并释放监听。",
-                "如需继续读取，请重新点击开始抓包。"),
+                "패킷 캡처가 자동으로 중지되었습니다",
+                "백그라운드 감시 시간이 유효 시간을 넘어 자동으로 중지하고 감시를 풀었습니다.",
+                "계속 읽으려면 패킷 캡처 시작을 다시 누르세요."),
             _ when isTimedOut => (
-                "抓包等待超时",
-                "抓包等待超时，请确认已重新登录游戏或等待新版本协议适配。",
-                "请重试抓包；如果问题持续，请打开日志目录排查或改用屏幕扫描（OCR）。"),
+                "패킷 캡처 대기 시간 초과",
+                "패킷 캡처 대기 시간이 초과되었습니다. 게임에 다시 로그인했는지 확인하거나 새 버전 프로토콜 지원을 기다리세요.",
+                "패킷 캡처를 다시 시도하세요. 문제가 계속되면 로그 폴더를 확인하거나 화면 스캔(OCR)으로 바꾸세요."),
             _ => (
-                "抓包读取失败",
-                "抓包程序未能成功读取游戏数据。",
-                "请重试抓包；如果问题持续，请打开日志目录排查或改用屏幕扫描（OCR）。"),
+                "패킷 캡처 읽기 실패",
+                "캡처 프로그램이 게임 데이터를 읽지 못했습니다.",
+                "패킷 캡처를 다시 시도하세요. 문제가 계속되면 로그 폴더를 확인하거나 화면 스캔(OCR)으로 바꾸세요."),
         };
         var rawCandidate = !string.IsNullOrWhiteSpace(status.ErrorMessage)
             ? status.ErrorMessage
@@ -1448,7 +1448,7 @@ internal sealed class CaptureProcessManager : IDisposable
                 : !string.IsNullOrWhiteSpace(status.Message)
                     ? status.Message
                     : "";
-        var message = ContainsChinese(rawCandidate) ? rawCandidate : fallbackMessage;
+        var message = LocalizedMessage(rawCandidate, fallbackMessage);
         var retryable = true;
 
         if (status.Error is JsonElement errorElement)
@@ -1458,7 +1458,7 @@ internal sealed class CaptureProcessManager : IDisposable
                 var text = errorElement.GetString();
                 if (!string.IsNullOrWhiteSpace(text))
                 {
-                    message = text;
+                    message = LocalizedMessage(text, message);
                 }
             }
             else if (errorElement.ValueKind == JsonValueKind.Object)
@@ -1494,27 +1494,27 @@ internal sealed class CaptureProcessManager : IDisposable
         var actions = new List<HelperErrorAction>();
         if (normalizedCode == "UNSUPPORTED_VERSION")
         {
-            actions.Add(new HelperErrorAction { Kind = "switch_to_ocr", Label = "切换到屏幕扫描（OCR）" });
+            actions.Add(new HelperErrorAction { Kind = "switch_to_ocr", Label = "화면 스캔(OCR)으로 전환" });
             if (retryable)
             {
-                actions.Add(new HelperErrorAction { Kind = "retry", Label = "重试抓包" });
+                actions.Add(new HelperErrorAction { Kind = "retry", Label = "패킷 캡처 다시 시도" });
             }
         }
         else
         {
             if (retryable)
             {
-                actions.Add(new HelperErrorAction { Kind = "retry", Label = "重试抓包" });
+                actions.Add(new HelperErrorAction { Kind = "retry", Label = "패킷 캡처 다시 시도" });
             }
 
             if (normalizedCode is "CAPTURE_TIMEOUT" or "IN_TOWN_TIMEOUT" or "PKTMON_BUSY" or "PERMISSION_DENIED" or "SEED_NOT_FOUND")
             {
-                actions.Add(new HelperErrorAction { Kind = "switch_to_ocr", Label = "切换到屏幕扫描（OCR）" });
+                actions.Add(new HelperErrorAction { Kind = "switch_to_ocr", Label = "화면 스캔(OCR)으로 전환" });
             }
         }
 
-        actions.Add(new HelperErrorAction { Kind = "open_logs", Label = "打开日志目录" });
-        actions.Add(new HelperErrorAction { Kind = "copy_diagnostics", Label = "复制诊断信息" });
+        actions.Add(new HelperErrorAction { Kind = "open_logs", Label = "로그 폴더 열기" });
+        actions.Add(new HelperErrorAction { Kind = "copy_diagnostics", Label = "진단 정보 복사" });
 
         var details = new Dictionary<string, string> { ["taskId"] = taskId };
         if (!string.IsNullOrWhiteSpace(rawCandidate) && !string.Equals(rawCandidate, message, StringComparison.Ordinal))
@@ -1537,22 +1537,15 @@ internal sealed class CaptureProcessManager : IDisposable
         };
     }
 
-    private static bool ContainsChinese(string? text)
+    // 엔진이 보내는 원문이 한국어일 때만 그대로 보여 주고, 아니면 한국어 기본 문구를 쓴다.
+    private static string LocalizedMessage(string? raw, string fallback)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        if (string.IsNullOrWhiteSpace(raw)) return fallback;
+        foreach (var ch in raw)
         {
-            return false;
+            if (ch is >= '\uAC00' and <= '\uD7A3') return raw;
         }
-
-        foreach (var ch in text)
-        {
-            if (ch is >= '\u3400' and <= '\u9fff')
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return fallback;
     }
 
     private async Task<string?> EnsureDatamineAsync(
@@ -1606,13 +1599,13 @@ internal sealed class CaptureProcessManager : IDisposable
             datamine.Version,
             "datamine",
             "capture datamine",
-            "正在下载抓包协议数据...",
-            "抓包协议数据下载完成。",
+            "패킷 캡처 프로토콜 데이터를 내려받는 중입니다...",
+            "패킷 캡처 프로토콜 데이터 다운로드 완료.",
             requestId,
             report,
             token,
             corruptionCode: "capture_datamine_corrupt",
-            corruptionTitle: "抓包协议数据校验失败");
+            corruptionTitle: "패킷 캡처 프로토콜 데이터 검증 실패");
 
         try
         {
@@ -1624,9 +1617,9 @@ internal sealed class CaptureProcessManager : IDisposable
             throw new CaptureFailureException(
                 "capture_datamine_corrupt",
                 "checksum",
-                "抓包协议数据校验失败",
+                "패킷 캡처 프로토콜 데이터 검증 실패",
                 ex.Message,
-                "请重试下载；如果问题持续，请打开日志目录。",
+                "다시 내려받으세요. 문제가 계속되면 로그 폴더를 여세요.",
                 retryable: true,
                 innerException: ex);
         }
@@ -1687,13 +1680,13 @@ internal sealed class CaptureProcessManager : IDisposable
             nap.Version,
             "nap",
             "capture nap",
-            "正在下载抓包协议混淆表...",
-            "抓包协议混淆表下载完成。",
+            "패킷 캡처 프로토콜 난독화 표를 내려받는 중입니다...",
+            "패킷 캡처 프로토콜 난독화 표 다운로드 완료.",
             requestId,
             report,
             token,
             corruptionCode: "capture_datamine_corrupt",
-            corruptionTitle: "抓包协议混淆表校验失败");
+            corruptionTitle: "패킷 캡처 프로토콜 난독화 표 검증 실패");
 
         try
         {
@@ -1705,9 +1698,9 @@ internal sealed class CaptureProcessManager : IDisposable
             throw new CaptureFailureException(
                 "capture_datamine_corrupt",
                 "checksum",
-                "抓包协议混淆表校验失败",
+                "패킷 캡처 프로토콜 난독화 표 검증 실패",
                 ex.Message,
-                "请重试下载；如果问题持续，请打开日志目录。",
+                "다시 내려받으세요. 문제가 계속되면 로그 폴더를 여세요.",
                 retryable: true,
                 innerException: ex);
         }
@@ -1889,9 +1882,9 @@ internal sealed class CaptureProcessManager : IDisposable
             throw new CaptureFailureException(
                 corruptionCode,
                 "checksum",
-                corruptionTitle ?? "文件校验失败",
-                $"所有下载地址校验失败：{string.Join(" | ", errors)}",
-                "请重新下载并修复组件；如果问题持续，请打开日志目录。",
+                corruptionTitle ?? "파일 검증 실패",
+                $"모든 다운로드 주소의 검증에 실패했습니다: {string.Join(" | ", errors)}",
+                "구성 요소를 다시 내려받아 복구하세요. 문제가 계속되면 로그 폴더를 여세요.",
                 retryable: true,
                 new Dictionary<string, string> { ["packageId"] = packageId });
         }
@@ -1899,9 +1892,9 @@ internal sealed class CaptureProcessManager : IDisposable
         throw new CaptureFailureException(
             "capture_download_failed",
             "download",
-            "抓包引擎下载失败",
-            $"所有下载地址均失败：{string.Join(" | ", errors)}",
-            "请检查网络后重试；Helper 会重新尝试所有备用地址。",
+            "패킷 캡처 엔진 다운로드 실패",
+            $"모든 다운로드 주소에 실패했습니다: {string.Join(" | ", errors)}",
+            "네트워크를 확인한 뒤 다시 시도하세요. Helper가 모든 대체 주소를 다시 시도합니다.",
             retryable: true,
             new Dictionary<string, string> { ["packageId"] = packageId });
     }
@@ -2051,7 +2044,7 @@ internal sealed class CaptureProcessManager : IDisposable
                     expectedSize,
                     stopwatch,
                     attempt + 1,
-                    $"下载连接中断，正在第 {attempt + 1}/{DownloadMaxAttempts} 次重试..."), token);
+                    $"다운로드 연결이 끊겨 {attempt + 1}/{DownloadMaxAttempts}번째로 다시 시도합니다..."), token);
                 await Task.Delay(TimeSpan.FromMilliseconds(Math.Min(4000, attempt * 500)), token);
             }
         }
@@ -2360,9 +2353,9 @@ internal sealed class CaptureProcessManager : IDisposable
         return new CaptureFailureException(
             "capture_engine_stopping",
             "capture",
-            "上一个抓包引擎正在退出",
-            "上一个抓包进程仍在释放 Windows 系统网络监听，请稍候几秒后再试。",
-            "通常 3~15 秒内会自动完成释放；如长时间未释放，可重启本机助手或改用屏幕扫描（OCR）。",
+            "이전 패킷 캡처 엔진이 종료되는 중입니다",
+            "이전 캡처 프로세스가 아직 Windows 네트워크 감시를 푸는 중입니다. 몇 초 뒤 다시 시도하세요.",
+            "보통 3~15초 안에 자동으로 풀립니다. 오래 걸리면 이 Helper를 다시 시작하거나 화면 스캔(OCR)으로 바꾸세요.",
             retryable: true,
             new Dictionary<string, string>
             {
@@ -2447,9 +2440,9 @@ internal sealed class CaptureProcessManager : IDisposable
         return new CaptureFailureException(
             "capture_busy",
             "capture",
-            "已有抓包任务正在运行",
+            "이미 패킷 캡처 작업이 실행 중입니다",
             message,
-            "请等待当前抓包任务完成，或先停止当前任务后再重试。",
+            "현재 패킷 캡처 작업이 끝날 때까지 기다리거나 먼저 중지한 뒤 다시 시도하세요.",
             retryable: true);
     }
 
@@ -2493,9 +2486,9 @@ internal sealed class CaptureProcessManager : IDisposable
             throw new CaptureFailureException(
                 "cache_unwritable",
                 "preflight",
-                "无法写入抓包引擎目录",
-                $"Helper 无法写入抓包目录：{directory}",
-                "请检查磁盘权限、安全软件拦截或受控文件夹访问设置。",
+                "패킷 캡처 엔진 폴더에 쓸 수 없습니다",
+                $"Helper가 캡처 폴더에 쓸 수 없습니다: {directory}",
+                "디스크 권한, 보안 소프트웨어 차단, 제어된 폴더 액세스 설정을 확인하세요.",
                 retryable: true,
                 new Dictionary<string, string> { ["directory"] = directory },
                 ex);
@@ -2512,9 +2505,9 @@ internal sealed class CaptureProcessManager : IDisposable
             throw new CaptureFailureException(
                 "disk_insufficient",
                 "preflight",
-                "磁盘空间不足",
-                $"准备抓包引擎至少需要 {requiredBytes / (1024 * 1024)} MB 可用空间，当前可用 {available / (1024 * 1024)} MB。",
-                "请释放磁盘空间后重试。",
+                "디스크 공간이 부족합니다",
+                $"캡처 엔진을 준비하려면 최소 {requiredBytes / (1024 * 1024)} MB의 여유 공간이 필요하지만 현재 {available / (1024 * 1024)} MB입니다.",
+                "디스크 공간을 확보한 뒤 다시 시도하세요.",
                 retryable: true,
                 new Dictionary<string, string>
                 {
@@ -2797,21 +2790,21 @@ internal static class CaptureErrors
         var actions = new List<HelperErrorAction>();
         if (retryable)
         {
-            actions.Add(new HelperErrorAction { Kind = "retry", Label = "重试" });
+            actions.Add(new HelperErrorAction { Kind = "retry", Label = "다시 시도" });
         }
 
         if (code is "capture_engine_blocked_by_av" or "capture_engine_stopping" or "uac_rejected" or "capture_datamine_corrupt")
         {
-            actions.Add(new HelperErrorAction { Kind = "switch_to_ocr", Label = "切换到屏幕扫描（OCR）" });
+            actions.Add(new HelperErrorAction { Kind = "switch_to_ocr", Label = "화면 스캔(OCR)으로 전환" });
         }
 
         if (code is "capture_package_corrupt" or "capture_datamine_corrupt" or "capture_install_failed" or "capture_install_access_denied" or "capture_not_installed")
         {
-            actions.Add(new HelperErrorAction { Kind = "repair_capture", Label = "重新下载并修复" });
+            actions.Add(new HelperErrorAction { Kind = "repair_capture", Label = "다시 내려받아 복구" });
         }
 
-        actions.Add(new HelperErrorAction { Kind = "open_logs", Label = "打开日志目录" });
-        actions.Add(new HelperErrorAction { Kind = "copy_diagnostics", Label = "复制诊断信息" });
+        actions.Add(new HelperErrorAction { Kind = "open_logs", Label = "로그 폴더 열기" });
+        actions.Add(new HelperErrorAction { Kind = "copy_diagnostics", Label = "진단 정보 복사" });
 
         var details = failure is not null
             ? new Dictionary<string, string>(failure.Details, StringComparer.Ordinal)
@@ -2844,29 +2837,29 @@ internal static class CaptureErrors
 
     private static string DefaultTitle(string code) => code switch
     {
-        "uac_rejected" => "已取消管理员授权",
-        "unsupported_os" => "当前 Windows 版本不支持原生抓包",
-        "unsupported_arch" => "当前系统架构不支持原生抓包",
-        "scanner_busy" => "OCR 扫描正在进行",
-        "capture_busy" => "已有抓包任务正在运行",
-        "capture_engine_stopping" => "上一个抓包引擎正在退出",
-        "capture_engine_blocked_by_av" => "抓包程序可能被安全软件拦截",
-        "capture_manifest_unreachable" => "无法获取抓包引擎版本信息",
-        "capture_manifest_invalid" => "抓包引擎版本信息无效",
-        "capture_download_failed" => "抓包引擎下载失败",
-        "capture_package_corrupt" => "抓包引擎安装包校验失败",
-        _ => "抓包引擎执行失败",
+        "uac_rejected" => "관리자 권한 승인을 취소했습니다",
+        "unsupported_os" => "현재 Windows 버전은 기본 패킷 캡처를 지원하지 않습니다",
+        "unsupported_arch" => "현재 시스템 아키텍처는 기본 패킷 캡처를 지원하지 않습니다",
+        "scanner_busy" => "OCR 스캔이 진행 중입니다",
+        "capture_busy" => "이미 패킷 캡처 작업이 실행 중입니다",
+        "capture_engine_stopping" => "이전 패킷 캡처 엔진이 종료되는 중입니다",
+        "capture_engine_blocked_by_av" => "보안 소프트웨어가 패킷 캡처 프로그램을 막았을 수 있습니다",
+        "capture_manifest_unreachable" => "패킷 캡처 엔진 버전 정보를 가져올 수 없습니다",
+        "capture_manifest_invalid" => "패킷 캡처 엔진 버전 정보가 올바르지 않습니다",
+        "capture_download_failed" => "패킷 캡처 엔진 다운로드 실패",
+        "capture_package_corrupt" => "패킷 캡처 엔진 설치 파일 검증 실패",
+        _ => "패킷 캡처 엔진 실행 실패",
     };
 
     private static string DefaultRemedy(string code) => code switch
     {
-        "uac_rejected" => "抓包模式需要 Windows 管理员权限以启用原生 pktmon，请重新启动抓包并在 UAC 弹窗中点击“是”；也可改用屏幕扫描（OCR）。",
-        "unsupported_os" or "unsupported_arch" => "请使用屏幕扫描（OCR）。",
-        "scanner_busy" => "请先停止或等待当前 OCR 扫描完成后再启动抓包。",
-        "capture_busy" => "请等待当前抓包任务完成，或先停止当前任务。",
-        "capture_engine_stopping" => "请等待几秒后重试；如长时间未释放，可重启本机助手或改用屏幕扫描（OCR）。",
-        "capture_engine_blocked_by_av" => "请检查安全软件拦截记录并将抓包引擎加入白名单后重试，或改用屏幕扫描（OCR）。",
-        _ => "请重试；如果问题持续，请打开日志并提供诊断编号。",
+        "uac_rejected" => "패킷 캡처 모드는 기본 pktmon을 켜기 위해 Windows 관리자 권한이 필요합니다. 패킷 캡처를 다시 시작하고 UAC 창에서 ‘예’를 누르세요. 화면 스캔(OCR)으로 바꿔도 됩니다.",
+        "unsupported_os" or "unsupported_arch" => "화면 스캔(OCR)을 사용하세요.",
+        "scanner_busy" => "먼저 OCR 스캔을 중지하거나 끝날 때까지 기다린 뒤 패킷 캡처를 시작하세요.",
+        "capture_busy" => "현재 패킷 캡처 작업이 끝날 때까지 기다리거나 먼저 중지하세요.",
+        "capture_engine_stopping" => "몇 초 뒤 다시 시도하세요. 오래 걸리면 이 Helper를 다시 시작하거나 화면 스캔(OCR)으로 바꾸세요.",
+        "capture_engine_blocked_by_av" => "보안 소프트웨어의 차단 기록을 확인하고 캡처 엔진을 허용 목록에 넣은 뒤 다시 시도하거나 화면 스캔(OCR)으로 바꾸세요.",
+        _ => "다시 시도하세요. 문제가 계속되면 로그를 열고 진단 번호를 제공하세요.",
     };
 }
 

@@ -341,9 +341,9 @@ internal sealed class CaptureErrorMessage
     public string? TaskId { get; set; }
     public string Code { get; set; } = "capture_failed";
     public string Phase { get; set; } = "capture";
-    public string Title { get; set; } = "抓包发生错误";
+    public string Title { get; set; } = "패킷 캡처 중 오류가 발생했습니다";
     public string Message { get; set; } = "";
-    public string Remedy { get; set; } = "请重试；如果问题持续，请打开日志。";
+    public string Remedy { get; set; } = "다시 시도하세요. 문제가 계속되면 로그를 여세요.";
     public bool Retryable { get; set; }
     public List<HelperErrorAction> Actions { get; set; } = [];
     public string DiagnosticId { get; set; } = "";

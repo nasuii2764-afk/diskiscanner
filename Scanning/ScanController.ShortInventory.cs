@@ -27,7 +27,7 @@ public sealed partial class ScanController
             var frame = CaptureViewportSignatures(window, grid, rects, profile, staticSample: true);
             if (epoch != window.CaptureGeneration)
             {
-                if (!allowRestart) throw new StalePanelException("确认选中位置时截图环境变化。");
+                if (!allowRestart) throw new StalePanelException("선택 위치를 확인할 때 캡처 환경이 바뀌었습니다.");
                 epoch = window.CaptureGeneration;
                 gate = new SelectionAnchorBaselineGate(cell);
                 prior = null;
@@ -38,7 +38,7 @@ public sealed partial class ScanController
                 return;
             prior = frame;
         }
-        throw new StalePanelException($"无法确认第 {cell.Row} 行第 {cell.Column} 格的选中位置。");
+        throw new StalePanelException($"{cell.Row}행 {cell.Column}열의 선택 위치를 확인하지 못했습니다.");
     }
 
     internal static async Task<FirstPairBootstrapResult> CaptureConfirmedPairAsync(IPanelWindow window,
@@ -98,6 +98,6 @@ public sealed partial class ScanController
                 b?.Dispose();
             }
         }
-        throw new StalePanelException("两次回访仍无法确认首对驱动盘的详情。");
+        throw new StalePanelException("두 번 다시 확인했지만 첫 디스크 쌍의 상세를 확인하지 못했습니다.");
     }
 }

@@ -216,8 +216,8 @@ internal static partial class Program
         Directory.CreateDirectory(directory);
         try
         {
-            const string item = "{\"名称\":\"딱따구리 일렉트로\",\"槽位\":1,\"品质\":\"S\",\"等级\":15,\"最大等级\":15,\"主属性\":{\"HP\":2200},\"副属性\":[]}";
-            static string Indexed(string json, int i) => json.Insert(1, $"\"序号\":{i},");
+            const string item = "{\"이름\":\"딱따구리 일렉트로\",\"슬롯\":1,\"등급\":\"S\",\"레벨\":15,\"최대 레벨\":15,\"주옵션\":{\"HP\":2200},\"부옵션\":[]}";
+            static string Indexed(string json, int i) => json.Insert(1, $"\"순번\":{i},");
             File.WriteAllText(Path.Combine(directory, "export.json"), $"[{Indexed(item,1)},{Indexed(item.Replace("딱따구리 일렉트로", "자유의 블루스"),2)},{Indexed(item,3)}]");
             int Run(string mode = "Verify", string targetKind = "ChangedText", int toTop = 2, bool fallback = false, bool duplicateCell = false, bool verifiedRecovery = false)
             {
@@ -293,7 +293,7 @@ internal static partial class Program
     {
         var traversal = new VerifiedInventoryTraversal(9);
         var guard = new DuplicateGuard(9);
-        var identical = new DriveDiscExport { Name = "同属性测试盘", Slot = 3, Level = 0 };
+        var identical = new DriveDiscExport { Name = "같은 옵션 테스트", Slot = 3, Level = 0 };
         // Multiple consecutive identical rows must retain every distinct verified inventory cell,
         // provided each adjacent repeat carries neighbor round-trip evidence.
         for (var row = 1; row <= 3; row++) for (var col = 1; col <= 9; col++)
@@ -313,8 +313,8 @@ internal static partial class Program
         AssertTrue(traversal.Capture(6, 3, 1) is null, "a later successful step does not restore lost provenance");
         var adjacentGuard = new DuplicateGuard(9);
         var adjacentTraversal = new VerifiedInventoryTraversal(9);
-        var other = new DriveDiscExport { Name = "另一件盘", Slot = 3, Level = 0 };
-        var repeated = new DriveDiscExport { Name = "同属性测试盘", Slot = 3, Level = 0 };
+        var other = new DriveDiscExport { Name = "다른 디스크", Slot = 3, Level = 0 };
+        var repeated = new DriveDiscExport { Name = "같은 옵션 테스트", Slot = 3, Level = 0 };
         AssertTrue(adjacentGuard.Observe(repeated, TargetVerificationKind.ChangedText, out _, adjacentTraversal.Capture(1, 1, 1)));
         AssertTrue(!adjacentGuard.Observe(repeated, TargetVerificationKind.ChangedText, out _, adjacentTraversal.Capture(1, 1, 2)),
             "a verified position does not prove the detail panel refreshed for an adjacent identical item");

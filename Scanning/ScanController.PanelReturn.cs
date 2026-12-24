@@ -18,7 +18,7 @@ public sealed partial class ScanController
     private static void RequireSession(IPanelWindow window, int epoch)
     {
         if (window.CaptureGeneration != epoch)
-            throw new StalePanelException("截图环境已变化，需重新确认详情。");
+            throw new StalePanelException("캡처 환경이 바뀌어 상세를 다시 확인해야 합니다.");
     }
 
     private static bool SameVisit(PanelCapture a, PanelCapture b) => new PanelSnapshot(a).Matches(b);
@@ -26,7 +26,7 @@ public sealed partial class ScanController
     private static void RequireSameVisit(PanelCapture expected, PanelCapture actual)
     {
         if (!SameVisit(expected, actual))
-            throw new StalePanelException("同一格的两次详情不一致。");
+            throw new StalePanelException("같은 칸의 상세가 두 번 다르게 읽혔습니다.");
     }
 
     internal static async Task<PanelCapture> VisitPanelAsync(PanelContext context, PanelLocation target, int epoch,
@@ -46,7 +46,7 @@ public sealed partial class ScanController
                 window.MoveCursor(target.Point);
                 token.ThrowIfCancellationRequested();
                 if (!window.TryClickProbedCell(default, epoch))
-                    throw new StalePanelException("鼠标位置不稳定，无法复核驱动盘。");
+                    throw new StalePanelException("마우스 위치가 불안정해 드라이브 디스크를 다시 확인할 수 없습니다.");
             }
         }
 
@@ -65,7 +65,7 @@ public sealed partial class ScanController
             {
                 RequireSession(window, epoch);
                 if (prior is null || prior.Matches(sample)) return sample;
-                if (read == 2) throw new StalePanelException("复核时未能重现该格已确认的详情。");
+                if (read == 2) throw new StalePanelException("다시 확인할 때 그 칸에서 확인했던 상세를 재현하지 못했습니다.");
                 log.WriteEvent("PANEL_RECHECK", $"row={target.Cell.Row}, column={target.Cell.Column}, generation={epoch}");
             }
             catch
@@ -88,12 +88,12 @@ public sealed partial class ScanController
         int epoch = window.CaptureGeneration;
         if (reselect && context.Runtime.Continuity is { } location &&
             !await location.StillCurrentAsync(0, epoch, token, "reselect"))
-            throw new StalePanelException("重选前仓库位置发生变化。");
+            throw new StalePanelException("다시 선택하기 전에 창고 위치가 바뀌었습니다.");
         bool reuseWait = !reselect && waitedEpoch == epoch;
         using var first = await VisitPanelAsync(context, current, epoch, token, alreadySelected: !reselect,
             graceMs: reuseWait ? 0 : DetailGraceMs);
         var (witness, expected) = context.FindWitness(first, target.Neighbor
-            ?? throw new StalePanelException("当前格没有可复核的邻格。"));
+            ?? throw new StalePanelException("현재 칸에는 다시 확인할 이웃 칸이 없습니다."));
         // A conflict with an already-read witness is never proof of two equal discs.
         using var away = await VisitPanelAsync(context, witness, epoch, token, expected);
         bool identical = SameVisit(first, away);

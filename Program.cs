@@ -63,7 +63,7 @@ static partial class Program
             catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException
                 or UnauthorizedAccessException or ArgumentException)
             {
-                Console.Error.WriteLine($"恢复失败，原始文件已保留。{ex.Message}");
+                Console.Error.WriteLine($"복구하지 못했습니다. 원본 파일은 그대로 보관했습니다. {ex.Message}");
                 exitCode = 1;
             }
             return true;

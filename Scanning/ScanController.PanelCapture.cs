@@ -621,7 +621,7 @@ public sealed partial class ScanController
             captureMilliseconds += captureWatch.Elapsed.TotalMilliseconds;
             var elapsedMilliseconds = (double)(window.ActiveMilliseconds - start);
             if (window.CaptureGeneration != panelGeneration)
-                throw new StalePanelException("截图环境变化，重新确认当前驱动盘。");
+                throw new StalePanelException("캡처 환경이 바뀌어 현재 드라이브 디스크를 다시 확인합니다.");
             var panelFresh = FrameFreshness.IsDistinctNewFrame(image, lastPanelFrameSequence);
             if (!panelFresh)
             {
@@ -700,7 +700,7 @@ public sealed partial class ScanController
                 if (unchangedMs >= Math.Max(unchangedFallbackDelay.TotalMilliseconds, DetailGraceMs))
                 {
                     if (weakPanelChange) WriteWeakPanelChangeBlocked("no_detail_change", elapsedMilliseconds);
-                    throw new StalePanelException("详情面板未检测到变化，需重新确认。");
+                    throw new StalePanelException("상세 패널의 변화를 찾지 못해 다시 확인해야 합니다.");
                 }
                 frameLoopMilliseconds += frameLoop.Elapsed.TotalMilliseconds;
                 await window.DelayAsync(interval, token);
@@ -836,7 +836,7 @@ public sealed partial class ScanController
                         similarCandidate = null;
                         reviewPending = false;
                         if (!directSelection)
-                            throw new StalePanelException("位置已恢复，需复访当前驱动盘。");
+                            throw new StalePanelException("위치가 돌아왔으니 현재 드라이브 디스크를 다시 확인해야 합니다.");
                         await window.DelayAsync(Math.Max(25, interval), token);
                         continue;
                     }
@@ -845,7 +845,7 @@ public sealed partial class ScanController
                         PanelMovedWithoutEdit(image, fullPanelProbeRects, reference, acceptedProbeSignatures))
                     {
                         if (elapsedMilliseconds >= DetailGraceMs)
-                            throw new StalePanelException("详情变化仅有位置平移，需独立复访。");
+                            throw new StalePanelException("상세 변화가 위치 이동뿐이어서 따로 다시 확인해야 합니다.");
                         acceptGateReason = "waiting_for_panel_after_shift";
                         await window.DelayAsync(Math.Max(10, interval), token);
                         continue;
@@ -900,7 +900,7 @@ public sealed partial class ScanController
                         scanLog.WriteEvent(
                             "PANEL_FINAL_FRAME_UNCHANGED",
                             $"elapsedMs={elapsedMilliseconds:F1}, changeMs={FormatOptionalMs(changeMilliseconds)}, finalDistance={finalDistanceFromBaseline}, tolerance={PanelChangeTolerance}, quickAccept=False");
-                        throw new StalePanelException("详情面板最终稳定帧与上一件一致，需执行邻格往返确认。")
+                        throw new StalePanelException("상세 패널의 최종 안정 프레임이 이전 디스크와 같아 이웃 칸 왕복 확인이 필요합니다.")
                             { GraceElapsed = elapsedMilliseconds >= DetailGraceMs };
                     }
 
@@ -908,10 +908,10 @@ public sealed partial class ScanController
                     {
                         var expected = visit ?? expectedSelection ?? new SelectionGridCell(1, 1);
                         if (!SelectedAt(window, profile, expected, image.FrameSequence, panelGeneration, runtimeState))
-                            throw new StalePanelException("读取详情时目标驱动盘的选中位置发生变化。") { SelectionLost = true };
+                            throw new StalePanelException("상세를 읽을 때 대상 드라이브 디스크의 선택 위치가 바뀌었습니다.") { SelectionLost = true };
                     }
                     if (panelGeneration != window.CaptureGeneration)
-                        throw new StalePanelException("截图环境变化，重新确认当前驱动盘。");
+                        throw new StalePanelException("캡처 환경이 바뀌어 현재 드라이브 디스크를 다시 확인합니다.");
                     if (similarCandidate is not null) acceptReason = "aligned_text_confirmed_full_roi";
                     var bitmapWatch = Stopwatch.StartNew();
                     var acceptedImage = image.ToBitmap();
@@ -1343,7 +1343,7 @@ public sealed partial class ScanController
             int stableFrames,
             int requiredStableFrames,
             int frameCount)
-            : base("详情面板截图等待超时。")
+            : base("상세 패널 캡처 대기 시간이 초과되었습니다.")
         {
             VisibleRois = visibleRois;
             TotalRois = totalRois;
@@ -1391,7 +1391,7 @@ public sealed partial class ScanController
             IPanelWindow window,
             string visualProfileId,
             Exception innerException)
-            : base($"详情面板截图等待超时：logicalRow={logicalRow?.ToString() ?? "unknown"}, visualRow={visualRow}, col={column}/{maxColumns}。", innerException)
+            : base($"상세 패널 캡처 대기 시간 초과: logicalRow={logicalRow?.ToString() ?? "unknown"}, visualRow={visualRow}, col={column}/{maxColumns}.", innerException)
         {
             Pass = pass;
             VisualRow = visualRow;
@@ -1434,8 +1434,8 @@ public sealed partial class ScanController
         public int? LogicalRow { get; }
         public IReadOnlyDictionary<string, object?> DiagnosticDetails { get; }
         public string Code => "panel_capture_timeout";
-        public string Title => "驱动盘详情读取超时";
-        public string Remedy => "请保持游戏前台且无遮挡后重试；持续发生时请打开日志。";
+        public string Title => "드라이브 디스크 상세 읽기 시간 초과";
+        public string Remedy => "게임 창을 앞에 두고 가리지 않은 채 다시 시도하세요. 계속되면 로그를 여세요.";
         public bool Retryable => true;
     }
 

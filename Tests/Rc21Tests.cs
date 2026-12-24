@@ -73,12 +73,12 @@ internal static partial class Program
     {
         foreach (var (max, rarity) in new[] { (9, "B"), (12, "A"), (15, "S") })
         for (int i = 0; i <= max; i++)
-        foreach (var text in new[] { $"{i}/{max}", $"等级{i:D2}/{max:D2}", $"Lv. {i} ／ {max}" })
+        foreach (var text in new[] { $"{i}/{max}", $"레벨{i:D2}/{max:D2}", $"Lv. {i} ／ {max}" })
         {
             var level = DriveDiscLevel.Parse(text);
             AssertTrue(level.HasValue && level.Value.Current == i && level.Value.Matches(rarity));
         }
-        AssertEqual(0, DriveDiscLevel.Parse("等级Ｏ０／１５")!.Value.Current);
+        AssertEqual(0, DriveDiscLevel.Parse("레벨Ｏ０／１５")!.Value.Current);
         return Task.CompletedTask;
     }
 
