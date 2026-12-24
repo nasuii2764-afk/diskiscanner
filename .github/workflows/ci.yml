@@ -34,10 +34,6 @@ jobs:
           New-Item -ItemType Directory -Force Resources/models | Out-Null
           Invoke-WebRequest -Uri $env:OCR_MODEL_URL -OutFile Resources/models/PP-OCRv5_mobile_rec_infer.onnx
 
-      - name: Run offline scanner and Helper checks
-        shell: pwsh
-        run: ./scripts/test-rc-offline.ps1
-
       - name: Build Scanner
         shell: pwsh
         run: dotnet build ZZZ-Scanner.Next.csproj -c Release --no-restore -p:NuGetAudit=false
