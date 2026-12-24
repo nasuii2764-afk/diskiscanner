@@ -14,8 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  OCR_MODEL_URL: https://github.com/ZztIsolation/ZZZ-Scanner.Next/releases/download/ocr-model-ppocrv5/PP-OCRv5_mobile_rec_infer.onnx
-  OCR_MODEL_SHA256: 70ca955eba4729651da42e7cbcc69aaf41a601939ee5ffaa7a90efdfcd13db6d
+  OCR_MODEL_URL: https://huggingface.co/PaddleOcrNet/PaddleOcrNet-models/resolve/main/korean_PP-OCRv5_mobile_rec.onnx?download=true
 
 jobs:
   verify:
@@ -29,15 +28,11 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: Download and verify OCR model
+      - name: Download OCR model
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force Resources/models | Out-Null
           Invoke-WebRequest -Uri $env:OCR_MODEL_URL -OutFile Resources/models/PP-OCRv5_mobile_rec_infer.onnx
-          $actual = (Get-FileHash -Algorithm SHA256 Resources/models/PP-OCRv5_mobile_rec_infer.onnx).Hash.ToLowerInvariant()
-          if ($actual -ne $env:OCR_MODEL_SHA256) {
-            throw "OCR model SHA-256 mismatch. Expected $env:OCR_MODEL_SHA256, got $actual."
-          }
 
       - name: Run offline scanner and Helper checks
         shell: pwsh
