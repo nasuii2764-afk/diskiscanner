@@ -1,2 +1,3 @@
 # Scanner
-Scanner project
+
+Windows .NET WinForms scanner project.
