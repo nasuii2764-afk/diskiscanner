@@ -2,7 +2,7 @@
   "version": "2026-11-25",
   "profiles": [
     {
-      "name": "ZZZ背包驱动盘-16比9",
+      "name": "ZZZ가방 드라이브 디스크-16대9",
       "traversalMode": "OverlapSignaturePage",
       "rowAdvanceMode": "WheelVerified",
       "selectionAnchorMode": "verify",
@@ -114,7 +114,7 @@
       }
     },
     {
-      "name": "ZZZ背包驱动盘-16比9-fast",
+      "name": "ZZZ가방 드라이브 디스크-16대9-fast",
       "traversalMode": "OverlapSignaturePage",
       "rowAdvanceMode": "WheelVerified",
       "selectionAnchorMode": "verify",

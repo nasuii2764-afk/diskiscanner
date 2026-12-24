@@ -121,8 +121,8 @@ public sealed class ScanOptions
     public bool AnchorForceActive { get; set; }
     public int DebugInventoryCountDelta { get; set; }
     internal bool DebugUnknownCount { get; set; }
-    public const string DefaultProfileName = "ZZZ背包驱动盘-16比9";
-    public const string FastProfileName = "ZZZ背包驱动盘-16比9-fast";
+    public const string DefaultProfileName = "ZZZ가방 드라이브 디스크-16대9";
+    public const string FastProfileName = "ZZZ가방 드라이브 디스크-16대9-fast";
 
     public string ProcessName { get; set; } = "ZenlessZoneZero";
     public string ProfileName { get; set; } = DefaultProfileName;
