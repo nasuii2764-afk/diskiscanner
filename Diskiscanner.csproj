@@ -3,7 +3,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
-    <RootNamespace>ZZZScannerNext</RootNamespace>
+    <RootNamespace>Diskiscanner</RootNamespace>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -31,7 +31,7 @@
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>ZZZ-Scanner.Next.RegressionTests</_Parameter1>
+      <_Parameter1>Diskiscanner.RegressionTests</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
 

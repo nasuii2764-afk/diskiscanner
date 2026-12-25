@@ -2,10 +2,10 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Text.Json;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Ocr;
+using Diskiscanner.Core;
+using Diskiscanner.Ocr;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public sealed partial class ScanController
 {
@@ -266,7 +266,7 @@ public sealed partial class ScanController
 
     private static SelectionAnchorSettings ResolveSelectionAnchor(ScanOptions options, ScanProfile profile, ScanLog log)
     {
-        var settings = SelectionAnchorModeResolver.Resolve(options, profile, Environment.GetEnvironmentVariable("ZZZ_SCANNER_SELECTION_ANCHOR"));
+        var settings = SelectionAnchorModeResolver.Resolve(options, profile, Environment.GetEnvironmentVariable("DISKISCANNER_SELECTION_ANCHOR"));
         if (settings.Source == "invalid_policy") log.WriteEvent("SELECTION_ANCHOR_IGNORED", "reason=invalid_selection_anchor_policy");
         return settings;
     }

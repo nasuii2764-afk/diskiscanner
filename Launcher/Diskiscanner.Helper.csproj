@@ -5,8 +5,8 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>ZZZ-Scanner-Helper</AssemblyName>
-    <RootNamespace>ZZZScannerHelper</RootNamespace>
+    <AssemblyName>Diskiscanner-Helper</AssemblyName>
+    <RootNamespace>Diskiscanner.Helper</RootNamespace>
     <Version>1.4.0</Version>
   </PropertyGroup>
 
@@ -27,7 +27,7 @@
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>ZZZ-Scanner.Next.RegressionTests</_Parameter1>
+      <_Parameter1>Diskiscanner.RegressionTests</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
 

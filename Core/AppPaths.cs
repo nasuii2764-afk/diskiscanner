@@ -1,10 +1,10 @@
 using System.Security.Cryptography;
 
-namespace ZZZScannerNext.Core;
+namespace Diskiscanner.Core;
 
 public static class AppPaths
 {
-    private const string OutputRootEnvironmentVariable = "ZZZ_SCANNER_OUTPUT_ROOT";
+    private const string OutputRootEnvironmentVariable = "DISKISCANNER_OUTPUT_ROOT";
 
     public static string BaseDirectory => AppContext.BaseDirectory;
 
@@ -49,7 +49,7 @@ public static class AppPaths
         var current = new DirectoryInfo(BaseDirectory);
         while (current is not null)
         {
-            var candidate = Path.Combine(current.FullName, "ZZZ-Scanner.Next.csproj");
+            var candidate = Path.Combine(current.FullName, "Diskiscanner.csproj");
             if (File.Exists(candidate))
             {
                 return current.FullName;

@@ -1,9 +1,9 @@
 using System.Text;
 using System.Diagnostics;
 using System.Text.Json;
-using ZZZScannerNext.Core;
+using Diskiscanner.Core;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 // Single writer: only the ordered consumer may commit a result, after both guards.
 internal sealed class ScanCheckpoint(string directory, Action<string, string> log) : IDisposable

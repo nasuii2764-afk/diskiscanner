@@ -1,7 +1,7 @@
-using ZZZScannerNext.Ocr;
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Ocr;
+using Diskiscanner.Scanning;
 
-namespace ZZZScannerNext.Cleaning;
+namespace Diskiscanner.Cleaning;
 
 public sealed class DriveDiscCleaner
 {

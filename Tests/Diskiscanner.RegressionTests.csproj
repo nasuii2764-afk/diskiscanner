@@ -5,13 +5,13 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>ZZZ-Scanner.Next.RegressionTests</AssemblyName>
-    <RootNamespace>ZZZScannerNext.RegressionTests</RootNamespace>
+    <AssemblyName>Diskiscanner.RegressionTests</AssemblyName>
+    <RootNamespace>Diskiscanner.RegressionTests</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ZZZ-Scanner.Next.csproj" />
-    <ProjectReference Include="..\Launcher\ZZZ-Scanner.Helper.csproj" />
+    <ProjectReference Include="..\Diskiscanner.csproj" />
+    <ProjectReference Include="..\Launcher\Diskiscanner.Helper.csproj" />
     <None Update="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
-namespace ZZZScannerNext.Ocr;
+namespace Diskiscanner.Ocr;
 
 public sealed class PaddleOcrRecognizer : IDisposable
 {

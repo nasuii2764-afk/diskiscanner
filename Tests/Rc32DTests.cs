@@ -1,8 +1,8 @@
 using System.Drawing;
 using System.Drawing.Imaging;
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Scanning;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 internal static partial class Program
 {
@@ -15,7 +15,7 @@ internal static partial class Program
         yield return ("RC3.2-D do not reinterpret displaced grid as count correction", CheckContinuity);
         yield return ("RC3.2-D dark and bright empty marks", CheckEmptyMark);
         yield return ("RC3.2-D 541 stalled release cannot pass on border alone", CheckLateAlignment);
-        if (Environment.GetEnvironmentVariable("ZZZ_SCANNER_RC2_TAIL") is { Length: > 0 } path)
+        if (Environment.GetEnvironmentVariable("DISKISCANNER_RC2_TAIL") is { Length: > 0 } path)
             foreach (int lift in new[] { 0, 30, 31, 44, 65 })
                 yield return ($"RC3.2-D tail brightness +{lift}", () => CheckBrightTail(path, lift));
     }

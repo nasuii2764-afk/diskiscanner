@@ -1,9 +1,9 @@
 #if RC_ISOLATED
 using System.Text.Json;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.WebSocket;
+using Diskiscanner.Cleaning;
+using Diskiscanner.WebSocket;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 internal static class TestEntry
 {

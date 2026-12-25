@@ -1,4 +1,4 @@
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public sealed class VisualPreflightException : InvalidOperationException, IScannerFailureException
 {

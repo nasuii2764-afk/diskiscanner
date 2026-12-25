@@ -1,7 +1,7 @@
 using System.Text.Json;
-using ZZZScannerNext.Core;
+using Diskiscanner.Core;
 
-namespace ZZZScannerNext.Cleaning;
+namespace Diskiscanner.Cleaning;
 
 public sealed class WikiData
 {

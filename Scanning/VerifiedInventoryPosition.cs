@@ -1,4 +1,4 @@
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 internal readonly record struct VerifiedInventoryPosition(int Row, int Column);
 

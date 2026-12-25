@@ -6,14 +6,14 @@ using System.Net.Sockets;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
-using ZZZScannerHelper;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Ocr;
-using ZZZScannerNext.Scanning;
-using ZZZScannerNext.WebSocket;
+using Diskiscanner.Helper;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Core;
+using Diskiscanner.Ocr;
+using Diskiscanner.Scanning;
+using Diskiscanner.WebSocket;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 internal static partial class Program
 {
@@ -154,14 +154,14 @@ internal static partial class Program
         tests.AddRange(Rc32CTests());
         tests.AddRange(Rc32DTests());
         tests.AddRange(Rc32ETests());
-        var currentPackage = Environment.GetEnvironmentVariable("ZZZ_SCANNER_TEST_PACKAGE");
-        var currentRuntime = Environment.GetEnvironmentVariable("ZZZ_SCANNER_TEST_RUNTIME");
+        var currentPackage = Environment.GetEnvironmentVariable("DISKISCANNER_TEST_PACKAGE");
+        var currentRuntime = Environment.GetEnvironmentVariable("DISKISCANNER_TEST_RUNTIME");
         if (!string.IsNullOrWhiteSpace(currentPackage) && !string.IsNullOrWhiteSpace(currentRuntime))
         {
             tests.Add(("current installed runtime", () => HelperSecurity.VerifyInstalledRuntimeAsync(
                 currentPackage,
                 currentRuntime,
-                "ZZZ-Scanner.Next.exe",
+                "Diskiscanner.exe",
                 CancellationToken.None)));
         }
 
@@ -212,7 +212,7 @@ internal static partial class Program
         AssertThrows<InvalidDataException>(() =>
         {
             var invalid = ValidManifest();
-            invalid.Entry = "../ZZZ-Scanner.Next.exe";
+            invalid.Entry = "../Diskiscanner.exe";
             HelperSecurity.ValidateManifest(invalid, new Uri("https://example.com/manifest.json"), new Version(1, 0, 2));
         });
         AssertThrows<InvalidOperationException>(() =>
@@ -240,7 +240,7 @@ internal static partial class Program
 
     private static Task TestRuntimePathContainmentAsync()
     {
-        var root = Path.Combine(Path.GetTempPath(), "zzz-scanner-path-test", Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), "diskiscanner-path-test", Guid.NewGuid().ToString("N"));
         var expected = Path.GetFullPath(Path.Combine(root, "1.0.36"));
         AssertEqual(expected, HelperSecurity.ResolvePathWithinRoot(root, "1.0.36"));
         AssertThrows<InvalidDataException>(() => HelperSecurity.ResolvePathWithinRoot(root, "..\\outside"));
@@ -250,12 +250,12 @@ internal static partial class Program
 
     private static async Task TestManifestV3FileVerificationAsync()
     {
-        var root = Path.Combine(Path.GetTempPath(), "zzz-scanner-v3-test", Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), "diskiscanner-v3-test", Guid.NewGuid().ToString("N"));
         var runtime = Path.Combine(root, "runtime");
         Directory.CreateDirectory(Path.Combine(runtime, "Data"));
         try
         {
-            await File.WriteAllTextAsync(Path.Combine(runtime, "ZZZ-Scanner.Next.exe"), "scanner-v3");
+            await File.WriteAllTextAsync(Path.Combine(runtime, "Diskiscanner.exe"), "scanner-v3");
             await File.WriteAllTextAsync(Path.Combine(runtime, "Data", "config.json"), "{}");
             var package = PackageFromDirectory(runtime);
             var manifest = ValidV2Manifest();
@@ -277,14 +277,14 @@ internal static partial class Program
 
     private static Task TestSingleVersionStorageCleanupAsync()
     {
-        var root = Path.Combine(Path.GetTempPath(), "zzz-scanner-storage-test", Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), "diskiscanner-storage-test", Guid.NewGuid().ToString("N"));
         try
         {
             var manager = new HelperStorageManager(root);
             var active = Path.Combine(manager.RuntimeRoot, "1.0.38", "win-x64-fdd");
             Directory.CreateDirectory(active);
-            File.WriteAllText(Path.Combine(active, "ZZZ-Scanner.Next.exe"), "active");
-            manager.SaveActiveRuntime("1.0.38", "win-x64-fdd", ScannerPackageModes.FrameworkDependent, "ZZZ-Scanner.Next.exe");
+            File.WriteAllText(Path.Combine(active, "Diskiscanner.exe"), "active");
+            manager.SaveActiveRuntime("1.0.38", "win-x64-fdd", ScannerPackageModes.FrameworkDependent, "Diskiscanner.exe");
             var persisted = new HelperStorageManager(root).LoadActiveRuntime();
             AssertTrue(persisted is not null);
             AssertEqual("1.0.38", persisted!.Version);
@@ -330,14 +330,14 @@ internal static partial class Program
 
     private static Task TestLegacyHelperTakeoverSelectionAsync()
     {
-        const string currentPath = @"E:\downloads\ZZZ-Scanner-Helper.exe";
+        const string currentPath = @"E:\downloads\Diskiscanner-Helper.exe";
         var selected = HelperInstallationManager.SelectTakeoverCandidate(
             "1.1.0",
             currentPath,
             [
                 new HelperProcessCandidate(10, currentPath, "1.2.1"),
-                new HelperProcessCandidate(20, @"E:\legacy\ZZZ-Scanner-Helper.exe", "1.1.0+build"),
-                new HelperProcessCandidate(30, @"E:\other\ZZZ-Scanner-Helper.exe", "1.0.2"),
+                new HelperProcessCandidate(20, @"E:\legacy\Diskiscanner-Helper.exe", "1.1.0+build"),
+                new HelperProcessCandidate(30, @"E:\other\Diskiscanner-Helper.exe", "1.0.2"),
             ]);
         AssertTrue(selected.Candidate is not null);
         AssertEqual(20, selected.Candidate!.ProcessId);
@@ -346,8 +346,8 @@ internal static partial class Program
             "1.1.0",
             currentPath,
             [
-                new HelperProcessCandidate(20, @"E:\legacy-a\ZZZ-Scanner-Helper.exe", "1.1.0"),
-                new HelperProcessCandidate(21, @"E:\legacy-b\ZZZ-Scanner-Helper.exe", "1.1.0"),
+                new HelperProcessCandidate(20, @"E:\legacy-a\Diskiscanner-Helper.exe", "1.1.0"),
+                new HelperProcessCandidate(21, @"E:\legacy-b\Diskiscanner-Helper.exe", "1.1.0"),
             ]);
         AssertTrue(ambiguous.Candidate is null);
         AssertTrue(ambiguous.Reason.Contains("여러 개", StringComparison.Ordinal));
@@ -355,7 +355,7 @@ internal static partial class Program
         var missing = HelperInstallationManager.SelectTakeoverCandidate(
             "1.1.0",
             currentPath,
-            [new HelperProcessCandidate(30, @"E:\other\ZZZ-Scanner-Helper.exe", "1.0.2")]);
+            [new HelperProcessCandidate(30, @"E:\other\Diskiscanner-Helper.exe", "1.0.2")]);
         AssertTrue(missing.Candidate is null);
         AssertTrue(missing.Reason.Contains("찾지 못했습니다", StringComparison.Ordinal));
         return Task.CompletedTask;
@@ -364,10 +364,10 @@ internal static partial class Program
     private static async Task TestHelperUpdateTransactionConfirmationAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), "zzz-helper-update-test", Guid.NewGuid().ToString("N"));
-        var previousRoot = Environment.GetEnvironmentVariable("ZZZ_SCANNER_DATA_ROOT");
+        var previousRoot = Environment.GetEnvironmentVariable("DISKISCANNER_DATA_ROOT");
         try
         {
-            Environment.SetEnvironmentVariable("ZZZ_SCANNER_DATA_ROOT", root);
+            Environment.SetEnvironmentVariable("DISKISCANNER_DATA_ROOT", root);
             var target = HelperInstallationManager.ManagedHelperPath();
             var backup = target + ".previous";
             var updater = Path.Combine(root, "helper", ".staging", "helper-1.3.1.exe");
@@ -415,7 +415,7 @@ internal static partial class Program
         finally
         {
             HelperUpdateTransactionManager.ResetForTests();
-            Environment.SetEnvironmentVariable("ZZZ_SCANNER_DATA_ROOT", previousRoot);
+            Environment.SetEnvironmentVariable("DISKISCANNER_DATA_ROOT", previousRoot);
             if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
         }
     }
@@ -423,10 +423,10 @@ internal static partial class Program
     private static async Task TestHelperUpdateInterruptionRecoveryAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), "zzz-helper-update-recovery-test", Guid.NewGuid().ToString("N"));
-        var previousRoot = Environment.GetEnvironmentVariable("ZZZ_SCANNER_DATA_ROOT");
+        var previousRoot = Environment.GetEnvironmentVariable("DISKISCANNER_DATA_ROOT");
         try
         {
-            Environment.SetEnvironmentVariable("ZZZ_SCANNER_DATA_ROOT", root);
+            Environment.SetEnvironmentVariable("DISKISCANNER_DATA_ROOT", root);
             var target = HelperInstallationManager.ManagedHelperPath();
             var backup = target + ".previous";
             var updater = Path.Combine(root, "helper", ".staging", "helper-1.3.1.exe");
@@ -475,32 +475,32 @@ internal static partial class Program
         finally
         {
             HelperUpdateTransactionManager.ResetForTests();
-            Environment.SetEnvironmentVariable("ZZZ_SCANNER_DATA_ROOT", previousRoot);
+            Environment.SetEnvironmentVariable("DISKISCANNER_DATA_ROOT", previousRoot);
             if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
         }
     }
 
     private static Task TestManagedOutputRootAsync()
     {
-        var root = Path.Combine(Path.GetTempPath(), "zzz-scanner-output-test", Guid.NewGuid().ToString("N"));
-        var previous = Environment.GetEnvironmentVariable("ZZZ_SCANNER_OUTPUT_ROOT");
+        var root = Path.Combine(Path.GetTempPath(), "diskiscanner-output-test", Guid.NewGuid().ToString("N"));
+        var previous = Environment.GetEnvironmentVariable("DISKISCANNER_OUTPUT_ROOT");
         try
         {
-            Environment.SetEnvironmentVariable("ZZZ_SCANNER_OUTPUT_ROOT", root);
+            Environment.SetEnvironmentVariable("DISKISCANNER_OUTPUT_ROOT", root);
             var output = AppPaths.CreateScanDirectory();
             AssertTrue(Path.GetFullPath(output).StartsWith(Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase));
             return Task.CompletedTask;
         }
         finally
         {
-            Environment.SetEnvironmentVariable("ZZZ_SCANNER_OUTPUT_ROOT", previous);
+            Environment.SetEnvironmentVariable("DISKISCANNER_OUTPUT_ROOT", previous);
             if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
         }
     }
 
     private static async Task TestInstalledRuntimeVerificationAsync()
     {
-        var root = Path.Combine(Path.GetTempPath(), "zzz-scanner-runtime-test", Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), "diskiscanner-runtime-test", Guid.NewGuid().ToString("N"));
         var packagePath = Path.Combine(root, "scanner.zip");
         var installDirectory = Path.Combine(root, "runtime");
         Directory.CreateDirectory(root);
@@ -509,7 +509,7 @@ internal static partial class Program
         {
             using (var archive = ZipFile.Open(packagePath, ZipArchiveMode.Create))
             {
-                WriteEntry(archive, "ZZZ-Scanner.Next.exe", "scanner-binary");
+                WriteEntry(archive, "Diskiscanner.exe", "scanner-binary");
                 WriteEntry(archive, "Data/config.json", "{}");
             }
 
@@ -517,7 +517,7 @@ internal static partial class Program
             await HelperSecurity.VerifyInstalledRuntimeAsync(
                 packagePath,
                 installDirectory,
-                "ZZZ-Scanner.Next.exe",
+                "Diskiscanner.exe",
                 CancellationToken.None);
 
             Directory.CreateDirectory(Path.Combine(installDirectory, "Scans"));
@@ -525,14 +525,14 @@ internal static partial class Program
             await HelperSecurity.VerifyInstalledRuntimeAsync(
                 packagePath,
                 installDirectory,
-                "ZZZ-Scanner.Next.exe",
+                "Diskiscanner.exe",
                 CancellationToken.None);
 
-            await File.WriteAllTextAsync(Path.Combine(installDirectory, "ZZZ-Scanner.Next.exe"), "tampered");
+            await File.WriteAllTextAsync(Path.Combine(installDirectory, "Diskiscanner.exe"), "tampered");
             await AssertThrowsAsync<InvalidDataException>(() => HelperSecurity.VerifyInstalledRuntimeAsync(
                 packagePath,
                 installDirectory,
-                "ZZZ-Scanner.Next.exe",
+                "Diskiscanner.exe",
                 CancellationToken.None));
         }
         finally
@@ -1071,7 +1071,7 @@ internal static partial class Program
         var compact = Encoding.UTF8.GetByteCount(JsonSerializer.Serialize(
             new { cmd = "scan_complete", data = new { items, completed = items.Length } },
             JsonDefaults.Wire));
-        AssertTrue(compact < ZZZScannerHelper.Program.MaxWebSocketMessageBytes,
+        AssertTrue(compact < Diskiscanner.Helper.Program.MaxWebSocketMessageBytes,
             $"9999-item compact message exceeded the Helper fallback cap: {compact} bytes.");
 
         var streamed = Encoding.UTF8.GetByteCount(JsonSerializer.Serialize(
@@ -1943,7 +1943,7 @@ internal static partial class Program
         var reportedExitCode = 0;
         var terminateCount = 0;
         var stoppedPump = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        await ZZZScannerHelper.Program.RunScannerSupervisorAsync(
+        await Diskiscanner.Helper.Program.RunScannerSupervisorAsync(
             _ => stoppedPump.Task,
             _ => Task.FromResult(unchecked((int)0xC0000005)),
             _ =>
@@ -1970,7 +1970,7 @@ internal static partial class Program
         terminateCount = 0;
         var pumpFaults = 0;
         var transportFailures = 0;
-        await ZZZScannerHelper.Program.RunScannerSupervisorAsync(
+        await Diskiscanner.Helper.Program.RunScannerSupervisorAsync(
             _ => Task.FromException(new WebSocketException("child socket failed")),
             cancellation => Task.Run(async () =>
             {
@@ -2004,7 +2004,7 @@ internal static partial class Program
         using var cancellation = new CancellationTokenSource();
         var expectedShutdown = false;
         exitCount = 0;
-        var canceledSupervisor = ZZZScannerHelper.Program.RunScannerSupervisorAsync(
+        var canceledSupervisor = Diskiscanner.Helper.Program.RunScannerSupervisorAsync(
             token => Task.Delay(Timeout.InfiniteTimeSpan, token),
             token => Task.Run(async () =>
             {
@@ -2030,12 +2030,12 @@ internal static partial class Program
 
     private static Task TestHelperScannerMessageLimitAsync()
     {
-        ZZZScannerHelper.Program.EnsureScannerMessageSize(0, ZZZScannerHelper.Program.MaxWebSocketMessageBytes);
-        ZZZScannerHelper.Program.EnsureScannerMessageSize(ZZZScannerHelper.Program.MaxWebSocketMessageBytes - 1, 1);
-        AssertThrows<ZZZScannerHelper.Program.ScannerMessageTooLargeException>(() =>
-            ZZZScannerHelper.Program.EnsureScannerMessageSize(ZZZScannerHelper.Program.MaxWebSocketMessageBytes, 1));
-        AssertThrows<ZZZScannerHelper.Program.ScannerMessageTooLargeException>(() =>
-            ZZZScannerHelper.Program.EnsureScannerMessageSize(-1, 1));
+        Diskiscanner.Helper.Program.EnsureScannerMessageSize(0, Diskiscanner.Helper.Program.MaxWebSocketMessageBytes);
+        Diskiscanner.Helper.Program.EnsureScannerMessageSize(Diskiscanner.Helper.Program.MaxWebSocketMessageBytes - 1, 1);
+        AssertThrows<Diskiscanner.Helper.Program.ScannerMessageTooLargeException>(() =>
+            Diskiscanner.Helper.Program.EnsureScannerMessageSize(Diskiscanner.Helper.Program.MaxWebSocketMessageBytes, 1));
+        AssertThrows<Diskiscanner.Helper.Program.ScannerMessageTooLargeException>(() =>
+            Diskiscanner.Helper.Program.EnsureScannerMessageSize(-1, 1));
         return Task.CompletedTask;
     }
 
@@ -2089,7 +2089,7 @@ internal static partial class Program
 
     private static Task TestScanActivityTerminalGateAsync()
     {
-        var gate = new ZZZScannerHelper.Program.ScanActivityGate();
+        var gate = new Diskiscanner.Helper.Program.ScanActivityGate();
         AssertTrue(!gate.IsActive);
         gate.Start();
         AssertTrue(gate.IsActive);
@@ -2131,14 +2131,14 @@ internal static partial class Program
 
     private static Task TestHelperProtocolV4Async()
     {
-        AssertEqual("1.4.0", ZZZScannerHelper.Program.HelperVersion);
-        AssertEqual(5, ZZZScannerHelper.Program.ProtocolVersion);
-        AssertTrue(ZZZScannerHelper.Program.DefaultCapabilities.Contains("ocr-scan"));
-        AssertTrue(ZZZScannerHelper.Program.DefaultCapabilities.Contains("packet-capture"));
-        AssertTrue(ZZZScannerHelper.Program.IsAllowedOrigin("https://zzzcaculator.top"));
-        AssertTrue(!ZZZScannerHelper.Program.IsAllowedOrigin("https://evil.example"));
-        AssertTrue(ZZZScannerHelper.Program.IsCorsReadableOrigin("https://evil.example"));
-        AssertTrue(!ZZZScannerHelper.Program.IsCorsReadableOrigin("file:///tmp/test"));
+        AssertEqual("1.4.0", Diskiscanner.Helper.Program.HelperVersion);
+        AssertEqual(5, Diskiscanner.Helper.Program.ProtocolVersion);
+        AssertTrue(Diskiscanner.Helper.Program.DefaultCapabilities.Contains("ocr-scan"));
+        AssertTrue(Diskiscanner.Helper.Program.DefaultCapabilities.Contains("packet-capture"));
+        AssertTrue(Diskiscanner.Helper.Program.IsAllowedOrigin("https://zzzcaculator.top"));
+        AssertTrue(!Diskiscanner.Helper.Program.IsAllowedOrigin("https://evil.example"));
+        AssertTrue(Diskiscanner.Helper.Program.IsCorsReadableOrigin("https://evil.example"));
+        AssertTrue(!Diskiscanner.Helper.Program.IsCorsReadableOrigin("file:///tmp/test"));
         return Task.CompletedTask;
     }
 
@@ -2931,7 +2931,7 @@ internal static partial class Program
 
     private static Task TestPartialFullScanBenchmarkTerminalAsync()
     {
-        var scanDirectory = Path.Combine(Path.GetTempPath(), "zzz-scanner-benchmark-terminal", Guid.NewGuid().ToString("N"));
+        var scanDirectory = Path.Combine(Path.GetTempPath(), "diskiscanner-benchmark-terminal", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(scanDirectory);
         try
         {
@@ -3443,10 +3443,10 @@ internal static partial class Program
             SchemaVersion = 1,
             LauncherMinVersion = "1.0.0",
             ScannerVersion = "1.0.36",
-            PackageUrl = "./1.0.36/ZZZ-Scanner.Next-win-x64.zip",
+            PackageUrl = "./1.0.36/Diskiscanner-win-x64.zip",
             Sha256 = new string('a', 64),
             Size = 1024,
-            Entry = "ZZZ-Scanner.Next.exe"
+            Entry = "Diskiscanner.exe"
         };
     }
 
@@ -3475,21 +3475,21 @@ internal static partial class Program
                         Major = 8,
                         MinVersion = "8.0.0"
                     },
-                    PackageUrls = ["./1.0.37/ZZZ-Scanner.Next-win-x64-fdd.zip"],
+                    PackageUrls = ["./1.0.37/Diskiscanner-win-x64-fdd.zip"],
                     Sha256 = new string('a', 64),
                     Size = 1024,
                     ExpandedSize = 4096,
-                    Entry = "ZZZ-Scanner.Next.exe"
+                    Entry = "Diskiscanner.exe"
                 },
                 new ScannerPackage
                 {
                     Id = "win-x64-self-contained",
                     Mode = ScannerPackageModes.SelfContained,
-                    PackageUrls = ["./1.0.37/ZZZ-Scanner.Next-win-x64-self-contained.zip"],
+                    PackageUrls = ["./1.0.37/Diskiscanner-win-x64-self-contained.zip"],
                     Sha256 = new string('b', 64),
                     Size = 2048,
                     ExpandedSize = 8192,
-                    Entry = "ZZZ-Scanner.Next.exe"
+                    Entry = "Diskiscanner.exe"
                 }
             ]
         };
@@ -3514,7 +3514,7 @@ internal static partial class Program
             Sha256 = new string('a', 64),
             Size = 10,
             ExpandedSize = files.Sum(file => file.Size),
-            Entry = "ZZZ-Scanner.Next.exe",
+            Entry = "Diskiscanner.exe",
             Files = files,
         };
     }

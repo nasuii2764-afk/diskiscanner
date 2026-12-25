@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 internal enum NativeEdgeClickDecision
 {

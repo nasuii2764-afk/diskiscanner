@@ -1,10 +1,10 @@
 using System.Drawing;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Ocr;
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Core;
+using Diskiscanner.Ocr;
+using Diskiscanner.Scanning;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 internal static partial class Program
 {
@@ -23,7 +23,7 @@ internal static partial class Program
         // Only the 12 distances are from the reports. The follow-up frames are synthetic.
         yield return ("RC1 release after 63 items", () => ReplayRelease([41,32,23,16,20,20,15,8,5,4,13,0]));
         yield return ("RC1 release after 144 items", () => ReplayRelease([24,36,26,15,27,13,7,7,3,5,17,0]));
-        if (Environment.GetEnvironmentVariable("ZZZ_SCANNER_RC1_FIXTURE") is { Length: > 0 } path)
+        if (Environment.GetEnvironmentVariable("DISKISCANNER_RC1_FIXTURE") is { Length: > 0 } path)
             yield return ("RC1 local warehouse OCR at native resolutions", () => CheckWarehouseFixture(path));
     }
 

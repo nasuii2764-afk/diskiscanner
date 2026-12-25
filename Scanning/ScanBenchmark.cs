@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Text.Json;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Core;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Core;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public static partial class ScanBenchmark
 {

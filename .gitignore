@@ -8,7 +8,7 @@ publish-helper*/
 dist/
 artifacts/
 tmp-fast-*/
-ZZZ-Scanner.Next-win-x64*.zip
+Diskiscanner-win-x64*.zip
 
 # Runtime scan output
 Scans/

@@ -1,4 +1,4 @@
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 internal enum ScanPace { Normal, Uneven, Slow }
 

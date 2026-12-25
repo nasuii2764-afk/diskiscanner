@@ -2,7 +2,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Security.Cryptography;
 
-namespace ZZZScannerHelper;
+namespace Diskiscanner.Helper;
 
 internal static class HelperSecurity
 {
@@ -441,7 +441,7 @@ internal sealed class ScannerManifest
     public List<string> PackageUrls { get; set; } = [];
     public string Sha256 { get; set; } = "";
     public long Size { get; set; }
-    public string Entry { get; set; } = "ZZZ-Scanner.Next.exe";
+    public string Entry { get; set; } = "Diskiscanner.exe";
     public long ExpandedSize { get; set; }
     public ScannerSupport? Support { get; set; }
     public List<ScannerPackage> Packages { get; set; } = [];
@@ -489,7 +489,7 @@ internal sealed class ScannerPackage
     public string Sha256 { get; set; } = "";
     public long Size { get; set; }
     public long ExpandedSize { get; set; }
-    public string Entry { get; set; } = "ZZZ-Scanner.Next.exe";
+    public string Entry { get; set; } = "Diskiscanner.exe";
     public List<ScannerPackageFile> Files { get; set; } = [];
 }
 

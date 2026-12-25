@@ -41,15 +41,15 @@ B06에는 RC3.1에 의해 저장된 31개의 오래된 벤치마크 샘플, B/C�
 
 ~~~powershell
 $b = (Resolve-Path 'Experiments/1.0.54-rc3.2-e/baseline').Path
-dotnet build Tests/ZZZ-Scanner.Next.RegressionTests.csproj -c Release --no-restore -p:NuGetAudit=false -p:UseSharedCompilation=false -nodeReuse:false
-$t = 'Tests/bin/Release/net8.0-windows/ZZZ-Scanner.Next.RegressionTests.dll'
-$env:ZZZ_SCANNER_RC1_FIXTURE = ''
-$env:ZZZ_SCANNER_RC2_TAIL = ''
+dotnet build Tests/Diskiscanner.RegressionTests.csproj -c Release --no-restore -p:NuGetAudit=false -p:UseSharedCompilation=false -nodeReuse:false
+$t = 'Tests/bin/Release/net8.0-windows/Diskiscanner.RegressionTests.dll'
+$env:DISKISCANNER_RC1_FIXTURE = ''
+$env:DISKISCANNER_RC2_TAIL = ''
 dotnet $t
-$env:ZZZ_SCANNER_RC1_FIXTURE = "$b/fixtures/rc1"
-$env:ZZZ_SCANNER_RC2_TAIL = "$b/fixtures/tail.png"
+$env:DISKISCANNER_RC1_FIXTURE = "$b/fixtures/rc1"
+$env:DISKISCANNER_RC2_TAIL = "$b/fixtures/tail.png"
 dotnet $t
-dotnet $t --check-delayed-panels $env:ZZZ_SCANNER_RC1_FIXTURE
+dotnet $t --check-delayed-panels $env:DISKISCANNER_RC1_FIXTURE
 ~~~
 
 매번 종료 코드를 개별적으로 유지하십시오. B06은 `dotnet <D7 DLL> --scan-benchmark <스캔 디렉터리 복사본>`를 사용합니다. B07은 [Test-RcEvidence.ps1](../../../Tests/Test-RcEvidence.ps1)의 Candidate, EvidenceDirectory, ReferenceExport 및 OutputDirectory 매개 변수를 사용합니다. 검수 스크립트는 확인 복사본에 기록되며 원본 디렉터리에서는 직접 복구를 수행할 수 없습니다. 과거 규칙은 현재 후보자와 별도로 확인됩니다.
@@ -213,7 +213,7 @@ Pop-Location
 
 **대비 소스** 현재 부팅 판독값은 970이고 이전 D6에는 999개 항목이 있었습니다. 기존 일련번호를 그대로 사용하면 5번째부터 차이가 발생합니다. `reference200.json`의 처음 22개 항목은 E4를 통해 두 번 검증되었습니다. 23번째부터 200번째 항목은 기존 일련번호 D6에서 5를 뺀 값을 기준으로 계산된다. 이전 일련번호를 현재 일련번호로 교체한 후 초기 테스트에서 166개 항목의 성공 데이터는 하나씩 일치하며, 나머지 12개 이전 기록의 해당 위치는 모두 224헬스 포인트이다. 224를 보려면 항목 54의 스크린샷을 확인하세요. 다시 테스트하기 전에 비교가 생성됩니다. 이는 동일한 창고의 이전 스캔 기록과 접두사 간의 교차 확인이며, 플레이트별로 수동으로 표시되지 않습니다. 중간 버전과 3회 교차 후보는 E5로 표시되며 해시로 구분되어야 합니다.
 
-| 바이너리 디렉터리 | ZZZ-Scanner.Next.dll SHA-256 |
+| 바이너리 디렉터리 | Diskiscanner.dll SHA-256 |
 |---|---|
 | e4 | `091757149FA56D820B45E9B91F7ED9F33303B94288A5EE03A11AAD1D9A181C60` |
 | ocr-fixed | `1F4CA4C93B7E8F890A7C251AD2E2DE00E51A70B76EEE6DBECE7890A0B4579EEE` |
@@ -232,12 +232,12 @@ Pop-Location
 
 ```powershell
 $w = 'Experiments/1.0.54-rc3.2-e/resources'
-$env:ZZZ_SCANNER_RC1_FIXTURE = (Resolve-Path 'Experiments/res-test-20261105').Path
-$env:ZZZ_SCANNER_RC2_TAIL = (Get-ChildItem 'Experiments/1.0.54-rc2-20261221-205628/full-unknown/scans/*/navigation-failure-top-107.png' | Select-Object -First 1).FullName
+$env:DISKISCANNER_RC1_FIXTURE = (Resolve-Path 'Experiments/res-test-20261105').Path
+$env:DISKISCANNER_RC2_TAIL = (Get-ChildItem 'Experiments/1.0.54-rc2-20261221-205628/full-unknown/scans/*/navigation-failure-top-107.png' | Select-Object -First 1).FullName
 pwsh -NoProfile -File scripts/test-rc-offline.ps1 -RequireFixtures
-dotnet Tests/bin/Release/net8.0-windows/ZZZ-Scanner.Next.RegressionTests.dll --probe-rc-resources
+dotnet Tests/bin/Release/net8.0-windows/Diskiscanner.RegressionTests.dll --probe-rc-resources
 pwsh -NoProfile -File Tests/Probe-RcRound3.ps1 -Calculator ../zzz_calculator-rc32e-scan
-$candidate = "$w/final/ZZZ-Scanner.Next.dll"
+$candidate = "$w/final/Diskiscanner.dll"
 pwsh -NoProfile -File scripts/test-rc-full.ps1 -Candidate $candidate -EvidenceDirectory "$w/full2"
 ```
 
@@ -247,13 +247,13 @@ pwsh -NoProfile -File scripts/test-rc-full.ps1 -Candidate $candidate -EvidenceDi
 
 - **E5-10** · `full2`는 항목 963 이후 중단되어 313.950초가 소요됩니다. 처음 963개 항목이 모두 맞는 것으로 확인되었으며, OCR실패, 누락번호, 미제출이 모두 0인 것으로 확인되었습니다. 저장된 부분결과를 `-Scenario Interrupted -ExpectedReason scan_navigation_failed`로 검증해 보세요. 시야 상단의 105번째 행이 보일 때 하단이 확인되며 슬라이더의 중심은 851이며 실제 측정값은 행당 6픽셀입니다. 마지막 행의 첫 번째 그룹에서는 3개의 연속 프레임에 7개 항목을 읽었고, 두 번째 그룹과 재수집에서는 총 4회의 행 차이가 6/8/14/5로 나타났다. 가장 큰 항을 제거하면 원래 기준인 18을 초과하는 19가 됩니다. 이전 로그는 프레임별로 첫 번째 성공이 발생했을 때 선 차이와 양쪽 끝의 좌표를 기록하지 않으며, 당시 새로운 복구 조건이 충족되었음을 증명할 수 없습니다.
 - **E5-11** · `nav-control/control.log`는 기존 생산 로직 및 수정된 192포인트 행 시그니처과 유사한 충돌을 시뮬레이션합니다. 첫 번째 행 차이 세트 4/6/12/4는 구성된 값이고 두 번째 세트는 실제 실패 점수를 사용합니다. 원래 로직은 36/43번만 성공했고, 나머지 7개 항목은 방문하지 않았습니다. 추가로 4개 세트의 시뮬레이션 슬라이더가 1픽셀씩 이동하고, 행 간격이 1픽셀이고, 잘못된 행이 잘못되었으며, 앞뒤 변화 방향이 반대입니다. 36개는 예약되어 있어 수용되지 않았습니다. 이전 `nav-before.log` 및 `run-49630feca3e74c3d84e038e980071e3b`의 잘못된 행 삽입은 다른 길이와 동일한 해시를 사용하며 오류는 정적이며 더 이상 사용되지 않는 것으로 간주됩니다. 이전 및 새 프로덕션 로직 모두 동일한 수정된 테스트 사본을 사용하여 다시 실행되었습니다. 잘못된 행은 인접한 행에서 동일한 크기의 샘플로 변경되었으며 측정된 행 차이는 56/55/51/62였습니다.
-- **E5-12** · 개정 버전 `tail/ZZZ-Scanner.Next.dll`의 SHA-256은 `FD9573DF0D6367E46B4A9830C8EC6CBF733A02C233CAEFF19A7A0EBB24A7E3AC`입니다. `run-4187909f6e8241a1bc3957de227efeca`의 결합 빌드와 일치합니다. `regression-tail.log` 405/405, 32/32, 16/16. `combo-verified.log` 6개 그룹 33, 36, 79, 19, 26, 77, 총 270/270. 정상적인 변동을 시뮬레이션할 때 보조판정은 실제로 11회에 달해 43개 항목이 모두 완료됐다. 나머지 4개 그룹은 모두 전진을 거부하고 스페이스 클릭 없이 36개의 항목을 유지했습니다. 빈 샘플과 해시가 동일하고 길이가 다른 샘플에 대한 거부 제어가 추가되었습니다. 세 개의 하위 에이전트가 테스트 입력, 생산 지점 및 결과를 독립적으로 검토했습니다. `pressure-tail.log`는 12개의 재구성 및 백로그 검증, 47개의 실패한 사진, 9개의 취소, 3개의 비우기를 통과했으며 282~283을 처리합니다.
+- **E5-12** · 개정 버전 `tail/Diskiscanner.dll`의 SHA-256은 `FD9573DF0D6367E46B4A9830C8EC6CBF733A02C233CAEFF19A7A0EBB24A7E3AC`입니다. `run-4187909f6e8241a1bc3957de227efeca`의 결합 빌드와 일치합니다. `regression-tail.log` 405/405, 32/32, 16/16. `combo-verified.log` 6개 그룹 33, 36, 79, 19, 26, 77, 총 270/270. 정상적인 변동을 시뮬레이션할 때 보조판정은 실제로 11회에 달해 43개 항목이 모두 완료됐다. 나머지 4개 그룹은 모두 전진을 거부하고 스페이스 클릭 없이 36개의 항목을 유지했습니다. 빈 샘플과 해시가 동일하고 길이가 다른 샘플에 대한 거부 제어가 추가되었습니다. 세 개의 하위 에이전트가 테스트 입력, 생산 지점 및 결과를 독립적으로 검토했습니다. `pressure-tail.log`는 12개의 재구성 및 백로그 검증, 47개의 실패한 사진, 9개의 취소, 3개의 비우기를 통과했으며 282~283을 처리합니다.
 - **E5-13** · `tail`를 사용하여 세 번째 전체 위치에 대해 `full3`를 스캔합니다. 1920×1080, DPI 96, 폴백 없는 DXGI, 312.060초 소요(깊은 창고 포함), 970/970 항목은 E5-08 동결 제어와 일치합니다. 초기, 추정, 확정, 최종 개수는 모두 970개, 108개 행, 마지막 행에 7개이며, 실패, 누락된 개수, 재시도, 미제출 개수는 모두 0이다. 마지막 방문 전후 각 조별로 3표, 총 12회에 7표가 나왔다. 실기기의 공동 판단은 액세스 전 6회, 계산에서 5회, 위치 검토에서 1회 실행되었습니다. 기존 D6 비교에서는 일련번호를 무시하고 중복 항목을 유지하며 965개의 항목을 일치시킬 수 있으며 그 중 5개는 현재 기록에 고유합니다.
 - **E5-14** · `full3` 리소스 파일에는 총 290행의 샘플이 있습니다. 최대 작업 세트는 295.0MiB이고 중앙값은 248.9, 248.0, 247.2, 246.9MiB이며 72개 샘플마다 4개의 세그먼트로 나뉩니다. 핸들 피크는 576이고 4개 세그먼트 중앙값은 574, 574, 572, 572입니다. 내보낸 후 최종 샘플: 167.7MiB, 핸들 422개, 완료됨 970개, 백로그 0개입니다. 백로그는 샘플링 시점에 2개 항목으로 제한됩니다. 8개의 인접 셀 왕복에 대한 총 29.688초와 988개의 선택 프레임 그리드 확인이 모두 동일한 프레임에서 잘려져 총 1.387초가 되었습니다. 또한 1078개의 동일한 프레임과 964개의 인접 프레임 슬라이더 검증이 있습니다. 등급 수준 검토가 실행되지 않으며 소요 시간을 추론할 수 없습니다. 현재 제어로는 속도 개선을 입증하거나 장기적인 누락을 배제하기에는 충분하지 않습니다. 각 섹션에서 소요되는 시간이 중복됩니다.
 - 세 라운드 모두 자체 파일 및 DLL 검증을 기반으로 진행됩니다. `-RequireTiming`는 3라운드에서 통과했고 `verified-full3.log`는 유지되었습니다. 첫 번째 라운드는 ItemFailure이고, 두 번째 라운드는 Interrupted이며, 세 번째 라운드와 결합하여 동일한 버전의 3회 연속 라운드를 보고할 수 없습니다. E-009는 버전 이후에도 공식 장면 매트릭스를 동결해야 합니다. 이번 실제 테스트에서는 브라우저 가져오기, 프로세스 간 중지 또는 공식 창고에 대한 쓰기가 수행되지 않았습니다.
 
 ```powershell
-$candidate = "$w/tail/ZZZ-Scanner.Next.dll"
+$candidate = "$w/tail/Diskiscanner.dll"
 pwsh -NoProfile -File scripts/test-rc-full.ps1 -Candidate $candidate -EvidenceDirectory "$w/full3"
 pwsh -NoProfile -File scripts/verify-rc-scan.ps1 -Candidate $candidate -EvidenceDirectory "$w/full3" -ReferenceExport "$w/reference970.json" -RequireTiming
 ```

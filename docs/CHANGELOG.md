@@ -35,7 +35,7 @@
 - Scanner 1.0.49를 기반으로 개발되었습니다. 출시되지 않은 1.0.50 위상 프로브 실험은 별도의 분기에 남아 있으며 병합되지 않습니다.
 - 게임 업데이트 후 마지막 행을 클릭해도 더 이상 목록이 스크롤되지 않습니다. 두 개의 내장 프로필은 기본적으로 다시 `WheelVerified`로 변경되고 선택 프레임 앵커 `verify`가 활성화됩니다. 선택한 디스크의 화면 행 번호는 각 스크롤 후에 추적됩니다. 커서가 제거된 후 두 개의 연속 프레임이 일관되고 행이 제출되기 전에 그리드가 안정적입니다. 경계를 넘나드는 두 행과 안정적인 구조적 충돌이 무사히 멈출 것이다.
 - 선택된 박스는 좌우 수직 모서리의 기하학과 고유성을 통해 인식되며, 동일한 확장 그리드 프레임이 재사용됩니다. 구조적 검토에서는 대신 카드의 실제 간격 내부 영역을 사용합니다. 이전 분기 시그니처은 `off` 및 폴백 트랜잭션에만 예약되어 있습니다. 신뢰할 수 있는 앵커가 있으면 슬라이더의 작은 변위로 인해 더 이상 행 수가 결정되지 않습니다.
-- `--selection-anchor off|shadow|verify|strict`, `--selection-anchor-capture`, `--selection-anchor-eval`, `--wheel-anchor-probe`가 추가되었으며 환경 변수 `ZZZ_SCANNER_SELECTION_ANCHOR`가 우선 순위가 가장 높습니다.
+- `--selection-anchor off|shadow|verify|strict`, `--selection-anchor-capture`, `--selection-anchor-eval`, `--wheel-anchor-probe`가 추가되었으며 환경 변수 `DISKISCANNER_SELECTION_ANCHOR`가 우선 순위가 가장 높습니다.
 - 벤치마크 정확성 및 종료 코드를 계산하는 앵커 기반 조정 게이트. 제로 변위 자체는 끝을 증명할 수 없으며 슬라이더가 트랙 끝에 도달했다는 독립적인 이중 프레임 증거도 필요합니다. 스캔이 끝나면 마지막 행이 보이고, 숫자가 일치하지 않는 경우 부분은 `inventory_count_mismatch_at_observed_bottom`로 출력됩니다.
 - 서로 다른 검증된 셀는 정확히 동일한 속성을 내보낼 수 있습니다. 두 개의 인접한 항목이 정확히 동일한 경우에도 인접 셀 간의 왕복에 대한 증거가 있어야 합니다(위치 증거는 상세 정보 패널이 새로 고쳐졌음을 증명하지 않습니다). 셀 위치는 스크린샷과 함께 변경할 수 없는 값으로 비동기 OCR에 전달되며 같은 셀를 두 번 읽으면 계속 중지됩니다. 벤치마크에서는 동일한 콘텐츠 그룹의 중복 항목과 확인되지 않은 중복 항목, 서로 다른 위치에서 확인된 항목, 확인되지 않은 중복 항목을 각각 계산합니다.
 - 다음 번에는 검증/엄격이 "슬라이더 러프 판단 + 2행 앵커 독립 확인"으로 변경되며, 딥 리스트 러프 복구는 최대 2라운드까지 진행됩니다. 확인 전에는 스캔 결과가 생성되지 않습니다.
@@ -59,7 +59,7 @@
 
 - 공식 버전이 미공개 1.0.46 로컬 후보에서 1.0.47로 업그레이드되었습니다. Helper는 1.3.1로 계속 동결되며 브라우저와 Helper 프로토콜은 v4를 계속 사용합니다.
 - 고속 모드는 `Safe + TextCore`를 고정적으로 사용하고, 최소 허용 시간은 120ms이며, 자세한 텍스트와 대상 선택은 각각 2개의 연속 프레임에 대해 안정적입니다. 동일한 지문을 가진 인접한 물체는 인접 셀 왕복 검증을 완료한 후에만 허용될 수 있습니다.
-- DXGI는 기본적으로 원시 BGRA 프레임을 직접 사용하고, `ZZZ_SCANNER_DXGI_RAW=0`는 비트맵 경로를 강제로 적용할 수 있으며, `1`는 원시 BGRA 프레임을 강제로 적용할 수 있습니다. 로그에는 정책, 실제 프레임 백엔드 및 대체 이유도 기록되며 GDI 대체 계약은 변경되지 않습니다.
+- DXGI는 기본적으로 원시 BGRA 프레임을 직접 사용하고, `DISKISCANNER_DXGI_RAW=0`는 비트맵 경로를 강제로 적용할 수 있으며, `1`는 원시 BGRA 프레임을 강제로 적용할 수 있습니다. 로그에는 정책, 실제 프레임 백엔드 및 대체 이유도 기록되며 GDI 대체 계약은 변경되지 않습니다.
 - 원시 프레임은 더 이상 고정 폴링 지연을 중첩하지 않으며, 대상 선택 증거는 두 프레임에 도달한 후 래치되고, 상세 사항은 강력한 변경이 확인된 후 래치되며, TextCore는 더 이상 관련 없는 패널 프로브를 다시 계산하지 않습니다. 이러한 최적화는 120ms, 안정적인 프레임 또는 상세 변경 임계값을 줄이지 않습니다.
 - 하향 탐색은 최종 `rowsAdvanced=1`만 허용합니다. 강력한 두 행의 구조적 증거는 항상 차단됩니다. 스크롤 막대가 정확히 한 줄이고 구조적 충돌이 강력한 증거 임계값에 도달하지 않는 경우에만 스크롤 막대가 약한 구조 오판을 덮도록 허용됩니다.
 - 벤치마크는 단일 행이 아닌 완성, 2행 적용 범위, 검증되지 않은 인접 중복, 실패한 최종 상태 및 OCR 드레인 불일치를 정확성에 통합하고 정확성 게이트 중 하나라도 실패하면 종료 코드 1을 반환합니다.
@@ -125,15 +125,15 @@
 - `scan_complete` 새로운 기능은 `queued`, `completed` 및 보안 세션 진단을 집계합니다. 기존 필드는 계속 호환됩니다. 웹 페이지는 이러한 마스크된 필드만 업로드할 수 있으며 스캐너에서 드라이브 배열, 스크린샷, OCR 텍스트, 로컬 디렉터리, 전체 로그 또는 예외 스택을 읽을 필요가 없습니다.
 - 새로운 구조화된 패널 시간 초과 진단 계약이 회귀 프로젝트에 추가되었습니다. 현재 17개의 Helper/Scanner 회귀 테스트가 모두 통과되었습니다. 공식 Windows CI는 `-RequireVCRedistLayout`를 사용하여 구축되었으며 이중 패킷 볼륨(FDD `21756850` 바이트, SHA-256 `6488a032b22c9cf907ea3637927b3c8df3b9bd7a04162818c3244cec80d57ea0`)을 통해 제어됩니다. 자체 포함 패킷 `84775658` 바이트, SHA-256 `cc1552a38536b764373c24821af003b7e85adb097f3611653a86783c2a06b037`. 빌드 보고서에서 `vcRuntimeSource=vc-redist-layout`가 확인되었습니다. System32 대체 아티팩트는 공식적으로 출시된 자산으로 허용되지 않습니다. Helper는 이미 출시된 1.2.1을 계속 사용하므로 이 파이프라인에서 동일한 버전의 반복 빌드로 다룰 필요가 없습니다.
 
-- Helper 1.2.1은 1.1.x 업그레이드 막다른 골목을 수정합니다. 부트로더를 다운로드하고 먼저 포트 22355가 실제로 ZZZ Scanner Helper인지 확인한 다음 상태 확인 버전과 일치하도록 고유 프로세스의 이름과 파일 버전을 요구합니다. 이전 프로세스는 사용자 확인, 포트 해제를 기다리고, 고정 경로 복사본을 설치 및 확인하고, 프로토콜을 등록하고, 관리형 Helper를 시작한 후에만 닫힙니다. 알 수 없는 서비스, 여러 후보, 버전 불일치, 취소, 종료 실패 또는 포트 릴리스 시간 초과로 인해 프로세스가 종료되지 않습니다.
+- Helper 1.2.1은 1.1.x 업그레이드 막다른 골목을 수정합니다. 부트로더를 다운로드하고 먼저 포트 22355가 실제로 Diskiscanner Helper인지 확인한 다음 상태 확인 버전과 일치하도록 고유 프로세스의 이름과 파일 버전을 요구합니다. 이전 프로세스는 사용자 확인, 포트 해제를 기다리고, 고정 경로 복사본을 설치 및 확인하고, 프로토콜을 등록하고, 관리형 Helper를 시작한 후에만 닫힙니다. 알 수 없는 서비스, 여러 후보, 버전 불일치, 취소, 종료 실패 또는 포트 릴리스 시간 초과로 인해 프로세스가 종료되지 않습니다.
 - 웹 페이지는 Helper 버전 및 프로토콜을 읽은 후 스캐너 매니페스트를 요청할 수 있습니다. 1.1.x에서는 "다운로드 및 업데이트 Helper"와 "재감지"만 표시합니다. 이전 버전의 프로토콜 v3은 자동으로 `update_helper`를 호출하고 연결이 끊어진 동안 스캔 프로세스를 유지하며 다시 연결한 후에도 OCR을 계속 준비합니다. 자동 업데이트 실패 시 재시도와 수동 다운로드가 모두 제공됩니다.
 - 릴리스 스크립트는 헬퍼 프로젝트 버전에서 `launcherMinVersion`를 생성하고, 헬퍼 릴리스 태그는 스캐너 태그에서 분리되며, 헬퍼 자산만 생성하도록 `-HelperOnly`를 지원합니다. Helper 1.2.1은 `8137728` 바이트, SHA-256 `d3c88f1f7556e9bab15f7129e253d2c5527b0f5009a84d52a7a0acd354f326ae`입니다. Scanner 1.0.38 두 개의 기존 패키지는 재구축되거나 교체되지 않았으며 해시는 변경되지 않은 상태로 유지됩니다.
 
-- 1.0.38/Helper 1.2.0 장기 상주 파일을 관리형 Helper 및 핸드셰이크를 완료한 활성 OCR 런타임으로 통합했습니다. Helper는 첫 번째 확인 후 `%LOCALAPPDATA%\ZZZScannerNext\helper`에 설치되며 프로토콜 등록은 호스팅 경로에 고정됩니다. 다운로드한 부트 복사본은 해시가 일관되고 관리 프로세스가 인계된 후에 삭제됩니다.
+- 1.0.38/Helper 1.2.0 장기 상주 파일을 관리형 Helper 및 핸드셰이크를 완료한 활성 OCR 런타임으로 통합했습니다. Helper는 첫 번째 확인 후 `%LOCALAPPDATA%\Diskiscanner\helper`에 설치되며 프로토콜 등록은 호스팅 경로에 고정됩니다. 다운로드한 부트 복사본은 해시가 일관되고 관리 프로세스가 인계된 후에 삭제됩니다.
 - 헬퍼 프로토콜이 v3으로 업그레이드되어 `requestId`와 함께 `get_storage_info`, `cleanup_storage` 및 `update_helper`가 추가되었습니다. 저장소 통계는 Helper, 런타임, 설치 패키지, 검색 제품, 로그 및 여유 공간으로 구분됩니다. 정리 실패 경로는 영수증에 기록되어 다음 시작 시 정리 및 재시도됩니다.
 - 스캐너 매니페스트가 스키마 v3으로 업그레이드되어 패키지당 파일별 경로, 크기 및 SHA-256이 추가되었습니다. Helper는 ZIP, 임시 추출 디렉터리 및 파일 목록을 확인한 후 ZIP을 삭제합니다. 이후에 아카이브를 유지하지 않고도 누락, 변조 및 예상치 못한 파일을 확인할 수 있습니다.
 - 활성 버전은 스캐너 하위 프로세스가 WebSocket 핸드셰이크를 완료한 후에만 원자 영수증을 작성합니다. 다운로드, 압축 해제 또는 시작에 실패하면 이전 활성 버전이 유지됩니다. 다른 버전과 패키지 ID는 업그레이드 실패로 인해 사용할 수 없게 되는 것을 방지하기 위해 새 버전이 인계된 후에만 삭제됩니다.
-- 웹 호스팅 스캔은 출력 루트 디렉터리를 `%LOCALAPPDATA%\ZZZScannerNext\outputs`로 마이그레이션합니다. 첫 번째 정리에서는 기록 `runtime/**/Scans`에서 최근에 성공한 제품과 실패한 최신 제품을 마이그레이션하고 나머지 기록 런타임인 ZIP, `.tmp` 및 `.download`를 삭제합니다.
+- 웹 호스팅 스캔은 출력 루트 디렉터리를 `%LOCALAPPDATA%\Diskiscanner\outputs`로 마이그레이션합니다. 첫 번째 정리에서는 기록 `runtime/**/Scans`에서 최근에 성공한 제품과 실패한 최신 제품을 마이그레이션하고 나머지 기록 런타임인 ZIP, `.tmp` 및 `.download`를 삭제합니다.
 - 독립적인 `helper-manifest.json` 및 트랜잭션 Helper 자체 업데이트가 추가되었습니다. HTTPS, 크기 및 SHA-256 확인을 통과한 후 수정된 파일이 새 프로세스로 교체되고, 시작에 성공하면 백업이 삭제되고, 시작에 실패하면 이전 버전이 복원됩니다. Helper 1.1.0은 수동 전환이 필요하며 EXE를 다시 다운로드하지 않습니다.
 - 1.0.38 최종 로컬 릴리스 게이트 패스: FDD `21785760` 바이트, SHA-256 `d63b89fbe07fba77fe641daa33b2aa8f5427f4b93fc95003fefe8c9750f7b78d`; 독립형 패키지 `84835665` 바이트, SHA-256 `39be4d44d2b756db66f36b8308b055495e59ce4174cdb615399ceba293613bf4`; Helper 1.2.0 `8096768` 바이트, SHA-256 `249e2fc2a6226e096ba8094cce5f984d7ff1130344431ced0a74155465937d9b`.
 
@@ -153,13 +153,13 @@
 - 통합 고속 모드 기본값: GUI, CLI 및 WebSocket은 `ScanModeDefaults`를 공유하고 고속 모드는 `early-one-row + adaptive-early-full-roi + recover`를 사용하며 종료 후 `safe + safe + recheck`를 복원합니다.
 - 릴리스 버전 드리프트 수정: `publish-slim.ps1 -Version`는 어셈블리/파일 버전을 작성하고 생성된 EXE를 확인합니다. csproj에서 기본 버전 읽기 및 `-OutputRoot` 격리 확인 릴리스 사용을 지원합니다. `AppInfo.Version`는 대신 어셈블리 버전을 읽습니다.
 - 프로필 조회가 대소문자를 구분하지 않는 엄격한 일치로 변경되었습니다. 알 수 없는 프로필 또는 빈 프로필 파일은 명시적으로 실패하며 첫 번째 프로필은 더 이상 게임 창을 작동하는 데 자동으로 사용되지 않습니다.
-- 다운로드 프로토콜, 매니페스트/경로 탐색, 런타임 무결성, 실제 WebSocket 원본/토큰 핸드셰이크, 빠른 모드, 프로필 및 어셈블리 버전 회귀를 다루는 타사 테스트 종속성 없이 `Tests/ZZZ-Scanner.Next.RegressionTests.csproj`를 추가했습니다.
+- 다운로드 프로토콜, 매니페스트/경로 탐색, 런타임 무결성, 실제 WebSocket 원본/토큰 핸드셰이크, 빠른 모드, 프로필 및 어셈블리 버전 회귀를 다루는 타사 테스트 종속성 없이 `Tests/Diskiscanner.RegressionTests.csproj`를 추가했습니다.
 - 1.0.36 슬롯 안전 핫픽스: Fast OCR 지원이 실행 중일 때 `name` 필드가 강제로 비활성화됩니다. `name`는 여전히 섀도우/평가/훈련을 유지하지만 공식 내보내기는 항상 PP-OCR로 대체됩니다. 캘리브레이터는 패키지 이름 템플릿의 잘못된 수용으로 인해 발생하는 슬롯 오염을 방지하기 위해 더 이상 `name`가 자동으로 지원에 들어가는 것을 허용하지 않습니다.
 - 1.0.36 내보내기 전에 슬롯 하드 검증 및 벤치마크 허용 표시기를 추가했습니다: `slot_out_of_range_count`, `slot_mainstat_violation_count`, `slot_fixed_value_violation_count`, `slot_safety_pass`. 이전 불량 샘플 `runtime\1.0.34\Scans\2026-07-02-18-34-09-134-pf38-77d5`를 재생하면 `slot_safety_pass=false`(`slot_mainstat_violation_count=18`, `slot_fixed_value_violation_count=19` 포함)가 올바르게 결정됩니다.
 - 1.0.36 템플릿 `Data\ocr_fast_templates.json`는 모든 `name` 정책의 `AssistEnabled`를 false로 설정하여 8275 v6 템플릿 샘플을 남겼습니다. 템플릿 SHA-256은 `814e28114378756e7c541c0efe6cfa2469e1e723d0498ba8e73edea58266a076`입니다.
-- 1.0.36은 `publish 1.0.36`로 출시되었으며 웹 페이지용 `Scans` 없이 재생성된 배포 패키지 `dist\ZZZ-Scanner.Next-win-x64-1.0.36-web.zip`, 크기 `47231570` 바이트, SHA-256 ~ `d885c0aef6da61cfcbf994ad2b4e712a31efe8bd87631260fe4f87ea8711c63d`; `dotnet build ZZZ-Scanner.Next.csproj -c Release` 통과, 경고 0 / 오류 0. 로컬 스캔 `publish 1.0.36\Scans\2026-07-09-16-07-11-507-p2784-e284` 120개가 수용을 통과했습니다: `Completed=120`, `Failed=0`, 중복 내보내기 0, `IncompleteRoi=0`, `slot_safety_pass=true`, `profile_route=exact:7`.
+- 1.0.36은 `publish 1.0.36`로 출시되었으며 웹 페이지용 `Scans` 없이 재생성된 배포 패키지 `dist\Diskiscanner-win-x64-1.0.36-web.zip`, 크기 `47231570` 바이트, SHA-256 ~ `d885c0aef6da61cfcbf994ad2b4e712a31efe8bd87631260fe4f87ea8711c63d`; `dotnet build Diskiscanner.csproj -c Release` 통과, 경고 0 / 오류 0. 로컬 스캔 `publish 1.0.36\Scans\2026-07-09-16-07-11-507-p2784-e284` 120개가 수용을 통과했습니다: `Completed=120`, `Failed=0`, 중복 내보내기 0, `IncompleteRoi=0`, `slot_safety_pass=true`, `profile_route=exact:7`.
 - 1.0.35에는 WebSocket `scan_req.processName` 지원이 추가되었습니다. 웹 페이지에서 "Cloud Zero"를 선택하면 `Zenless Zone Zero Cloud`를 전달할 수 있습니다. 스캐너는 기본 `ZenlessZoneZero` 프로세스 이름을 덮어쓰고 `visualProfileClient=cloud`와 함께 1.0.34에 내장된 클라우드 정확한 프로필을 적중합니다. `processName`가 전달되지 않으면 로컬 기본 동작이 유지됩니다.
-- 1.0.35에서는 프레임워크 종속 게시를 사용하여 `publish 1.0.35`를 재생성하고, `Scans`를 제외하고 이를 `47228425` 바이트 크기와 `2a10aa3dc92e50c7ea930d75eda82fef741eff16e8c39f2839240b6fc36b0255`의 SHA-256 크기로 웹 배포 패키지로 압축했습니다. `dotnet build ZZZ-Scanner.Next.csproj -c Release` 통과, 경고 0개/오류 0개.
+- 1.0.35에서는 프레임워크 종속 게시를 사용하여 `publish 1.0.35`를 재생성하고, `Scans`를 제외하고 이를 `47228425` 바이트 크기와 `2a10aa3dc92e50c7ea930d75eda82fef741eff16e8c39f2839240b6fc36b0255`의 SHA-256 크기로 웹 배포 패키지로 압축했습니다. `dotnet build Diskiscanner.csproj -c Release` 통과, 경고 0개/오류 0개.
 - 1.0.34 "로컬 세 번째 기어 + 윤주 영역 제로 대형 창 + 윤주 영역 제로 일반 창 + 윤주 영역 제로 전체 화면"의 v6 Fast OCR 병합 템플릿을 `local-1280x720-current`, `local-1600x900-current`, `local-1920x1080-current`, `cloud-1592x896-current`, `cloud-1440x808-current`, `cloud-1920x1080-current`를 포함하는 공식 `Data/ocr_fast_templates.json`로 업그레이드합니다. 템플릿 `Version=6`, `Feature=canonical-ahash-dhash-vhash-edge-16x16-v6`, `templates=8275`, `ProfileFieldPolicies=42`, `FamilyFieldPolicies=14`. 공식 템플릿에서는 훈련을 위해 `SourceImage`의 로컬 경로를 지웠으며 SHA-256은 `481a7d08e02c514bce3188f6cf04a6126404417e3c1788ed940df8f6ad12c26a`입니다.
 - 윤주 디스트릭트제로 전체화면의 실제 클라이언트 영역은 `1920x1080`, DPI 96으로 감지되며, 프로필은 `cloud-1920x1080-current`입니다. 이 프로필은 3라운드의 클린 섀도우 수집 훈련(모두 `Completed=120`, `Failed=0`, 반복 내보내기 0, `IncompleteRoi=0`, `overlap_hard_stop_count=0`, `row_scroll_overshot_count=0`)을 사용합니다.
 - 클라우드 전체 화면 v6 보정 `false_accepts=0`; `level/mainStat/subStat1/subStat2/subStat3/subStat4`는 기본적으로 활성화되어 있으며, `name`는 `85.000%` 수용률로 인해 PP-OCR을 계속 비활성화하고 폴백합니다.
@@ -176,7 +176,7 @@
 - 클라우드 대형 창 별도의 v6 인덱스 120개 항목 지원 허용 디렉터리 `publish 1.0.33\Scans\2026-07-02-15-55-50-424-p64ec-f3d4`: `completed_per_sec=3.864`, `Completed=120`, `Failed=0`, 반복 내보내기 0, `IncompleteRoi=0`, `ocr_backlog_max=1`, `profile_route=exact:7`, `fast_accepted_per_item_avg=5.958`, `ppocr_roi_per_item_avg=6.042`.
 - 30개의 연기 디렉터리 `publish 1.0.33\Scans\2026-07-02-16-00-24-632-p2bac-9906`: `Completed=30`, `Failed=0`, 중복 내보내기 0, `IncompleteRoi=0`, `profile_route=exact:7`, `fast_accepted_per_item_avg=6.000`, `ppocr_roi_per_item_avg=6.000`가 있는 템플릿 클라우드 큰 창을 병합하고 클라우드 프로필이 엄격하고 정확한 라우팅을 따르고 로컬 템플릿을 오용하지 않는지 확인합니다.
 - 이번 라운드에서 필요에 따라 `publish 1.0.34`를 덮고 풀어줍니다. 릴리스 빌드 및 프레임워크 종속 게시 통과 모두 경고 0/오류 0입니다. 릴리스 패키지의 내장 템플릿 해시는 공식 `Data`, exe `FileVersion=1.0.34.0`와 일치합니다.
-- `scripts/publish-slim.ps1 -Version 1.0.34`는 웹 배포 패키지 `dist\ZZZ-Scanner.Next-win-x64-1.0.34.zip`를 재생성했으며 크기는 `115521420`바이트이고 SHA-256은 `7956191c3894b875851e27199545311703d0cc8a1a141568e9101929ab1db7c0`입니다. zip에는 정리된 `Data/ocr_fast_templates.json`가 포함되어 있습니다.
+- `scripts/publish-slim.ps1 -Version 1.0.34`는 웹 배포 패키지 `dist\Diskiscanner-win-x64-1.0.34.zip`를 재생성했으며 크기는 `115521420`바이트이고 SHA-256은 `7956191c3894b875851e27199545311703d0cc8a1a141568e9101929ab1db7c0`입니다. zip에는 정리된 `Data/ocr_fast_templates.json`가 포함되어 있습니다.
 - 1.0.34 클라우드 대형 창 기본 유효 완전 수용 디렉터리 `publish 1.0.34\Scans\2026-07-02-16-12-06-487-p4320-ff38`: 내장된 릴리스 패키지 사용 `Data\ocr_fast_templates.json`, `Completed=466`, `Failed=0`, `completed_per_sec=3.963`, 반복 내보내기 0, `IncompleteRoi=0`, `overlap_hard_stop_count=0`, `row_scroll_overshot_count=0`, `quick_accept_count=0`, `profile_route=exact:7`, `fast_accepted_per_item_avg=5.726`, `ppocr_roi_per_item_avg=6.274`, `ocr_backlog_max=2`; 467번은 레벨 15가 아닌 것으로 감지되어 웹 페이지 가져오기 규칙에 따라 중지됩니다.
 - 1.0.33 `local-1280x720-current`, `local-1600x900-current`, `local-1920x1080-current`를 포함하는 3단 로컬 해상도 v6 Fast OCR 후보 템플릿을 공식 `Data/ocr_fast_templates.json`로 업그레이드했습니다. 템플릿 `Version=6`, `Feature=canonical-ahash-dhash-vhash-edge-16x16-v6`, `templates=719`, `ProfileFieldPolicies=21`, SHA-256은 `c5b18d4abcd612a4a406f10fc3214e9746f685f403b81c2303cb018b21890a0a`입니다.
 - 세 가지 해상도 수준 모두 120개의 지원과 기본 유효 전체 스캔 수용을 완료했습니다. 기본 유효 전체 용량은 웹 페이지의 공식 가져오기 경로와 일치하는 첫 번째 비레벨 15 드라이브 디스크가 발견될 때 `StopAtNonLevel15=true`가 유지되고 중지됨을 의미합니다. `--include-non15` 전체 위치 판독에는 여전히 후속 부분 ROI 설계가 필요하며 이번 기본 수용 라운드에는 포함되지 않습니다.
@@ -197,7 +197,7 @@
 - 1.0.30에는 다중 환경 비전 프로필이 도입되었습니다. `--collect-visual-profile`, `--visual-profile-client`, `--visual-profile-quality` 및 `--profile-routing strict|family|compatible|auto`가 추가되었습니다. `visual_profile.json`는 요청/감지된 형상, DPI를 기록하고 백엔드 및 라우팅 결정을 캡처합니다.
 - 빠른 OCR 템플릿 인덱스는 프로필 라우팅을 지원하여 동일한 프로필 템플릿에 우선 순위를 부여합니다. 호환 모드는 동일한 클라이언트/유사한 종횡비 템플릿을 시도하고 자동은 전역으로 대체됩니다. `scan.log` 및 벤치마크에는 `PROFILE_HEALTH_*`, `FAST_OCR_PROFILE_ROUTE`, `profile_detected_geometry`, `profile_route` 및 `health_fallback_count`가 추가되었습니다.
 - `--collect-visual-profile`는 기본적으로 빠른 OCR 지원을 끄고 그림자 데이터 세트 및 보수적인 패널/스크롤 전략을 켭니다. 각 수집 라운드 전 보안 프로토콜 항목으로 적합합니다.
-- Helper 릴리스가 NativeAOT + 소스 생성 JSON으로 변경되었으며, `ZZZ-Scanner-Helper.exe`는 ~67.6MB에서 7.4MB로 감소되었으며 로컬 HTTP `/` 및 `/token`를 통해 감지되었습니다.
+- Helper 릴리스가 NativeAOT + 소스 생성 JSON으로 변경되었으며, `Diskiscanner-Helper.exe`는 ~67.6MB에서 7.4MB로 감소되었으며 로컬 HTTP `/` 및 `/token`를 통해 감지되었습니다.
 - 슬리밍 Helper 및 스캐너 zip을 균일하게 생성하기 위해 `scripts/publish-slim.ps1`를 추가했습니다.
 - 자체 포함된 스캐너는 출시 후 사용되지 않는 FFmpeg 비디오 DLL, PDB, 디버그/진단 파일, 기본 가져오기 lib 및 `Scans`/`StabilitySuites` 출력 디렉터리를 자동으로 제거합니다. `1.0.28` OCR zip이 ~129.9MB에서 115.2MB로 줄었습니다.
 - 동일한 OCR 모델, 입력 프로그램 및 1.0.28 매니페스트 프로토콜을 유지합니다. .NET 런타임 추가를 방지하거나 사용자에게 호환성 위험을 제거하기 위해 WinForms 트리밍은 활성화되지 않습니다.
@@ -209,7 +209,7 @@
 - `scan.log` 시작 부분에 `AppVersion`, 어셈블리/파일 버전, exe 경로, exe 수정 시간 및 런타임 디렉터리를 추가했습니다. WebSocket `hello/pong/scan_complete/scan_error`는 동일한 스캐너 진단 정보를 반환합니다.
 - `--scan-benchmark` `overlap_conflict_*`, `overlap_hard_stop_count`, `full_scan_expected`, `full_scan_complete`, `missing_logical_rows_count`, `scanned_logical_rows_count` 및 `total_rows`가 추가되었습니다.
 - 이전 게시 디렉터리를 덮어쓰지 않고 `publish 1.0.28`에 게시합니다. `dotnet build -c Release`, 독립형 게시, `npm run test:scanner-bridge` 및 `npm run build:pages`가 모두 통과되었습니다.
-- 1.0.28 벤치마크를 사용하여 1.0.26 웹 페이지 오류 디렉터리 `C:\Users\ZZT\AppData\Local\ZZZScannerNext\runtime\1.0.26\Scans\2026-07-01-00-22-11-662-p904c-c955`를 검토합니다. `overlap_conflict_count=1`, `full_scan_expected=true`, `full_scan_complete=false`, `missing_logical_rows_count=41`로 인식되며 전체 스크롤 충돌 중단으로 명확하게 위치할 수 있습니다.
+- 1.0.28 벤치마크를 사용하여 1.0.26 웹 페이지 오류 디렉터리 `C:\Users\ZZT\AppData\Local\Diskiscanner\runtime\1.0.26\Scans\2026-07-01-00-22-11-662-p904c-c955`를 검토합니다. `overlap_conflict_count=1`, `full_scan_expected=true`, `full_scan_complete=false`, `missing_logical_rows_count=41`로 인식되며 전체 스크롤 충돌 중단으로 명확하게 위치할 수 있습니다.
 - `zzz_calculator` 매니페스트와 브리지가 스캐너 `1.0.28`에 동기화되었습니다. 웹 페이지의 기본 페이로드에는 `overlapConflictMode="recover"`가 추가되고 스캔 실패 팝업 창에는 스캐너 버전과 런타임 디렉터리가 표시됩니다.
 
 ## 2026-06-29 1.0.27 시나리오 패널 하한 및 스크롤 틱 매트릭스
@@ -299,7 +299,7 @@
 - `--scan-benchmark`는 획득 진단을 지속적으로 확장합니다. `quick_accept_count`, `quick_accept_rate_percent`, `panel_frames_*` 및 `selection_change_ms_*`는 미래의 빠른 패널 수용 전략 평가를 위해 유지됩니다.
 - `CELL_TIMING`는 `quickAccept` 및 `quickRejectReason`를 기록합니다. 빠른 패널 수용은 이번 실제 측정 이후 기본적으로 비활성화되어 있으며 공식 경로에서는 여전히 "상세 변경 사항 + 안정성 + 12 ROI 완료"를 요구합니다.
 - 안전하지 않거나 수익성이 없는 두 가지 경로를 확인하고 거부합니다. `3.549/s`에 도달하면 공격적인 빠른 수용이 이루어졌으나 120개 항목 중 26개 항목이 중복되었습니다. 보수적 빠른 수용에는 중복이 없었지만 `2.973/s`로 떨어졌습니다. DXGI 원시 프레임 캐시는 30개 항목을 재사용한 후 반복적으로 내보내졌다가 철회되었습니다.
-- `publish 1.0.21`는 DXGI 기본 `captureFrameBackend=bitmap-fallback`를 유지하며, 원시 BGRA는 여전히 `ZZZ_SCANNER_DXGI_RAW=1`에 대한 명시적인 실험을 통해서만 사용할 수 있습니다.
+- `publish 1.0.21`는 DXGI 기본 `captureFrameBackend=bitmap-fallback`를 유지하며, 원시 BGRA는 여전히 `DISKISCANNER_DXGI_RAW=1`에 대한 명시적인 실험을 통해서만 사용할 수 있습니다.
 - 120개 항목의 최종 수용 카탈로그: `publish 1.0.21\Scans\2026-06-28-20-16-04-105-p7a74-96e8`, `MaxItems=120 --fast-mode --capture-mode dxgi`, `Completed=120`, `Failed=0`, `IncompleteRoi=0`, 반복 내보내기 0, 핵심 수용 전체 통과; `quick_accept_count=0`, `completed_per_sec=3.221`.
 - 속도 개선의 다음 물결은 계속해서 글로벌 패널 대기 시간을 줄이거나 오래된 프레임을 재사용하는 것보다는 필드 수준 안정성 결정 및 숨겨진 스크린샷 비용 해체로 결정됩니다.
 
@@ -394,7 +394,7 @@
 
 ## 2026-05-19
 
-- 새 하위 프로젝트 `ZZZ-Scanner.Next`를 만듭니다.
+- 새 하위 프로젝트 `Diskiscanner`를 만듭니다.
 - WinForms GUI를 추가했습니다.
 - 관리자 매니페스트 및 프로그램 항목 자체 승격 논리가 추가되었습니다.
 - 비침해 창 제어 레이어 `GameWindow`를 추가했습니다.
@@ -403,7 +403,7 @@
 - 드라이브 디스크 이름, 입력 규칙, 값 범위를 `Data/*.json`로 정리합니다.
 - 상위 N 읽기, S/A/B 등급 필터링 및 디버깅 스크린샷 저장을 지원합니다.
 - 데이터 소스, 아키텍처, 테스트 및 변경 사항을 기록하기 위한 docs 디렉터리를 추가했습니다.
-- 루트 솔루션 `ZZZ-Scanner.sln`에 새 프로젝트를 추가합니다.
+- 루트 솔루션 `Diskiscanner.sln`에 새 프로젝트를 추가합니다.
 
 ## 2026-05-19 DPI 보정
 
@@ -414,7 +414,7 @@
 - 이제 GUI 로그가 게임 클라이언트 영역 크기와 DPI를 출력하므로 좌표가 여전히 가상화되어 있는지 더 쉽게 확인할 수 있습니다.
 - 이전 `publish` 디렉터리의 EXE가 실행 중이므로 `publish-dpi-fix`에 대한 수정 사항이 릴리스되었습니다.
 - `publish` 및 `publish-dpi-fix`가 이제 동일한 DPI 개정에 포함되는지 확인했습니다.
-- GUI 제목이 `ZZZ Scanner Next - DPI Fix`로 업데이트되고, 실수로 이전 버전을 실행하는 것을 방지하기 위해 시작 로그에 실행 디렉터리가 표시됩니다.
+- GUI 제목이 `Diskiscanner - DPI Fix`로 업데이트되고, 실수로 이전 버전을 실행하는 것을 방지하기 위해 시작 로그에 실행 디렉터리가 표시됩니다.
 
 ## 2026-05-19 2차속성 탐지수정
 
@@ -475,7 +475,7 @@
 
 ## 2026-05-19 기존 프로젝트 순회 메커니즘 마이그레이션
 
-- 기존 프로젝트 `ZZZ-Scanner/Helpers/GameHelper.cs` 비교 확인 : 기존 프로젝트는 첫화면에서 4행 이후 연속적으로 4행을 스캔하지 않고 "1,2,4행은 정상적으로 스캔되고, 페이지를 넘기면 3행이 스캔됩니다."
+- 기존 프로젝트 `Diskiscanner/Helpers/GameHelper.cs` 비교 확인 : 기존 프로젝트는 첫화면에서 4행 이후 연속적으로 4행을 스캔하지 않고 "1,2,4행은 정상적으로 스캔되고, 페이지를 넘기면 3행이 스캔됩니다."
 - 다음으로 이전 프로젝트와 동일한 안정적인 전략으로 순회를 공식적으로 변경했습니다. 먼저 보이는 행 1, 2, 3을 스캔합니다. 행 3 이후에 행에 도달하지 않으면 `MouseWheel(-120)`를 보내고 500ms를 기다린 다음 보이는 행 3을 계속 스캔합니다. 스크롤 막대가 맨 아래에 도달한 후 표시되는 마지막 행 4를 스캔합니다.
 - 행 4 근처에서 수평으로 스캔할 때 목록이 계속 이동하는 것을 방지하기 위해 공식 스캔 경로에서 스크롤 막대 끌기 및 `delta=-1` 행별 구성표를 제거했습니다.
 - 후속 유지 관리에서 이전 솔루션의 오용을 방지하기 위해 소스 코드에서 버려진 스크롤 막대의 정확한 위치 지정 및 행 지문 보조 기능을 정리합니다.

@@ -4,13 +4,13 @@ using System.Security.Cryptography;
 using System.Net.Sockets;
 using System.Text.Json;
 
-namespace ZZZScannerHelper;
+namespace Diskiscanner.Helper;
 
 internal static class HelperInstallationManager
 {
-    private const string SkipManagedInstallEnvironmentVariable = "ZZZ_SCANNER_SKIP_MANAGED_INSTALL";
-    private const string AcceptManagedInstallEnvironmentVariable = "ZZZ_SCANNER_ACCEPT_MANAGED_INSTALL";
-    private const string AcceptHelperTakeoverEnvironmentVariable = "ZZZ_SCANNER_ACCEPT_HELPER_TAKEOVER";
+    private const string SkipManagedInstallEnvironmentVariable = "DISKISCANNER_SKIP_MANAGED_INSTALL";
+    private const string AcceptManagedInstallEnvironmentVariable = "DISKISCANNER_ACCEPT_MANAGED_INSTALL";
+    private const string AcceptHelperTakeoverEnvironmentVariable = "DISKISCANNER_ACCEPT_HELPER_TAKEOVER";
     private const string BootstrapArgument = "--complete-managed-install";
     private const string ApplyUpdateArgument = "--apply-helper-update";
     private const string CompleteUpdateArgument = "--complete-helper-update";
@@ -60,7 +60,7 @@ internal static class HelperInstallationManager
 
         var processPath = Environment.ProcessPath;
         if (string.IsNullOrWhiteSpace(processPath)
-            || !Path.GetFileName(processPath).Equals("ZZZ-Scanner-Helper.exe", StringComparison.OrdinalIgnoreCase))
+            || !Path.GetFileName(processPath).Equals("Diskiscanner-Helper.exe", StringComparison.OrdinalIgnoreCase))
         {
             return new HelperLifecycleResult(false, args);
         }
@@ -182,7 +182,7 @@ internal static class HelperInstallationManager
 
     public static string ManagedHelperPath()
     {
-        return Path.Combine(HelperStorageManager.DefaultDataRoot(), "helper", "ZZZ-Scanner-Helper.exe");
+        return Path.Combine(HelperStorageManager.DefaultDataRoot(), "helper", "Diskiscanner-Helper.exe");
     }
 
     private static bool ConfirmManagedInstall()
@@ -210,7 +210,7 @@ internal static class HelperInstallationManager
             var root = document.RootElement;
             var service = root.TryGetProperty("service", out var serviceProperty) ? serviceProperty.GetString() ?? "" : "";
             var version = root.TryGetProperty("version", out var versionProperty) ? versionProperty.GetString() ?? "" : "";
-            return new ExistingHelperProbe(true, response.IsSuccessStatusCode && service == "zzz-scanner-helper", service, version);
+            return new ExistingHelperProbe(true, response.IsSuccessStatusCode && service == "diskiscanner-helper", service, version);
         }
         catch
         {

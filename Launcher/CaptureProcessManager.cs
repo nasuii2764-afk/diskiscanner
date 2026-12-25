@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-namespace ZZZScannerHelper;
+namespace Diskiscanner.Helper;
 
 internal sealed class CaptureProcessManager : IDisposable
 {
@@ -101,7 +101,7 @@ internal sealed class CaptureProcessManager : IDisposable
     {
         var configured = Environment.GetEnvironmentVariable(CaptureDataRootEnvironmentVariable);
         return string.IsNullOrWhiteSpace(configured)
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZZZ-Scanner")
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Diskiscanner")
             : configured;
     }
 

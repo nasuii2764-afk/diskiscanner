@@ -2,9 +2,9 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Scanning;
 
-namespace ZZZScannerNext.Ocr;
+namespace Diskiscanner.Ocr;
 
 public sealed class FastOcrShadowRecorder : IDisposable
 {

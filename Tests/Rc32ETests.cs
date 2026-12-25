@@ -1,6 +1,6 @@
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Scanning;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 internal static partial class Program
 {
@@ -67,7 +67,7 @@ internal static partial class Program
                 catch (ScannerFailureException ex) { return ex; }
                 throw new InvalidOperationException("Expected ScannerFailureException(scan_busy).");
             }
-            var mutexName = @"Local\ZZZScannerNext.TestInput." + Guid.NewGuid().ToString("N");
+            var mutexName = @"Local\Diskiscanner.TestInput." + Guid.NewGuid().ToString("N");
             using (var first = ScanController.ReserveInput(mutexName))
             {
                 var busy = ExpectBusy(() => ScanController.ReserveInput(mutexName));

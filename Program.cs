@@ -1,13 +1,13 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Interop;
-using ZZZScannerNext.Ocr;
-using ZZZScannerNext.Scanning;
-using ZZZScannerNext.Ui;
-using ZZZScannerNext.WebSocket;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Core;
+using Diskiscanner.Interop;
+using Diskiscanner.Ocr;
+using Diskiscanner.Scanning;
+using Diskiscanner.Ui;
+using Diskiscanner.WebSocket;
 
 static partial class Program
 {
@@ -17,7 +17,7 @@ static partial class Program
         var outputRoot = ReadOption(args, "--output-root");
         if (!string.IsNullOrWhiteSpace(outputRoot))
         {
-            Environment.SetEnvironmentVariable("ZZZ_SCANNER_OUTPUT_ROOT", Path.GetFullPath(outputRoot));
+            Environment.SetEnvironmentVariable("DISKISCANNER_OUTPUT_ROOT", Path.GetFullPath(outputRoot));
         }
 
         if (TryRunCommandLine(args, out var exitCode))
@@ -50,7 +50,7 @@ static partial class Program
         {
             if (args.Length != 2)
             {
-                Console.Error.WriteLine("Usage: ZZZ-Scanner.Next.exe --recover-scan <scan-dir>");
+                Console.Error.WriteLine("Usage: Diskiscanner.exe --recover-scan <scan-dir>");
                 exitCode = 2;
                 return true;
             }
@@ -73,7 +73,7 @@ static partial class Program
         {
             if (args.Length < 2)
             {
-                Console.Error.WriteLine("Usage: ZZZ-Scanner.Next.exe --scan-benchmark <scan-dir> [baseline-scan-dir]");
+                Console.Error.WriteLine("Usage: Diskiscanner.exe --scan-benchmark <scan-dir> [baseline-scan-dir]");
                 exitCode = 2;
                 return true;
             }
@@ -86,7 +86,7 @@ static partial class Program
         {
             if (args.Length < 2)
             {
-                Console.Error.WriteLine("Usage: ZZZ-Scanner.Next.exe --scan-stability-suite <scan-parent>");
+                Console.Error.WriteLine("Usage: Diskiscanner.exe --scan-stability-suite <scan-parent>");
                 exitCode = 2;
                 return true;
             }
@@ -99,7 +99,7 @@ static partial class Program
         {
             if (args.Length < 2)
             {
-                Console.Error.WriteLine("Usage: ZZZ-Scanner.Next.exe --capture-stability-suite gdi|dxgi|both [--max-items 120] [--rounds 5] [--suite-profile speed-1.0.27]");
+                Console.Error.WriteLine("Usage: Diskiscanner.exe --capture-stability-suite gdi|dxgi|both [--max-items 120] [--rounds 5] [--suite-profile speed-1.0.27]");
                 exitCode = 2;
                 return true;
             }
@@ -112,7 +112,7 @@ static partial class Program
         {
             if (args.Length < 2)
             {
-                Console.Error.WriteLine("Usage: ZZZ-Scanner.Next.exe --ocr-shadow-analyze <scan-dir-or-parent> [--build-fast-index <file>]");
+                Console.Error.WriteLine("Usage: Diskiscanner.exe --ocr-shadow-analyze <scan-dir-or-parent> [--build-fast-index <file>]");
                 exitCode = 2;
                 return true;
             }
@@ -125,7 +125,7 @@ static partial class Program
         {
             if (args.Length < 3)
             {
-                Console.Error.WriteLine("Usage: ZZZ-Scanner.Next.exe --ocr-fast-eval <index.json> <shadow-dir-or-parent>");
+                Console.Error.WriteLine("Usage: Diskiscanner.exe --ocr-fast-eval <index.json> <shadow-dir-or-parent>");
                 exitCode = 2;
                 return true;
             }
@@ -142,7 +142,7 @@ static partial class Program
                 {
                     ok = false,
                     command = "ocr-runtime-smoke",
-                    error = "Usage: ZZZ-Scanner.Next.exe --ocr-runtime-smoke <fixture>"
+                    error = "Usage: Diskiscanner.exe --ocr-runtime-smoke <fixture>"
                 }));
                 exitCode = 2;
                 return true;
@@ -157,7 +157,7 @@ static partial class Program
             var outputFile = ReadOption(args, "--output");
             if (args.Length < 2 || string.IsNullOrWhiteSpace(outputFile))
             {
-                Console.Error.WriteLine("Usage: ZZZ-Scanner.Next.exe --ocr-fast-calibrate <shadow-parent> --output <index.json>");
+                Console.Error.WriteLine("Usage: Diskiscanner.exe --ocr-fast-calibrate <shadow-parent> --output <index.json>");
                 exitCode = 2;
                 return true;
             }
@@ -171,7 +171,7 @@ static partial class Program
             var outputFile = ReadOption(args, "--output");
             if (args.Length < 2 || string.IsNullOrWhiteSpace(outputFile))
             {
-                Console.Error.WriteLine("Usage: ZZZ-Scanner.Next.exe --ocr-fast-calibrate-visual-profiles <shadow-parent> --output <index.json>");
+                Console.Error.WriteLine("Usage: Diskiscanner.exe --ocr-fast-calibrate-visual-profiles <shadow-parent> --output <index.json>");
                 exitCode = 2;
                 return true;
             }
@@ -184,7 +184,7 @@ static partial class Program
         {
             if (args.Length < 2)
             {
-                Console.Error.WriteLine("Usage: ZZZ-Scanner.Next.exe --ocr-fast-feature-eval <shadow-parent>");
+                Console.Error.WriteLine("Usage: Diskiscanner.exe --ocr-fast-feature-eval <shadow-parent>");
                 exitCode = 2;
                 return true;
             }
@@ -197,7 +197,7 @@ static partial class Program
         {
             if (args.Length < 2)
             {
-                Console.Error.WriteLine("Usage: ZZZ-Scanner.Next.exe --ocr-fast-cross-validate <shadow-parent>");
+                Console.Error.WriteLine("Usage: Diskiscanner.exe --ocr-fast-cross-validate <shadow-parent>");
                 exitCode = 2;
                 return true;
             }
@@ -210,7 +210,7 @@ static partial class Program
         {
             if (args.Length < 4)
             {
-                Console.Error.WriteLine("Usage: ZZZ-Scanner.Next.exe --ocr-fast-merge-indexes <output.json> <index1.json> <index2.json> [...]");
+                Console.Error.WriteLine("Usage: Diskiscanner.exe --ocr-fast-merge-indexes <output.json> <index1.json> <index2.json> [...]");
                 exitCode = 2;
                 return true;
             }
@@ -245,7 +245,7 @@ static partial class Program
             var token = ReadOption(args, "--child-token");
             if (port <= 0 || string.IsNullOrWhiteSpace(token))
             {
-                Console.Error.WriteLine("Usage: ZZZ-Scanner.Next.exe --ws-child <port> --child-token <token> [--no-browser]");
+                Console.Error.WriteLine("Usage: Diskiscanner.exe --ws-child <port> --child-token <token> [--no-browser]");
                 exitCode = 2;
                 return true;
             }
@@ -355,7 +355,7 @@ static partial class Program
 
     private static string RunScanProcessAndWait(IReadOnlyList<string> scanArgs, TimeSpan timeout)
     {
-        var executable = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "ZZZ-Scanner.Next.exe");
+        var executable = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "Diskiscanner.exe");
         var scansRoot = Path.Combine(AppContext.BaseDirectory, "Scans");
         Directory.CreateDirectory(scansRoot);
         var existingDirectories = Directory.EnumerateDirectories(scansRoot).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -455,7 +455,7 @@ static partial class Program
         ApplicationConfiguration.Initialize();
 
         var scanMutexAcquired = false;
-        using var scanMutex = new Mutex(false, @"Local\ZZZScannerNext.ScanOnce");
+        using var scanMutex = new Mutex(false, @"Local\Diskiscanner.ScanOnce");
         try
         {
             scanMutexAcquired = scanMutex.WaitOne(0);
@@ -534,7 +534,7 @@ static partial class Program
         ApplicationConfiguration.Initialize();
 
         var scanMutexAcquired = false;
-        using var scanMutex = new Mutex(false, @"Local\ZZZScannerNext.ScanOnce");
+        using var scanMutex = new Mutex(false, @"Local\Diskiscanner.ScanOnce");
         try
         {
             scanMutexAcquired = scanMutex.WaitOne(0);

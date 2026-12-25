@@ -1,4 +1,4 @@
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 // Per-window history only. Deadlines affect slow observations, never the earliest acceptance.
 internal sealed class ScrollRecovery

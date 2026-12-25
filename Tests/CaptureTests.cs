@@ -8,9 +8,9 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using ZZZScannerHelper;
+using Diskiscanner.Helper;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 internal static partial class Program
 {
@@ -18,7 +18,7 @@ internal static partial class Program
 
     private static Task TestCaptureManifestValidationAsync()
     {
-        var manifestUri = new Uri("https://zzzcaculator.top/downloads/zzz-scanner/capture-manifest.json");
+        var manifestUri = new Uri("https://zzzcaculator.top/downloads/diskiscanner/capture-manifest.json");
         var helperVersion = new Version(1, 4, 0);
 
         var valid = ValidCaptureManifest();
@@ -28,7 +28,7 @@ internal static partial class Program
         withDatamine.Datamine = new CaptureDatamine
         {
             Version = "3.4.0",
-            Urls = ["https://zzzcaculator.top/downloads/zzz-scanner/datamine-3.4.0.json"],
+            Urls = ["https://zzzcaculator.top/downloads/diskiscanner/datamine-3.4.0.json"],
             Sha256 = new string('b', 64),
             Size = 512,
         };
@@ -69,7 +69,7 @@ internal static partial class Program
         AssertThrows<InvalidOperationException>(() =>
             CaptureSecurity.ValidateManifest(
                 ValidCaptureManifest(),
-                new Uri("http://evil.example/downloads/zzz-scanner/capture-manifest.json"),
+                new Uri("http://evil.example/downloads/diskiscanner/capture-manifest.json"),
                 helperVersion));
 
         AssertThrows<InvalidOperationException>(() =>
@@ -246,9 +246,9 @@ internal static partial class Program
             var datamineBytes = TestUtf8NoBom.GetBytes("{\"version\":\"3.4.0\",\"seeds\":[]}");
             var datamineSha = Sha256Hex(datamineBytes);
 
-            var manifestUrl = new Uri("https://zzzcaculator.top/downloads/zzz-scanner/capture-manifest.json");
-            var packageUrl = "https://zzzcaculator.top/downloads/zzz-scanner/capture/1.0.0/zzz-capture-engine.zip";
-            var datamineUrl = "https://zzzcaculator.top/downloads/zzz-scanner/capture/datamine-3.4.0.json";
+            var manifestUrl = new Uri("https://zzzcaculator.top/downloads/diskiscanner/capture-manifest.json");
+            var packageUrl = "https://zzzcaculator.top/downloads/diskiscanner/capture/1.0.0/zzz-capture-engine.zip";
+            var datamineUrl = "https://zzzcaculator.top/downloads/diskiscanner/capture/datamine-3.4.0.json";
 
             var currentManifest = new CaptureManifest
             {
@@ -898,8 +898,8 @@ internal static partial class Program
         {
             var zipBytes = CreateCaptureEngineZipBytes("zzz-capture-engine.exe", "ws-capture-engine-v1");
             var zipSha = Sha256Hex(zipBytes);
-            var manifestUrl = new Uri("https://zzzcaculator.top/downloads/zzz-scanner/capture-manifest.json");
-            var packageUrl = "https://zzzcaculator.top/downloads/zzz-scanner/capture/1.0.0/zzz-capture-engine.zip";
+            var manifestUrl = new Uri("https://zzzcaculator.top/downloads/diskiscanner/capture-manifest.json");
+            var packageUrl = "https://zzzcaculator.top/downloads/diskiscanner/capture/1.0.0/zzz-capture-engine.zip";
             var manifest = new CaptureManifest
             {
                 SchemaVersion = 1,
@@ -947,7 +947,7 @@ internal static partial class Program
             var launcher = new FakeCaptureProcessLauncher();
             var port = ReserveTcpPort();
             var captureRoot = Path.Combine(root, "capture-data");
-            using var server = new ZZZScannerHelper.Program.HelperServer(
+            using var server = new Diskiscanner.Helper.Program.HelperServer(
                 launchOrigin: "https://zzzcaculator.top",
                 port: port,
                 captureOptions: new CaptureManagerOptions
@@ -962,7 +962,7 @@ internal static partial class Program
                 });
 
             AssertEqual(
-                "https://zzzcaculator.top/downloads/zzz-scanner/capture-manifest.json",
+                "https://zzzcaculator.top/downloads/diskiscanner/capture-manifest.json",
                 server.ResolveCaptureManifestUrl().AbsoluteUri);
 
             using var serverCts = new CancellationTokenSource();
@@ -975,7 +975,7 @@ internal static partial class Program
             var infoJson = await clientHttp.GetStringAsync($"http://127.0.0.1:{port}/", timeout.Token);
             using (var infoDoc = JsonDocument.Parse(infoJson))
             {
-                AssertStringEqual("zzz-scanner-helper", infoDoc.RootElement.GetProperty("service").GetString());
+                AssertStringEqual("diskiscanner-helper", infoDoc.RootElement.GetProperty("service").GetString());
                 AssertStringEqual("1.4.0", infoDoc.RootElement.GetProperty("version").GetString());
                 AssertEqual(5, infoDoc.RootElement.GetProperty("protocolVersion").GetInt32());
                 var caps = infoDoc.RootElement.GetProperty("capabilities").EnumerateArray().Select(e => e.GetString()).ToList();
@@ -1011,7 +1011,7 @@ internal static partial class Program
                 using var hello = await ReceiveEnvelopeAsync(ws1, timeout.Token);
                 AssertStringEqual("hello", hello.RootElement.GetProperty("cmd").GetString());
                 var helloData = hello.RootElement.GetProperty("data");
-                AssertStringEqual("zzz-scanner-helper", helloData.GetProperty("service").GetString());
+                AssertStringEqual("diskiscanner-helper", helloData.GetProperty("service").GetString());
                 AssertStringEqual("1.4.0", helloData.GetProperty("version").GetString());
                 AssertEqual(5, helloData.GetProperty("protocolVersion").GetInt32());
                 var capabilities = helloData.GetProperty("capabilities").EnumerateArray().Select(e => e.GetString()).ToList();
@@ -1223,7 +1223,7 @@ internal static partial class Program
 
             // 8. Windows Build < 19041 over WebSocket: capture unsupported, OCR commands still normal.
             var oldWinPort = ReserveTcpPort();
-            using var oldWinServer = new ZZZScannerHelper.Program.HelperServer(
+            using var oldWinServer = new Diskiscanner.Helper.Program.HelperServer(
                 launchOrigin: "https://zzzcaculator.top",
                 port: oldWinPort,
                 captureOptions: new CaptureManagerOptions
@@ -1303,7 +1303,7 @@ internal static partial class Program
             Package = new CapturePackage
             {
                 Id = "win-x64-pktmon",
-                PackageUrls = ["https://zzzcaculator.top/downloads/zzz-scanner/capture/1.0.0/zzz-capture-engine.zip"],
+                PackageUrls = ["https://zzzcaculator.top/downloads/diskiscanner/capture/1.0.0/zzz-capture-engine.zip"],
                 Sha256 = new string('a', 64),
                 Size = 12345,
                 ExpandedSize = 24690,
@@ -1358,7 +1358,7 @@ internal static partial class Program
 
     private static async Task TestCaptureHardeningGuardsAsync()
     {
-        var manifestUri = new Uri("https://zzzcaculator.top/downloads/zzz-scanner/capture-manifest.json");
+        var manifestUri = new Uri("https://zzzcaculator.top/downloads/diskiscanner/capture-manifest.json");
         var helperVersion = new Version(1, 4, 0);
 
         // 1. Validate optional nap + ports fields in manifest
@@ -1366,7 +1366,7 @@ internal static partial class Program
         withNapAndPorts.Nap = new CaptureDatamine
         {
             Version = "3.4.0",
-            Urls = ["https://zzzcaculator.top/downloads/zzz-scanner/nap-3.4.0.json"],
+            Urls = ["https://zzzcaculator.top/downloads/diskiscanner/nap-3.4.0.json"],
             Sha256 = new string('d', 64),
             Size = 1024,
         };
@@ -1398,9 +1398,9 @@ internal static partial class Program
             var napBytes = TestUtf8NoBom.GetBytes("[{\"name\":\"TEST\",\"cmd_id\":1290,\"fields\":[]}]");
             var napSha = Sha256Hex(napBytes);
 
-            var packageUrl = "https://zzzcaculator.top/downloads/zzz-scanner/capture/1.0.0/zzz-capture-engine.zip";
-            var datamineUrl = "https://zzzcaculator.top/downloads/zzz-scanner/capture/datamine-3.4.0.json";
-            var napUrl = "https://zzzcaculator.top/downloads/zzz-scanner/capture/nap-3.4.0.json";
+            var packageUrl = "https://zzzcaculator.top/downloads/diskiscanner/capture/1.0.0/zzz-capture-engine.zip";
+            var datamineUrl = "https://zzzcaculator.top/downloads/diskiscanner/capture/datamine-3.4.0.json";
+            var napUrl = "https://zzzcaculator.top/downloads/diskiscanner/capture/nap-3.4.0.json";
 
             var manifest = new CaptureManifest
             {
@@ -1592,7 +1592,7 @@ internal static partial class Program
                 }
             });
 
-            using (var connectedWs = await ZZZScannerHelper.Program.ManagedScannerProcess.ConnectScannerSocketWithRetryAsync(
+            using (var connectedWs = await Diskiscanner.Helper.Program.ManagedScannerProcess.ConnectScannerSocketWithRetryAsync(
                 new Uri($"ws://127.0.0.1:{delayedPort}/ws/test-token"),
                 () => false,
                 () => 0,
@@ -1624,7 +1624,7 @@ internal static partial class Program
                 await AssertThrowsAsync<InvalidOperationException>(() =>
                     HelperSecurity.SendWithTrustedRedirectsAsync(
                         redirectHttp,
-                        new Uri("https://zzzcaculator.top/downloads/zzz-scanner/capture.zip"),
+                        new Uri("https://zzzcaculator.top/downloads/diskiscanner/capture.zip"),
                         uri => new HttpRequestMessage(HttpMethod.Get, uri),
                         HttpCompletionOption.ResponseHeadersRead,
                         "capture package",
@@ -1700,10 +1700,10 @@ internal static partial class Program
             var zipSha = Sha256Hex(zipBytes);
             var datamineV1 = TestUtf8NoBom.GetBytes("{\"version\":\"3.4.0\"}");
             var datamineV1Sha = Sha256Hex(datamineV1);
-            var manifestUrl = new Uri("https://zzzcaculator.top/downloads/zzz-scanner/capture-manifest.json");
-            var packageUrl = "https://zzzcaculator.top/downloads/zzz-scanner/capture/1.0.0/zzz-capture-engine.zip";
-            var datamineV1Url = "https://zzzcaculator.top/downloads/zzz-scanner/capture/datamine-3.4.0.json";
-            var datamineV2Url = "https://zzzcaculator.top/downloads/zzz-scanner/capture/datamine-3.4.1.json";
+            var manifestUrl = new Uri("https://zzzcaculator.top/downloads/diskiscanner/capture-manifest.json");
+            var packageUrl = "https://zzzcaculator.top/downloads/diskiscanner/capture/1.0.0/zzz-capture-engine.zip";
+            var datamineV1Url = "https://zzzcaculator.top/downloads/diskiscanner/capture/datamine-3.4.0.json";
+            var datamineV2Url = "https://zzzcaculator.top/downloads/diskiscanner/capture/datamine-3.4.1.json";
 
             var packageDownloads = 0;
             var currentDatamineVersion = "3.4.0";
@@ -1831,9 +1831,9 @@ internal static partial class Program
         var zipSha = Sha256Hex(zipBytes);
         var datamineBytes = TestUtf8NoBom.GetBytes("{\"version\":\"3.4.0\"}");
         var datamineSha = Sha256Hex(datamineBytes);
-        var manifestUrl = new Uri("https://zzzcaculator.top/downloads/zzz-scanner/capture-manifest.json");
-        var packageUrl = "https://zzzcaculator.top/downloads/zzz-scanner/capture/1.0.0/zzz-capture-engine.zip";
-        var datamineUrl = "https://zzzcaculator.top/downloads/zzz-scanner/capture/datamine-3.4.0.json";
+        var manifestUrl = new Uri("https://zzzcaculator.top/downloads/diskiscanner/capture-manifest.json");
+        var packageUrl = "https://zzzcaculator.top/downloads/diskiscanner/capture/1.0.0/zzz-capture-engine.zip";
+        var datamineUrl = "https://zzzcaculator.top/downloads/diskiscanner/capture/datamine-3.4.0.json";
         var manifest = new CaptureManifest
         {
             SchemaVersion = 1,

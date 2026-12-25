@@ -1,6 +1,6 @@
 using System.Drawing;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 // Only examine text inside an attribute field. Background fading can brighten
 // every pixel in one direction. A changed glyph should both gain and lose ink.

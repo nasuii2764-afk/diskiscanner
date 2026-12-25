@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public static partial class ScanBenchmark
 {

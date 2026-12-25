@@ -3,10 +3,10 @@ using System.Drawing.Imaging;
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Core;
+using Diskiscanner.Scanning;
 
-namespace ZZZScannerNext.Ocr;
+namespace Diskiscanner.Ocr;
 
 public sealed class FastOcrTemplateIndex
 {

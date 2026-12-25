@@ -1,9 +1,9 @@
 using System.Diagnostics;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Interop;
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Interop;
+using Diskiscanner.Scanning;
 
-namespace ZZZScannerNext.Ui;
+namespace Diskiscanner.Ui;
 
 public sealed class MainForm : Form
 {

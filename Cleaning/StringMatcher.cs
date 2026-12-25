@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace ZZZScannerNext.Cleaning;
+namespace Diskiscanner.Cleaning;
 
 public static class StringMatcher
 {

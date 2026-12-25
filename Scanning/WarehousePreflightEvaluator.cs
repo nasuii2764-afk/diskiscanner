@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public readonly record struct CaptureHealthResult(
     bool Passed,

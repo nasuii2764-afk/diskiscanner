@@ -4,13 +4,13 @@ using System.Drawing;
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Ocr;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Core;
+using Diskiscanner.Ocr;
 using CvRect = System.Drawing.Rectangle;
-using OcrBatchInput = ZZZScannerNext.Ocr.PaddleOcrRecognizer.OcrBatchInput;
+using OcrBatchInput = Diskiscanner.Ocr.PaddleOcrRecognizer.OcrBatchInput;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public sealed partial class ScanController
 {
@@ -42,7 +42,7 @@ public sealed partial class ScanController
         _wikiData = wikiData;
     }
 
-    private const string ActiveInputMutexName = @"Local\ZZZScannerNext.ActiveInput";
+    private const string ActiveInputMutexName = @"Local\Diskiscanner.ActiveInput";
 
     // Each browser connection can launch its own process. The named handle
     // exists for exactly one scan, even when continuations switch threads.

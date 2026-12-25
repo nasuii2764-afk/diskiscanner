@@ -4,11 +4,11 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.RegressionTests;
-using ZZZScannerNext.Scanning;
-using ZZZScannerNext.WebSocket;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Core;
+using Diskiscanner.RegressionTests;
+using Diskiscanner.Scanning;
+using Diskiscanner.WebSocket;
 
 static partial class Program
 {
@@ -100,7 +100,7 @@ internal static class EndSchedule
             {
                 if (channel == "cli" && name.EndsWith("-ws-check", StringComparison.Ordinal)) continue;
                 var folder = Path.Combine(root, name, channel);
-                Environment.SetEnvironmentVariable("ZZZ_SCANNER_OUTPUT_ROOT", folder);
+                Environment.SetEnvironmentVariable("DISKISCANNER_OUTPUT_ROOT", folder);
                 scenario = name;
                 second = new(TaskCreationOptions.RunContinuationsAsynchronously);
                 accepted = null;

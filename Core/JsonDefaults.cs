@@ -1,9 +1,9 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using ZZZScannerNext.Cleaning;
+using Diskiscanner.Cleaning;
 
-namespace ZZZScannerNext.Core;
+namespace Diskiscanner.Core;
 
 public static class JsonDefaults
 {

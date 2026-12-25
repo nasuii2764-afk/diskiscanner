@@ -1,4 +1,4 @@
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public enum SelectionAnchorMode { Off, Shadow, Verify, Strict }
 

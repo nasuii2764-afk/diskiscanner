@@ -13,17 +13,17 @@ using System.Text.Json.Serialization.Metadata;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-namespace ZZZScannerHelper;
+namespace Diskiscanner.Helper;
 
 internal static partial class Program
 {
-    private const string ServiceName = "zzz-scanner-helper";
+    private const string ServiceName = "diskiscanner-helper";
     internal const string HelperVersion = "1.4.0";
     internal const int ProtocolVersion = 5;
     internal static readonly string[] DefaultCapabilities = ["ocr-scan", "packet-capture"];
     private const int HelperPort = 22355;
-    private const string ProtocolName = "zzz-scanner";
-    private const string ManifestPath = "/downloads/zzz-scanner/manifest.json";
+    private const string ProtocolName = "diskiscanner";
+    private const string ManifestPath = "/downloads/diskiscanner/manifest.json";
     private const int PackageDownloadMaxAttempts = 5;
     private const int DownloadProgressIntervalMs = 300;
     internal const int MaxWebSocketMessageBytes = 8 * 1024 * 1024;
@@ -72,7 +72,7 @@ internal static partial class Program
             ShowStartupError(HelperErrors.FromException(warning, "startup"));
         }
 
-        using var mutex = new Mutex(initiallyOwned: true, "Local\\ZZZScannerHelper", out var ownsMutex);
+        using var mutex = new Mutex(initiallyOwned: true, "Local\\Diskiscanner.Helper", out var ownsMutex);
         if (!ownsMutex)
         {
             return 0;
@@ -142,7 +142,7 @@ internal static partial class Program
         try
         {
             using var root = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ProtocolName}");
-            root?.SetValue("", "URL:ZZZ Scanner Protocol");
+            root?.SetValue("", "URL:Diskiscanner Protocol");
             root?.SetValue("URL Protocol", "");
             using var command = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ProtocolName}\shell\open\command");
             command?.SetValue("", $"\"{exe}\" \"%1\"");
@@ -153,7 +153,7 @@ internal static partial class Program
                 "protocol_registration_failed",
                 "startup",
                 "스캔 도우미 시작 프로토콜을 등록하지 못했습니다",
-                "Windows가 Helper의 zzz-scanner 시작 프로토콜 등록을 허용하지 않습니다.",
+                "Windows가 Helper의 diskiscanner 시작 프로토콜 등록을 허용하지 않습니다.",
                 "Helper를 직접 실행할 수 있습니다. 웹 페이지에서 자동으로 실행되게 하려면 계정 레지스트리 정책을 확인하세요.",
                 retryable: false,
                 innerException: ex);
@@ -686,7 +686,7 @@ internal static partial class Program
                 return overrideUri;
             }
 
-            var baseUrl = Environment.GetEnvironmentVariable("ZZZ_SCANNER_DOWNLOAD_BASE");
+            var baseUrl = Environment.GetEnvironmentVariable("DISKISCANNER_DOWNLOAD_BASE");
             if (string.IsNullOrWhiteSpace(baseUrl))
             {
                 baseUrl = ResolveDownloadBaseFromLaunchOrigin();

@@ -16,11 +16,11 @@ jobs:
         run: |
           curl -L -o Resources/models/PP-OCRv5_mobile_rec_infer.onnx "https://huggingface.co/PaddleOcrNet/PaddleOcrNet-models/resolve/main/korean_PP-OCRv5_mobile_rec.onnx?download=true"
       - name: Build scanner
-        run: dotnet build ZZZ-Scanner.Next.csproj -c Release
+        run: dotnet build Diskiscanner.csproj -c Release
       - name: Build regression tests
-        run: dotnet build Tests/ZZZ-Scanner.Next.RegressionTests.csproj -c Release
+        run: dotnet build Tests/Diskiscanner.RegressionTests.csproj -c Release
       - name: Publish scanner
-        run: dotnet publish ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained true -o ./publish
+        run: dotnet publish Diskiscanner.csproj -c Release -r win-x64 --self-contained true -o ./publish
       - uses: actions/upload-artifact@v4
         with:
           name: scanner-build

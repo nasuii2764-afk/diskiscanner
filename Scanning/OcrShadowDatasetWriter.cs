@@ -2,9 +2,9 @@ using System.Drawing.Imaging;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using ZZZScannerNext.Ocr;
+using Diskiscanner.Ocr;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public sealed class OcrShadowDatasetWriter : IDisposable
 {

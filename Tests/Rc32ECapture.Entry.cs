@@ -2,11 +2,11 @@
 using System.Collections.Concurrent;
 using System.Drawing;
 using System.Text.Json;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Ocr;
-using ZZZScannerNext.WebSocket;
+using Diskiscanner.Core;
+using Diskiscanner.Ocr;
+using Diskiscanner.WebSocket;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 // Each scheduled panel has its own identity, independent of the selection and
 // the counter reported by the scanner. The first pixel lies outside text ROIs.

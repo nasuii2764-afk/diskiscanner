@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Cleaning;
+using Diskiscanner.Core;
+using Diskiscanner.Cleaning;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public sealed partial class ScanController
 {

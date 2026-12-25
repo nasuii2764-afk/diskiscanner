@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace ZZZScannerHelper;
+namespace Diskiscanner.Helper;
 
 internal static class CaptureSecurity
 {

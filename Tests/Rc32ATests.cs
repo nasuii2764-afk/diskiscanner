@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Scanning;
-using ZZZScannerNext.WebSocket;
+using Diskiscanner.Core;
+using Diskiscanner.Scanning;
+using Diskiscanner.WebSocket;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 internal static partial class Program
 {
@@ -28,7 +28,7 @@ internal static partial class Program
         yield return ("RC3.2-A legacy count boundaries", CheckLegacyEnd);
         yield return ("RC3.2-A replay selection before panel", PanelReplay.CheckClock);
         yield return ("RC3.2-E synthetic panel replay", PanelReplay.RunSynthetic);
-        if (Environment.GetEnvironmentVariable("ZZZ_SCANNER_RC1_FIXTURE") is { Length: > 0 } root)
+        if (Environment.GetEnvironmentVariable("DISKISCANNER_RC1_FIXTURE") is { Length: > 0 } root)
             yield return ("RC3.2-A real panel replay controls", () => PanelReplay.Run(root, false));
     }
 

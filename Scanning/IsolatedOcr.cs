@@ -1,4 +1,4 @@
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 // Do not publish any results until the batch operation has returned. Once a slot
 // has been published it must never be replayed by another exception handler.

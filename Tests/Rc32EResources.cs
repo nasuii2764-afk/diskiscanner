@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Scanning;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 internal static partial class Program
 {

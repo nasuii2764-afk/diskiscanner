@@ -1,10 +1,10 @@
 using System.Reflection;
 using System.Text.Json;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Scanning;
-using Helper = ZZZScannerHelper.Program;
+using Diskiscanner.Core;
+using Diskiscanner.Scanning;
+using Helper = Diskiscanner.Helper.Program;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 internal static partial class Program
 {
@@ -13,7 +13,7 @@ internal static partial class Program
     {
         WithRc21Dir(dir =>
         {
-            const string dataKey = "ZZZ_SCANNER_DATA_ROOT";
+            const string dataKey = "DISKISCANNER_DATA_ROOT";
             const string captureKey = "ZZZ_CAPTURE_DATA_ROOT";
             var previousData = Environment.GetEnvironmentVariable(dataKey);
             var previousCapture = Environment.GetEnvironmentVariable(captureKey);

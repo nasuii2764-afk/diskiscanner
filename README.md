@@ -10,7 +10,7 @@ JSON 키가 모두 한국어 기준으로 동작하며 중국어 UI 보정 경�
 ## 주요 특징
 
 - WinForms 데스크톱 스캐너
-- 웹 계산기에서 사용하는 NativeAOT Helper(`ZZZ-Scanner-Helper.exe`)
+- 웹 계산기에서 사용하는 NativeAOT Helper(`Diskiscanner-Helper.exe`)
 - 동일한 소스에서 프레임워크 종속(FDD) 및 자체 포함(self-contained) Windows 패키지를 만드는 배포 스크립트
 - 1.0.51 기준 선택 앵커(selection anchor) 기반 휠 스크롤 탐색과 중복/위치 검증
 - 추출 JSON은 Diski의 드라이브 디스크 저장 형식과 호환됩니다.
@@ -69,11 +69,11 @@ Helper는 다음 기능을 제공합니다.
 - 중단된 다운로드 재개 및 설정된 미러 시도
 - 손상된 캐시 복구 및 계산기로 구조화된 오류 보고
 
-`ZZZ-Scanner-Helper.exe`를 안정적이고 쓰기 가능한 위치에 두고 실행하세요. ZIP 내부, 첨부 파일
+`Diskiscanner-Helper.exe`를 안정적이고 쓰기 가능한 위치에 두고 실행하세요. ZIP 내부, 첨부 파일
 미리보기, 삭제될 임시 폴더에서 실행하지 마세요. Helper는 NativeAOT라 .NET 8이 필요 없습니다.
 현재 바이너리는 서명되지 않았으며, SmartScreen, 백신, 기업 정책이 실행을 막을 수 있습니다.
 
-Helper를 한 번 실행하면 현재 Windows 계정에 `zzz-scanner://` 프로토콜을 등록하고
+Helper를 한 번 실행하면 현재 Windows 계정에 `diskiscanner://` 프로토콜을 등록하고
 `127.0.0.1:22355`에서만 수신합니다. EXE를 옮긴 경우 다시 실행해 프로토콜 등록 경로를 갱신하세요.
 포트 22355를 소유할 수 있는 Helper 인스턴스는 하나뿐입니다.
 
@@ -84,7 +84,7 @@ Helper를 한 번 실행하면 현재 Windows 계정에 `zzz-scanner://` 프로�
 3. 가방에서 드라이브 디스크 목록을 엽니다.
 4. 지원되는 계산기의 스캐너 페이지를 엽니다.
 5. 로컬 또는 클라우드 클라이언트를 선택합니다.
-6. 스캔을 시작하고 브라우저에서 `zzz-scanner://` 열기를 허용합니다.
+6. 스캔을 시작하고 브라우저에서 `diskiscanner://` 열기를 허용합니다.
 7. 스캔이 끝날 때까지 게임 창을 보이게 두고 마우스, 휠, 가방 탭, 정렬, 필터, 창 조작을 하지 않습니다.
 
 브라우저는 Helper에서 일회성 토큰을 받아 토큰으로 보호되는 루프백 WebSocket을 사용합니다.
@@ -94,8 +94,8 @@ Helper를 한 번 실행하면 현재 Windows 계정에 `zzz-scanner://` 프로�
 
 | 패키지 | 선택 기준 | .NET 요구 사항 |
 | --- | --- | --- |
-| `ZZZ-Scanner.Next-win-x64-fdd.zip` | `Microsoft.WindowsDesktop.App 8.x` x64가 이미 설치됨 | 기존 설치 필요 |
-| `ZZZ-Scanner.Next-win-x64-self-contained.zip` | .NET 8이 없거나 확실하지 않음 | 없음 |
+| `Diskiscanner-win-x64-fdd.zip` | `Microsoft.WindowsDesktop.App 8.x` x64가 이미 설치됨 | 기존 설치 필요 |
+| `Diskiscanner-win-x64-self-contained.zip` | .NET 8이 없거나 확실하지 않음 | 없음 |
 
 두 패키지 모두 스캐너, 모델, 데이터, ONNX Runtime, 앱 로컬 Visual C++ 런타임 파일을 포함합니다.
 자체 포함 패키지는 .NET 데스크톱 런타임도 포함하므로 더 큽니다.
@@ -104,7 +104,7 @@ ZIP 전체를 일반 쓰기 가능한 디렉터리에 압축 해제하세요. �
 EXE만 복사해 `Data`, `Resources`, DLL을 빠뜨리거나 서로 다른 버전의 파일을 섞지 마세요.
 EXE, `Data`, `Resources\models`, `onnxruntime.dll`, 번들 VC 런타임 파일은 함께 있어야 합니다.
 
-`ZZZ-Scanner.Next.exe`를 실행하면 현재 사용자 권한으로 동작하며 기본적으로 관리자 권한을 요청하지
+`Diskiscanner.exe`를 실행하면 현재 사용자 권한으로 동작하며 기본적으로 관리자 권한을 요청하지
 않습니다. 클라우드 게임을 사용할 때는 프로세스 이름으로 `Zenless Zone Zero Cloud`를 입력하세요.
 
 ## 사용 방법
@@ -195,7 +195,7 @@ Scans\YYYY-MM-DD-HH-mm-ss-fff-p<process>-<random>\
 
 선택 모드에 따라 섀도 ROI 이미지, 디버그 캡처, 고속 OCR CSV, 리소스 지표, 화면 프로필 메타데이터가
 추가될 수 있습니다. **결과물 폴더 열기** 버튼으로 최신 결과를 열 수 있습니다. Helper 모드에서는
-`%LOCALAPPDATA%\ZZZScannerNext\outputs` 아래에 저장됩니다.
+`%LOCALAPPDATA%\Diskiscanner\outputs` 아래에 저장됩니다.
 
 진단 파일을 공유하기 전에 검토하세요. 캡처에는 게임 UI가 포함되고 로그에는 로컬 경로와 컴퓨터별
 정보가 포함될 수 있습니다.
@@ -286,7 +286,7 @@ Helper 로그와 진단 ID를 첨부하세요. 제3자 사이트에서 개별 DL
 계산기의 **로그 폴더 열기** 또는 **진단 복사**를 사용하세요.
 
 ```text
-%LOCALAPPDATA%\ZZZScannerNext\logs
+%LOCALAPPDATA%\Diskiscanner\logs
 ```
 
 브라우저 연결 전 시작 실패는 오류 코드, 진단 ID, 로그 위치를 보여 주는 네이티브 Windows 대화 상자를
@@ -314,8 +314,8 @@ Helper 로그와 진단 ID를 첨부하세요. 제3자 사이트에서 개별 DL
 제어합니다.
 
 ```powershell
-.\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\ZZZ-Scanner.Next.exe --scan-once --max-items 120 --fast-mode --capture-mode dxgi
+.\Diskiscanner.exe --scan-once --max-items 30
+.\Diskiscanner.exe --scan-once --max-items 120 --fast-mode --capture-mode dxgi
 ```
 
 | 옵션 | 의미 |
@@ -341,7 +341,7 @@ Helper 로그와 진단 ID를 첨부하세요. 제3자 사이트에서 개별 DL
 오프라인 벤치마크:
 
 ```powershell
-.\ZZZ-Scanner.Next.exe --scan-benchmark <scan-directory> [baseline-directory]
+.\Diskiscanner.exe --scan-benchmark <scan-directory> [baseline-directory]
 ```
 
 기존 출력만 읽으며 게임을 제어하지 않습니다.
@@ -358,18 +358,18 @@ Helper 로그와 진단 ID를 첨부하세요. 제3자 사이트에서 개별 DL
 
 ```powershell
 dotnet restore
-dotnet build ZZZ-Scanner.Next.csproj -c Release -p:NuGetAudit=false
-dotnet build Launcher\ZZZ-Scanner.Helper.csproj -c Release -p:NuGetAudit=false
-dotnet run --project Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release -p:NuGetAudit=false
+dotnet build Diskiscanner.csproj -c Release -p:NuGetAudit=false
+dotnet build Launcher\Diskiscanner.Helper.csproj -c Release -p:NuGetAudit=false
+dotnet run --project Tests\Diskiscanner.RegressionTests.csproj -c Release -p:NuGetAudit=false
 .\scripts\publish-slim.ps1
 ```
 
 출력:
 
 ```text
-dist\ZZZ-Scanner.Next-win-x64-fdd.zip
-dist\ZZZ-Scanner.Next-win-x64-self-contained.zip
-dist\publish-helper\ZZZ-Scanner-Helper.exe
+dist\Diskiscanner-win-x64-fdd.zip
+dist\Diskiscanner-win-x64-self-contained.zip
+dist\publish-helper\Diskiscanner-Helper.exe
 dist\scanner-manifest-<version>.json
 dist\publish-report-<version>.json
 ```
@@ -386,24 +386,24 @@ dist\publish-report-<version>.json
 - 저장소 전체 체크아웃
 - OCR 모델 `Resources\models\PP-OCRv5_mobile_rec_infer.onnx`(Git에 없음). 공식 프로젝트 릴리스에서 받아 `Resources\models`에 둡니다.
 - 선택: 로컬 스크린샷 샘플 두 종류. 저장소에 없으므로 없으면 해당 이미지 테스트는 실행되지 않습니다.
-  - `ZZZ_SCANNER_RC1_FIXTURE`: `click-test-before.png`, `click-test-after.png`, `preflight-1920.png`가 들어 있는 폴더
-  - `ZZZ_SCANNER_RC2_TAIL`: 1920×1080에서 저장한 `navigation-failure-top-107.png` 목록 스크린샷 경로
+  - `DISKISCANNER_RC1_FIXTURE`: `click-test-before.png`, `click-test-after.png`, `preflight-1920.png`가 들어 있는 폴더
+  - `DISKISCANNER_RC2_TAIL`: 1920×1080에서 저장한 `navigation-failure-top-107.png` 목록 스크린샷 경로
 
 1. PowerShell 7을 저장소 루트에서 엽니다.
 2. 스캐너, Helper, 회귀 테스트 프로젝트를 빌드합니다.
 
 ```powershell
 dotnet restore
-dotnet build ZZZ-Scanner.Next.csproj -c Release -p:NuGetAudit=false
-dotnet build Launcher\ZZZ-Scanner.Helper.csproj -c Release -p:NuGetAudit=false
-dotnet build Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release -p:NuGetAudit=false
+dotnet build Diskiscanner.csproj -c Release -p:NuGetAudit=false
+dotnet build Launcher\Diskiscanner.Helper.csproj -c Release -p:NuGetAudit=false
+dotnet build Tests\Diskiscanner.RegressionTests.csproj -c Release -p:NuGetAudit=false
 ```
 
 3. 스크린샷 샘플이 있으면 환경 변수를 설정하고 전체 오프라인 회귀 검사를 실행합니다.
 
 ```powershell
-$env:ZZZ_SCANNER_RC1_FIXTURE = (Resolve-Path '<RC1 스크린샷 폴더>').Path
-$env:ZZZ_SCANNER_RC2_TAIL = (Resolve-Path '<1920x1080 navigation-failure-top-107.png>').Path
+$env:DISKISCANNER_RC1_FIXTURE = (Resolve-Path '<RC1 스크린샷 폴더>').Path
+$env:DISKISCANNER_RC2_TAIL = (Resolve-Path '<1920x1080 navigation-failure-top-107.png>').Path
 
 pwsh -NoProfile -File scripts\test-rc-offline.ps1 -RequireFixtures
 ```
@@ -411,7 +411,7 @@ pwsh -NoProfile -File scripts\test-rc-offline.ps1 -RequireFixtures
 `-RequireFixtures`는 두 스크린샷 샘플이 없으면 실패하게 합니다. 샘플 없이 공통 테스트만 실행하려면 `pwsh -NoProfile -File scripts\test-rc-offline.ps1`를 쓰거나 회귀 실행 파일을 직접 실행합니다.
 
 ```powershell
-dotnet Tests\bin\Release\net8.0-windows\ZZZ-Scanner.Next.RegressionTests.dll
+dotnet Tests\bin\Release\net8.0-windows\Diskiscanner.RegressionTests.dll
 ```
 
 성공 기준:
@@ -423,8 +423,8 @@ dotnet Tests\bin\Release\net8.0-windows\ZZZ-Scanner.Next.RegressionTests.dll
 4. 선택: 실제 게임 창으로 전체 스캔을 검증합니다. 이 스크립트는 게임 창을 클릭하고 마우스와 휠을 제어합니다. 게임을 한국어 UI로 열고 드라이브 디스크 창고를 띄운 상태에서, 컴퓨터를 다른 용도로 쓰지 않을 때만 실행하세요.
 
 ```powershell
-.\scripts\test-rc-full.ps1 -Candidate .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll -EvidenceDirectory .\Experiments\full-scan
-.\scripts\verify-rc-scan.ps1 -Candidate .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll -EvidenceDirectory .\Experiments\full-scan -ReferenceExport <전체 보관함 기준 export.json>
+.\scripts\test-rc-full.ps1 -Candidate .\bin\Release\net8.0-windows\Diskiscanner.dll -EvidenceDirectory .\Experiments\full-scan
+.\scripts\verify-rc-scan.ps1 -Candidate .\bin\Release\net8.0-windows\Diskiscanner.dll -EvidenceDirectory .\Experiments\full-scan -ReferenceExport <전체 보관함 기준 export.json>
 ```
 
 `-MaxItems 30` 같은 수량 제한, `-OnlyLevel15`, `-CaptureMode gdi`, `-MaskInventoryCount`, `-CountDelta -1`을 붙여 다른 조건도 검사할 수 있습니다. 검증 스크립트의 기준 내보내기 파일은 같은 보관함, 같은 정렬, 등급 필터가 없는 전체 스캔에서 얻어야 합니다. 브라우저와 계산기 연동 검사는 계산기 저장소가 필요하며 이 저장소의 전체 회귀 범위에 들어가지 않습니다.

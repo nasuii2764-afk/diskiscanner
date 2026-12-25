@@ -1,16 +1,16 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
-    [ValidateNotNullOrEmpty()][string] $Rc1Fixture = $env:ZZZ_SCANNER_RC1_FIXTURE,
-    [ValidateNotNullOrEmpty()][string] $Rc2Tail = $env:ZZZ_SCANNER_RC2_TAIL,
+    [ValidateNotNullOrEmpty()][string] $Rc1Fixture = $env:DISKISCANNER_RC1_FIXTURE,
+    [ValidateNotNullOrEmpty()][string] $Rc2Tail = $env:DISKISCANNER_RC2_TAIL,
     [switch] $RequireFixtures
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$project = Join-Path $root 'Tests/ZZZ-Scanner.Next.RegressionTests.csproj'
-$tests = Join-Path $root 'Tests/bin/Release/net8.0-windows/ZZZ-Scanner.Next.RegressionTests.dll'
-$candidate = Join-Path $root 'bin/Release/net8.0-windows/ZZZ-Scanner.Next.dll'
+$project = Join-Path $root 'Tests/Diskiscanner.RegressionTests.csproj'
+$tests = Join-Path $root 'Tests/bin/Release/net8.0-windows/Diskiscanner.RegressionTests.dll'
+$candidate = Join-Path $root 'bin/Release/net8.0-windows/Diskiscanner.dll'
 
 # A supplied but broken input must never become an optional skip.
 if ($Rc1Fixture) {
@@ -43,16 +43,16 @@ dotnet build $project -c Release -p:NuGetAudit=false
 if ($LASTEXITCODE -ne 0) { throw "Regression build failed ($LASTEXITCODE)." }
 
 # Run the common tests once. The optional image tests join this same run.
-$originalRc1 = $env:ZZZ_SCANNER_RC1_FIXTURE
-$originalRc2 = $env:ZZZ_SCANNER_RC2_TAIL
+$originalRc1 = $env:DISKISCANNER_RC1_FIXTURE
+$originalRc2 = $env:DISKISCANNER_RC2_TAIL
 try {
-    $env:ZZZ_SCANNER_RC1_FIXTURE = $Rc1Fixture
-    $env:ZZZ_SCANNER_RC2_TAIL = $Rc2Tail
+    $env:DISKISCANNER_RC1_FIXTURE = $Rc1Fixture
+    $env:DISKISCANNER_RC2_TAIL = $Rc2Tail
     dotnet $tests | Tee-Object -Variable regression
     if ($LASTEXITCODE -ne 0) { throw "Regression tests failed ($LASTEXITCODE)." }
 } finally {
-    $env:ZZZ_SCANNER_RC1_FIXTURE = $originalRc1
-    $env:ZZZ_SCANNER_RC2_TAIL = $originalRc2
+    $env:DISKISCANNER_RC1_FIXTURE = $originalRc1
+    $env:DISKISCANNER_RC2_TAIL = $originalRc2
 }
 
 # Verify that each requested suite actually ran, independent of the aggregate count.

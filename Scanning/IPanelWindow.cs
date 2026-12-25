@@ -1,6 +1,6 @@
 using System.Drawing;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 // Only the window operations needed to observe a selection and its details.
 // Replays supply their own frames, clock and clicks, with no desktop handle.

@@ -4,7 +4,7 @@
 param(
     [string]$Calculator = '../zzz_calculator',
     [string]$ScannerDir = 'bin/Release/net8.0-windows',
-    [string]$HelperDll = 'Launcher/bin/Release/net8.0-windows/ZZZ-Scanner-Helper.dll',
+    [string]$HelperDll = 'Launcher/bin/Release/net8.0-windows/Diskiscanner-Helper.dll',
     [string]$BrowserScript = '',
     [string]$ReleaseDir = '',
     [string]$ReplayFixture = '',
@@ -36,12 +36,12 @@ if ($ReplayFixture) {
     $prior = Join-Path (Split-Path $run) $ReplayFixture
     $record = Get-Content "$prior/builds.json" -Raw | ConvertFrom-Json
     $ScannerDir = "$prior/fixture/bin/Release/net8.0-windows"
-    if (!$record.delayedFixture -or (Get-FileHash "$ScannerDir/ZZZ-Scanner.Next.dll").Hash -ne $record.scanner) {
+    if (!$record.delayedFixture -or (Get-FileHash "$ScannerDir/Diskiscanner.dll").Hash -ne $record.scanner) {
         throw 'Stored fixture mismatch'
     }
 } elseif ($DelayedFixture) {
     $src = (New-Item -ItemType Directory -Path "$run/fixture").FullName
-    foreach ($name in 'Cleaning','Core','Data','Interop','Ocr','Scanning','Ui','WebSocket','app.manifest','ZZZ-Scanner.Next.csproj','Program.cs','Program.SelectionAnchor.cs') {
+    foreach ($name in 'Cleaning','Core','Data','Interop','Ocr','Scanning','Ui','WebSocket','app.manifest','Diskiscanner.csproj','Program.cs','Program.SelectionAnchor.cs') {
         Copy-Item -LiteralPath "$base/$name" -Destination $src -Recurse
     }
     [void](New-Item -ItemType Directory -Path "$src/scripts")
@@ -75,11 +75,11 @@ if ($ReleaseDir) {
         if ($package.id -notin 'win-x64-fdd','win-x64-self-contained' -or $hashes.ContainsKey($package.id)) {
             throw 'Unexpected release package'
         }
-        $name = "ZZZ-Scanner.Next-$($package.id).zip"
+        $name = "Diskiscanner-$($package.id).zip"
         $archive = Join-Path $ReleaseDir $name
         if ((Get-Item -LiteralPath $archive).Length -ne $package.size -or
             (Get-FileHash -LiteralPath $archive).Hash -ne $package.sha256) { throw "Invalid release archive $name" }
-        $dll = @($package.files | Where-Object path -eq 'ZZZ-Scanner.Next.dll')
+        $dll = @($package.files | Where-Object path -eq 'Diskiscanner.dll')
         if ($dll.Count -ne 1) { throw "Missing DLL declaration in $name" }
         $hashes[$package.id] = $dll[0].sha256
         # Relative URLs resolve against the isolated manifest's random loopback port.
@@ -90,7 +90,7 @@ if ($ReleaseDir) {
     $manifestHash = (Get-FileHash $sourceManifest[0].FullName).Hash
 } else {
     $ScannerDir = (Resolve-Path -LiteralPath $ScannerDir).Path
-    $scanner = "$ScannerDir/ZZZ-Scanner.Next.dll"
+    $scanner = "$ScannerDir/Diskiscanner.dll"
     $scannerHash = (Get-FileHash $scanner).Hash
     $version = [Reflection.AssemblyName]::GetAssemblyName($scanner).Version.ToString(3)
     # Include Windows runtime assets, excluding previous results and other targets.
@@ -108,7 +108,7 @@ if ($ReleaseDir) {
     $package = @{
         packageUrls=@('./scanner.zip'); files=$fileTable
         size=(Get-Item "$run/scanner.zip").Length; expandedSize=[long]($payload | Measure-Object Length -Sum).Sum
-        sha256=(Get-FileHash "$run/scanner.zip").Hash; entry='ZZZ-Scanner.Next.exe'
+        sha256=(Get-FileHash "$run/scanner.zip").Hash; entry='Diskiscanner.exe'
     }
     # Both fixture entries refer to one test build. Only a real ReleaseDir can
     # demonstrate installation of distinct production archives.
@@ -139,14 +139,14 @@ using var probe = new TcpListener(IPAddress.Loopback, 0);
 probe.Start();
 var address = $"http://127.0.0.1:{((IPEndPoint)probe.LocalEndpoint).Port}";
 probe.Stop();
-Environment.SetEnvironmentVariable("ZZZ_SCANNER_DATA_ROOT", Path.Combine(run, "profile"));
+Environment.SetEnvironmentVariable("DISKISCANNER_DATA_ROOT", Path.Combine(run, "profile"));
 Environment.SetEnvironmentVariable("ZZZ_CAPTURE_DATA_ROOT", Path.Combine(run, "unused"));
-Environment.SetEnvironmentVariable("ZZZ_SCANNER_DOWNLOAD_BASE", address);
+Environment.SetEnvironmentVariable("DISKISCANNER_DOWNLOAD_BASE", address);
 Environment.SetEnvironmentVariable("NO_PROXY", "127.0.0.1,localhost");
 using var http = new HttpListener();
 http.Prefixes.Add(address + "/");
 http.Start();
-var type = Assembly.LoadFrom(args[0]).GetType("ZZZScannerHelper.Program+HelperServer", true);
+var type = Assembly.LoadFrom(args[0]).GetType("Diskiscanner.Helper.Program+HelperServer", true);
 using var server = (IDisposable)Activator.CreateInstance(type, new object[]{ null });
 var dispatch = type.GetMethod("HandleContextAsync", BindingFlags.Instance | BindingFlags.NonPublic)
     ?? throw new MissingMethodException();
@@ -156,10 +156,10 @@ while (true) {
     var ctx = await http.GetContextAsync();
     _ = Task.Run(async () => {
         var filename = ctx.Request.Url.AbsolutePath switch {
-            "/downloads/zzz-scanner/manifest.json" => "manifest.json",
-            "/downloads/zzz-scanner/scanner.zip" => "scanner.zip",
-            "/downloads/zzz-scanner/ZZZ-Scanner.Next-win-x64-fdd.zip" => "ZZZ-Scanner.Next-win-x64-fdd.zip",
-            "/downloads/zzz-scanner/ZZZ-Scanner.Next-win-x64-self-contained.zip" => "ZZZ-Scanner.Next-win-x64-self-contained.zip",
+            "/downloads/diskiscanner/manifest.json" => "manifest.json",
+            "/downloads/diskiscanner/scanner.zip" => "scanner.zip",
+            "/downloads/diskiscanner/Diskiscanner-win-x64-fdd.zip" => "Diskiscanner-win-x64-fdd.zip",
+            "/downloads/diskiscanner/Diskiscanner-win-x64-self-contained.zip" => "Diskiscanner-win-x64-self-contained.zip",
             _ => null
         };
         if (filename == null) {
@@ -184,7 +184,7 @@ try {
     $address = Get-Content "$run/address.txt" -Raw
     node $client $address $Calculator $run
     if ($LASTEXITCODE) { throw 'Client failed' }
-    $installed = @(Get-ChildItem "$run/profile/runtime" -File -Filter 'ZZZ-Scanner.Next.dll' -Recurse)
+    $installed = @(Get-ChildItem "$run/profile/runtime" -File -Filter 'Diskiscanner.dll' -Recurse)
     if ($installed.Count -ne 1) { throw 'Expected one installed scanner' }
     $selected = $installed[0].Directory.Name
     if ($ReleaseDir) { $scannerHash = $hashes[$selected] }

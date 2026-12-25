@@ -1,7 +1,7 @@
 using System.Drawing;
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Scanning;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 internal static partial class Program
 {

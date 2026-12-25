@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Scanning;
 
-namespace ZZZScannerNext.Cleaning;
+namespace Diskiscanner.Cleaning;
 
 public static class DriveDiscSlotSafety
 {

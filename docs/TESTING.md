@@ -2,7 +2,7 @@
 
 ## 2026-12-24 1.0.54 로컬 시험 패키징 검수 최종 통합 (아직 출시되지 않음)
 
-`release/1.0.54-final` 분기(`origin/main` `05c6a71` 기반, 고정된 Helper 1.4.0 유지), **현재 커밋되지 않음, 커밋·푸시·배포하지 않음**. 로컬 증거 디렉터리는 원본 작업 공간에 위치하며 `Experiments/1.0.54-release/review-20261224-105720` 경로를 무시하고 로컬 시험 패키징 후보 `ZZZ-Scanner.Next.dll` SHA-256은 `FA83FF3E7798913FBB18EB19E186DD3F4F243FF557F9C92B4279E4FBDBF43E85`입니다(공식 릴리스는 제어된 제출 후 다시 빌드해야 함).
+`release/1.0.54-final` 분기(`origin/main` `05c6a71` 기반, 고정된 Helper 1.4.0 유지), **현재 커밋되지 않음, 커밋·푸시·배포하지 않음**. 로컬 증거 디렉터리는 원본 작업 공간에 위치하며 `Experiments/1.0.54-release/review-20261224-105720` 경로를 무시하고 로컬 시험 패키징 후보 `Diskiscanner.dll` SHA-256은 `FA83FF3E7798913FBB18EB19E186DD3F4F243FF557F9C92B4279E4FBDBF43E85`입니다(공식 릴리스는 제어된 제출 후 다시 빌드해야 함).
 
 - **오프라인 및 브라우저 검수**: 비공개 이미지 회귀 **420개 항목**, 합성 장면 **32개 항목**, 실제 사진 OCR 지연 재생 **16개 그룹**, 비정상적인 증거 사본(제한 **20개 항목** + 전체 창고 **25개 항목**) 및 격리된 브라우저 **116개 항목**을 모두 통과했습니다. 고정 Helper 1.4.0 두 항목 `END-03`(`blocked-exit`)는 알려진 예외로, 계산기의 이전 연결 시간 초과 포기 메커니즘이 적용됩니다.
 - **메인 화면 실기기 검수**: 메인 화면에서 전체 200개 항목에 대한 두 라운드가 **73.300초**, **66.426초** 걸렸습니다(마우스 변위 보호 및 안전한 보관을 위한 벤치마크 접두사와 일치하는 **144개 항목**의 또 다른 기록 및 초점이 맞지 않는 한 번의 시작으로 **0개 항목** 저장). 메인 화면의 **982개 항목**이 **369.664초** 걸렸습니다. 오류 0, 누락 0, 재시도 0. 내보낸 파일은 바이트 단위로 RC5 전체 위치와 일치합니다.
@@ -29,7 +29,7 @@
 
 처음 2라운드에서는 서로 다른 후보가 사용되었으며, 주 속성의 선행 콜론에 의한 33개 항목 건너뛰기와 마지막 행 위치 검증 중단으로 인해 일부 결과만 저장되었습니다. 세 라운드는 별도로 계산되며 동일한 버전을 수용하려면 후속 라운드가 필요합니다. 자세한 내용은 [후보 해시, 오프라인 명령 및 실기기 레코드](design/1.0.54-rc3.2-e/verification.md)를 참조하세요.
 
-회귀 프로젝트를 빌드한 후 `dotnet Tests/bin/Release/net8.0-windows/ZZZ-Scanner.Next.RegressionTests.dll --probe-rc-resources`를 실행하여 동일한 프로세스에서 인식기 재구축, 첫 번째 사례 차단, 취소 및 드레이닝을 반복적으로 테스트합니다. 합성 진단 그래프를 사용하고 가비지 수집을 명시적으로 트리거하면 프로세스 메모리의 절대값을 사용하여 실제 시스템 오버헤드를 추론할 수 없습니다.
+회귀 프로젝트를 빌드한 후 `dotnet Tests/bin/Release/net8.0-windows/Diskiscanner.RegressionTests.dll --probe-rc-resources`를 실행하여 동일한 프로세스에서 인식기 재구축, 첫 번째 사례 차단, 취소 및 드레이닝을 반복적으로 테스트합니다. 합성 진단 그래프를 사용하고 가비지 수집을 명시적으로 트리거하면 프로세스 메모리의 절대값을 사용하여 실제 시스템 오버헤드를 추론할 수 없습니다.
 
 ## 2026-12-22 1.0.54 RC3.2-D 위치 연속성 및 마지막 행
 
@@ -66,7 +66,7 @@
 
 ## 2026-12-22 1.0.54 RC3.2-B 상세 지연 및 디스크 중복
 
-커밋되지 않은 변경 사항이 있는 `release/1.0.54` 분기, 기본 `ff1fa5e`. 검수 디렉터리는 `Experiments/1.0.54-rc3.2-b/`입니다. 후보 파일 `candidate-b/ZZZ-Scanner.Next.dll`의 SHA-256은 `F788DC75AA016F2A1164B6D7DA4CEDBBC8B0BA066EC44DC9733C222224398FE4`입니다.
+커밋되지 않은 변경 사항이 있는 `release/1.0.54` 분기, 기본 `ff1fa5e`. 검수 디렉터리는 `Experiments/1.0.54-rc3.2-b/`입니다. 후보 파일 `candidate-b/Diskiscanner.dll`의 SHA-256은 `F788DC75AA016F2A1164B6D7DA4CEDBBC8B0BA066EC44DC9733C222224398FE4`입니다.
 
 - 일반 그리드에서 업데이트되지 않은 상세 사항을 발견하면 현장에서 관찰합니다. 후속 방문이 필요한 경우 먼저 현재 양식을 확인한 다음 증인 양식을 확인하고 재방문하십시오. 읽기 증인은 이전 레코드를 재생성해야 합니다. 두 개의 목표 판독값이 충돌하거나 두 셀의 내용이 정확히 동일한 경우 추가 라운드가 추가됩니다. 스크린샷 세션 변경으로 인해 이전 증거가 무효화됩니다. 또한 첫 번째, 두 번째, 첫 번째 상자의 클릭 순서가 세 번째, 두 번째 항목의 반복 결정을 방해하지 않도록 팀에 마지막 항목이 실제로 입력된 상세 정보를 유지합니다.
 - 2개의 창고만 선택한 위치와 내역을 셀 단위로 기록합니다. 두 라운드가 일치하지 않으면 세 번째 라운드가 반복됩니다. 마지막 두 라운드가 동일한 경우에만 전달됩니다. 재방문을 위한 추가 대기는 의심스러운 프레임과 숏 포지션에만 사용됩니다. 첫 번째 대기 시간은 700밀리초이고 더 긴 관찰 대기 시간은 1800밀리초입니다. 그 후에도 여전히 프레임 안정성 검사가 있습니다. 업데이트되지 않은 상세 정보는 동일한 성격의 정품 디스크와 구별되지 않을 수 있습니다.
@@ -90,12 +90,12 @@
 
 ### 로컬 확인
 
-- 경고와 오류가 전혀 없는 빌드를 출시합니다. `ZZZ_SCANNER_RC1_FIXTURE`를 `Experiments/res-test-20261105`를 가리키도록 설정하고, `ZZZ_SCANNER_RC2_TAIL`를 RC2의 마지막 행의 스크린샷을 가리키도록 설정하고, 280개의 항목을 반환하여 통과합니다. 현재 후보를 사용하여 RC1.1 전체 창고, RC2 전체 창고, RC3.1-D 전체 창고, RC3.1-C GDI 200개 및 레벨 정지의 기록 로그를 검토했으며 5개 항목 모두 성공했습니다. 기록 로그는 호환성만 확인합니다.
+- 경고와 오류가 전혀 없는 빌드를 출시합니다. `DISKISCANNER_RC1_FIXTURE`를 `Experiments/res-test-20261105`를 가리키도록 설정하고, `DISKISCANNER_RC2_TAIL`를 RC2의 마지막 행의 스크린샷을 가리키도록 설정하고, 280개의 항목을 반환하여 통과합니다. 현재 후보를 사용하여 RC1.1 전체 창고, RC2 전체 창고, RC3.1-D 전체 창고, RC3.1-C GDI 200개 및 레벨 정지의 기록 로그를 검토했으며 5개 항목 모두 성공했습니다. 기록 로그는 호환성만 확인합니다.
 - `Tests/Test-RcEvidence.ps1`는 누락된 버전, 중복, 초록 수 또는 무결성 충돌을 포함하여 전체 창고 샘플과 RC3.1-D에 보관된 복사본에 대해 16가지 검사를 수행합니다. 계산기 로컬 작업 영역에 대한 1572개의 프런트엔드 테스트 및 프로덕션 빌드가 통과되었습니다.
 - 로컬 스크린샷이 누락된 경우 기본 테스트는 시뮬레이션된 시계 자체 테스트만 실행하며 다음 실제 스크린샷 재생은 다루지 않습니다. 두 개의 입력은 `click-test-before.png` 및 `click-test-after.png`이며 각각 위치 4와 5로 인식되어야 합니다. 마우스를 사용하지 않고 대기 시간을 검토하려면 다음 독립 실행형 명령을 실행하세요.
 
 ~~~powershell
-dotnet Tests/bin/Release/net8.0-windows/ZZZ-Scanner.Next.RegressionTests.dll --check-delayed-panels Experiments/res-test-20261105
+dotnet Tests/bin/Release/net8.0-windows/Diskiscanner.RegressionTests.dll --check-delayed-panels Experiments/res-test-20261105
 ~~~
 
 현재 종료 코드는 1입니다. 두 가지 지연 방지 제어 세트가 모두 정확했습니다. 450 및 600밀리초의 일반 그리드 지연과 600밀리초의 이중 부분 마지막 지연은 모두 4와 4를 읽고 반복 보호 하에 해제됩니다. 시뮬레이션은 1920×1080, GDI, 복합 선택 프레임 및 실제 상세 사항으로 고정됩니다. 시계는 시뮬레이션 대기만 누적하며 속도를 측정하는 데 사용할 수 없습니다. RC3.2-B는 어설션을 완화하지 않고 독립 명령이 0을 반환하도록 해야 하며, 추가로 동일한 속성을 사용하여 실제 디스크를 확인해야 합니다.
@@ -238,15 +238,15 @@ dotnet Tests/bin/Release/net8.0-windows/ZZZ-Scanner.Next.RegressionTests.dll --c
 ### 재테스트 방법
 
 ```powershell
-dotnet build Tests/ZZZ-Scanner.Next.RegressionTests.csproj -c Release --no-restore -p:NuGetAudit=false -p:UseSharedCompilation=false -nodeReuse:false
-dotnet Tests/bin/Release/net8.0-windows/ZZZ-Scanner.Next.RegressionTests.dll
+dotnet build Tests/Diskiscanner.RegressionTests.csproj -c Release --no-restore -p:NuGetAudit=false -p:UseSharedCompilation=false -nodeReuse:false
+dotnet Tests/bin/Release/net8.0-windows/Diskiscanner.RegressionTests.dll
 ```
 
 아래 RC2의 두 가지 스크린샷 환경 변수를 사용하여 로컬 저장소와 마지막 행 테스트를 추가하세요. 실기기 명령은 마우스를 움직이게 하며 먼저 드라이브 디스크 창고에 들어가야 하고 매번 새 디렉터리를 사용해야 합니다. `-MaxItems 30` 또는 `-MaxItems 200`로 한계를 확인하고, `-MaskInventoryCount`로 수량 투표를 비활성화하고, `-CountDelta -1` 또는 `-CountDelta 1`로 투표 후 수량 편차를 주입하고, `-OnlyLevel15`로 정상 레벨 중지를 확인합니다. 편향 주입은 잘못된 추정이 처리되는 방법을 검사하며 OCR 모델 자체에서 잘못 읽을 확률을 모델링하지 않습니다.
 
 ```powershell
-.\scripts\test-rc-full.ps1 -Candidate .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll -EvidenceDirectory .\Experiments\rc21-less -CountDelta -1
-dotnet .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll --scan-benchmark "<이번 스캔 디렉터리>"
+.\scripts\test-rc-full.ps1 -Candidate .\bin\Release\net8.0-windows\Diskiscanner.dll -EvidenceDirectory .\Experiments\rc21-less -CountDelta -1
+dotnet .\bin\Release\net8.0-windows\Diskiscanner.dll --scan-benchmark "<이번 스캔 디렉터리>"
 ```
 
 ### 검수기록
@@ -293,11 +293,11 @@ dotnet .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll --scan-benchmark "<이�
 
 ### 재테스트 방법
 
-- 일반 회귀에서는 `dotnet run --project Tests/ZZZ-Scanner.Next.RegressionTests.csproj -c Release`를 사용합니다. 환경 변수 `ZZZ_SCANNER_RC1_FIXTURE`를 로컬 히스토리 스크린샷 라이브러리에 지정하고, `ZZZ_SCANNER_RC2_TAIL`에 1920×1080 환경에 저장된 `navigation-failure-top-107.png` 목록 스크린샷을 지정하여 창고 인식 및 마지막 행 간격을 추가로 확인할 수 있습니다. 이 두 가지 기본 입력은 소스 코드와 함께 배포되지 않습니다.
+- 일반 회귀에서는 `dotnet run --project Tests/Diskiscanner.RegressionTests.csproj -c Release`를 사용합니다. 환경 변수 `DISKISCANNER_RC1_FIXTURE`를 로컬 히스토리 스크린샷 라이브러리에 지정하고, `DISKISCANNER_RC2_TAIL`에 1920×1080 환경에 저장된 `navigation-failure-top-107.png` 목록 스크린샷을 지정하여 창고 인식 및 마지막 행 간격을 추가로 확인할 수 있습니다. 이 두 가지 기본 입력은 소스 코드와 함께 배포되지 않습니다.
 - 오픈 드라이브 디스크 창고에서 다음 명령을 실행하면 마우스를 제어할 수 있습니다. 마지막 결과를 유지하려면 새 증거 디렉터리를 선택하세요. 일상적인 수용을 위해 `-MaskInventoryCount`를 제거하십시오.
 
 ```powershell
-.\scripts\test-rc-full.ps1 -Candidate .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll -EvidenceDirectory .\Experiments\rc2-unknown -MaskInventoryCount
+.\scripts\test-rc-full.ps1 -Candidate .\bin\Release\net8.0-windows\Diskiscanner.dll -EvidenceDirectory .\Experiments\rc2-unknown -MaskInventoryCount
 ```
 
 - `--debug-unknown-count` 비활성화 카운트를 통해 투표된 총 블록 수입니다. 제목은 여전히 읽을 수 있으며 페이지 인식, 전경 창 확인 및 위치 확인은 평소대로 수행됩니다. 이 시나리오의 시뮬레이션된 수량 정보는 제공되지 않으며 방해나 오류 페이지를 통과할 수 있다는 것을 증명할 수 없습니다.
@@ -327,7 +327,7 @@ dotnet .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll --scan-benchmark "<이�
 현재 스캔 디렉터리에서 `export.json` 또는 `export.partial.json`를 사용하는 것이 우선순위입니다. 둘 다 없으면 먼저 스캔 프로세스가 중지되었는지 확인하십시오. 다음 명령은 지정된 스캔 디렉터리만 읽고 마우스를 제어하지 않습니다.
 
 ```powershell
-dotnet .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll --recover-scan "<스캔 디렉터리>"
+dotnet .\bin\Release\net8.0-windows\Diskiscanner.dll --recover-scan "<스캔 디렉터리>"
 ```
 
 - `verified-items.jsonl`는 레벨필터링, 중복방지를 통과한 레코드를 순서대로 작성하며 각 항목을 새로고침합니다. 복구 명령은 완료되지 않은 마지막 행을 건너뛰고 중간 손상, 장애 또는 반복되는 시퀀스 번호가 발견되면 오류를 보고합니다. 확인된 결과만 내보낼 뿐이며 게임 중단점부터 스캔을 재개할 수 없습니다.
@@ -343,7 +343,7 @@ dotnet .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll --recover-scan "<스캔
 4. 실기기 테스트에서는 마우스를 제어합니다. 드라이브 디스크 창고를 연 후 다음 스크립트를 사용하여 전체 창고 테스트를 실행할 수 있습니다. 증거 디렉터리는 새 경로를 사용하고 스크립트는 별도의 stdout, stderr, 시작 매개 변수, 후보 DLL 해시 및 프로세스 종료 코드를 유지합니다.
 
 ```powershell
-.\scripts\test-rc-full.ps1 -Candidate .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll -EvidenceDirectory .\Experiments\full-rc11-test
+.\scripts\test-rc-full.ps1 -Candidate .\bin\Release\net8.0-windows\Diskiscanner.dll -EvidenceDirectory .\Experiments\full-rc11-test
 ```
 
 ## 2026-12-21 1.0.54 RC1 로컬 검수
@@ -353,11 +353,11 @@ dotnet .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll --recover-scan "<스캔
 ### 반복 가능한 오프라인 검사
 
 ```powershell
-dotnet build ZZZ-Scanner.Next.csproj -c Release --no-restore -p:NuGetAudit=false
-dotnet run --project Tests/ZZZ-Scanner.Next.RegressionTests.csproj -c Release --no-restore -p:NuGetAudit=false
+dotnet build Diskiscanner.csproj -c Release --no-restore -p:NuGetAudit=false
+dotnet run --project Tests/Diskiscanner.RegressionTests.csproj -c Release --no-restore -p:NuGetAudit=false
 ```
 
-이 기계에는 역사적인 창고의 스크린샷도 있습니다. `$env:ZZZ_SCANNER_RC1_FIXTURE = (Resolve-Path 'Experiments/res-test-20261105').Path` 설정 후 테스트를 다시 실행하면 실제 OCR 검사를 추가할 수 있습니다. 이 디렉터리는 버전 제어 대상이 아닙니다.
+이 기계에는 역사적인 창고의 스크린샷도 있습니다. `$env:DISKISCANNER_RC1_FIXTURE = (Resolve-Path 'Experiments/res-test-20261105').Path` 설정 후 테스트를 다시 실행하면 실제 OCR 검사를 추가할 수 있습니다. 이 디렉터리는 버전 제어 대상이 아닙니다.
 
 - 빌드 0 경고, 0 오류를 릴리스합니다. 로컬 스크린샷을 활성화한 후 96/96이 통과되었습니다.
 - 창고 이미지 23개 각각에서 제목과 872개의 작품이 확인되었습니다. 상세 사항을 개별적으로 확인할 때 720p 및 900p에 대해 각각 하나씩 21개의 패스가 있습니다. 패키지 제목을 신뢰할 수 없으며 제목 경로가 유지됩니다. 실패한 비창고 사진도 1장 있었습니다.
@@ -470,7 +470,7 @@ GDI 일반 모드의 다른 두 라운드는 83.864s와 82.218s입니다. 강제
 - **맨 위로 돌아가기**: 슬라이더 상단의 색상/위치에 대한 대략적인 판단만 완료됩니다. 두 번째 행의 선택 프레임는 위로 2번 이상 입력해도 아래로 움직이지 않고, 내용과 프레임이 안정적이며, 확인 전 상단 마크가 설정됩니다. 프레임이 아래로 이동하면 수정이 계속됩니다. 현재로서는 OCR이 팀에 추가되지 않았으며 절대적인 위치가 확립되지 않았습니다. 대략적인 복구는 최대 2회까지 가능하며 총 240틱이 가능합니다. 두 번째 라운드는 300ms 간격으로 삼키기 입력을 줄입니다. 각각의 정확한 확인은 추가 6개의 입력으로 제한됩니다. 단일 화면 창고는 스크롤되지 않습니다.
 - **끝까지 관찰**: `--debug-inventory-count-delta 9`는 990을 999로 인위적으로 변경하고, 최종적으로 990/990을 유지하고 `partial=True, inventory_count_mismatch_at_observed_bottom`로 돌아왔습니다. `wheel_anchor_bottom_confirmed_count=1`; 일반 전체 액세스가 예상대로 실패했습니다. 벤치마크 종료 코드 1, 면제가 없거나 전체 스캔인 척했습니다. 제로 변위는 궤도 끝 이중 프레임으로도 입증되어야 합니다.
 - **웹 페이지 요청**: 실제 WebSocket `scan_req`, 이전 `native-edge-click` 운반, 휠로 올바른 레코드 적용 범위, 프로필 기본 확인 사용, 스트리밍 출력 200개 항목, `partial=False`, 벤치마크 종료 코드 0. 스캐너의 웹 페이지 요청 항목이 확인되었으며 설치된 고정 Helper는 교체되지 않았습니다.
-- **환경 변수 대체**: `ZZZ_SCANNER_SELECTION_ANCHOR=off` 재정의 프로필 확인, `SelectionAnchorSource=env`, 200개 항목 통과, `WHEEL_ANCHOR_*` 이벤트 없음.
+- **환경 변수 대체**: `DISKISCANNER_SELECTION_ANCHOR=off` 재정의 프로필 확인, `SelectionAnchorSource=env`, 200개 항목 통과, `WHEEL_ANCHOR_*` 이벤트 없음.
 - **액세스 제어 구현**: 누락/중복된 전진 증거, 충돌, 엄격한 폴백 및 섀도우 차이점이 모두 종료 코드가 반환되었습니다. 동일한 속성을 가진 다른 위치는 증거가 완전한 경우에만 통과됩니다. 대상 확인 누락, 그리드 반복, 건너뛰기 또는 폴백은 허용되지 않습니다.
 
 ### 측정된 드라이버를 수정하고 유지하지 못했습니다.
@@ -495,11 +495,11 @@ GDI 일반 모드의 다른 두 라운드는 83.864s와 82.218s입니다. 강제
 - 최신순으로: `top-anchor-initial`, `top-final-{1600,1280}-{gdi,dxgi}`.
 
 ```powershell
-dotnet run --project Tests/ZZZ-Scanner.Next.RegressionTests.csproj -c Release -p:NuGetAudit=false
-dotnet build ZZZ-Scanner.Next.csproj -c Release --no-restore -p:NuGetAudit=false
-dotnet build Launcher/ZZZ-Scanner.Helper.csproj -c Release --no-restore -p:NuGetAudit=false
-dotnet bin/Release/net8.0-windows/ZZZ-Scanner.Next.dll --wheel-anchor-probe --runs 30 --selection-anchor verify --capture-mode dxgi
-dotnet bin/Release/net8.0-windows/ZZZ-Scanner.Next.dll --scan-once --max-items 0 --include-non15 --fast-mode --capture-mode dxgi
+dotnet run --project Tests/Diskiscanner.RegressionTests.csproj -c Release -p:NuGetAudit=false
+dotnet build Diskiscanner.csproj -c Release --no-restore -p:NuGetAudit=false
+dotnet build Launcher/Diskiscanner.Helper.csproj -c Release --no-restore -p:NuGetAudit=false
+dotnet bin/Release/net8.0-windows/Diskiscanner.dll --wheel-anchor-probe --runs 30 --selection-anchor verify --capture-mode dxgi
+dotnet bin/Release/net8.0-windows/Diskiscanner.dll --scan-once --max-items 0 --include-non15 --fast-mode --capture-mode dxgi
 ```
 
 라이브 HDR, 클라우드 제로, 96이 아닌 DPI 및 1440p/4K는 특별히 허용되지 않습니다. 릴리스 파이프라인이 트리거되지 않았고, 설치 패키지가 업로드되지 않았으며, 프로덕션 매니페스트가 업데이트되지 않았습니다. 테스트 종료 후 1920×1080이 복원되었으며, 이번에만 사용된 WebSocket 테스트 서비스는 종료되었습니다.
@@ -510,10 +510,10 @@ dotnet bin/Release/net8.0-windows/ZZZ-Scanner.Next.dll --scan-once --max-items 0
 액세스 제어를 구현합니다.
 
 ```powershell
-dotnet run --project Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release -p:NuGetAudit=false
-dotnet build ZZZ-Scanner.Next.csproj -c Release -p:NuGetAudit=false
-ZZZ-Scanner.Next.exe --edge-scroll-probe --runs 30 --capture-mode gdi
-ZZZ-Scanner.Next.exe --edge-scroll-probe --runs 30 --capture-mode dxgi
+dotnet run --project Tests\Diskiscanner.RegressionTests.csproj -c Release -p:NuGetAudit=false
+dotnet build Diskiscanner.csproj -c Release -p:NuGetAudit=false
+Diskiscanner.exe --edge-scroll-probe --runs 30 --capture-mode gdi
+Diskiscanner.exe --edge-scroll-probe --runs 30 --capture-mode dxgi
 ```
 
 - 자동화된 테스트는 직접 커밋에 대한 안정적인 변경, 행 해시에 대한 안정적인 변경되지 않음, 동일/다른 상세 정보 해시, 해시에 영향을 주지 않는 ROI 외부 픽셀, 안정적인 열 순서, 버퍼링된 스크린샷 커밋 및 삭제의 소유권을 다룹니다. 필터링은 등급을 건너뛰고 상세 캡처 또는 OCR 대기열에 들어가지 않고 그리드 구조 토큰만 씁니다.
@@ -546,9 +546,9 @@ ZZZ-Scanner.Next.exe --edge-scroll-probe --runs 30 --capture-mode dxgi
 실행됨:
 
 ```powershell
-dotnet run --project Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release -p:NuGetAudit=false
-dotnet build ZZZ-Scanner.Next.csproj -c Release -p:NuGetAudit=false
-dotnet publish ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false
+dotnet run --project Tests\Diskiscanner.RegressionTests.csproj -c Release -p:NuGetAudit=false
+dotnet build Diskiscanner.csproj -c Release -p:NuGetAudit=false
+dotnet publish Diskiscanner.csproj -c Release -r win-x64 --self-contained false
 ```
 
 결과:
@@ -568,9 +568,9 @@ dotnet publish ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained fa
 실행됨:
 
 ```powershell
-dotnet run --project Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release -p:NuGetAudit=false
-dotnet build ZZZ-Scanner.Next.csproj -c Release -p:NuGetAudit=false
-dotnet build Launcher\ZZZ-Scanner.Helper.csproj -c Release -p:NuGetAudit=false
+dotnet run --project Tests\Diskiscanner.RegressionTests.csproj -c Release -p:NuGetAudit=false
+dotnet build Diskiscanner.csproj -c Release -p:NuGetAudit=false
+dotnet build Launcher\Diskiscanner.Helper.csproj -c Release -p:NuGetAudit=false
 ```
 
 결과:
@@ -586,7 +586,7 @@ dotnet build Launcher\ZZZ-Scanner.Helper.csproj -c Release -p:NuGetAudit=false
 실행됨:
 
 ```powershell
-dotnet run --project Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release
+dotnet run --project Tests\Diskiscanner.RegressionTests.csproj -c Release
 .\scripts\publish-slim.ps1 -Version 1.0.42
 cd E:\yan1\zzz\zzz_calculator
 npm test
@@ -616,7 +616,7 @@ npx playwright test e2e/helper-upgrade.e2e.ts --project=desktop-1366
 실행됨:
 
 ```powershell
-dotnet run --project Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release --no-restore -p:NuGetAudit=false
+dotnet run --project Tests\Diskiscanner.RegressionTests.csproj -c Release --no-restore -p:NuGetAudit=false
 .\scripts\publish-slim.ps1 -Version 1.0.41
 cd E:\yan1\zzz\zzz_calculator\webapp
 npm run test -- src/runtime/scanner-bridge.test.ts src/runtime/scanner-errors.test.ts
@@ -640,8 +640,8 @@ npm run test -- src/runtime/scanner-bridge.test.ts src/runtime/scanner-errors.te
 실행됨:
 
 ```powershell
-dotnet run --project Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release --no-restore
-dotnet build ZZZ-Scanner.Next.csproj -c Release --no-restore
+dotnet run --project Tests\Diskiscanner.RegressionTests.csproj -c Release --no-restore
+dotnet build Diskiscanner.csproj -c Release --no-restore
 ```
 
 결과:
@@ -657,8 +657,8 @@ dotnet build ZZZ-Scanner.Next.csproj -c Release --no-restore
 실행됨:
 
 ```powershell
-dotnet run --project Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release -p:NuGetAudit=false
-dotnet build ZZZ-Scanner.Next.csproj -c Release -p:NuGetAudit=false
+dotnet run --project Tests\Diskiscanner.RegressionTests.csproj -c Release -p:NuGetAudit=false
+dotnet build Diskiscanner.csproj -c Release -p:NuGetAudit=false
 gh workflow run windows-release.yml --ref codex/scanner-color-compat-1.0.40 `
   -f version=1.0.40 `
   -f model_url=https://github.com/ZztIsolation/ZZZ-Scanner.Next/releases/download/ocr-model-ppocrv5/PP-OCRv5_mobile_rec_infer.onnx `
@@ -681,10 +681,10 @@ gh workflow run windows-release.yml --ref codex/scanner-color-compat-1.0.40 `
 실행됨:
 
 ```powershell
-dotnet run --project Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release -p:NuGetAudit=false
+dotnet run --project Tests\Diskiscanner.RegressionTests.csproj -c Release -p:NuGetAudit=false
 .\scripts\publish-slim.ps1 -Version 1.0.37
-.\dist\publish-scanner-1.0.37-fdd\ZZZ-Scanner.Next.exe --scan-benchmark <existing-466-item-scan>
-.\dist\publish-scanner-1.0.37-self-contained\ZZZ-Scanner.Next.exe --scan-benchmark <existing-466-item-scan>
+.\dist\publish-scanner-1.0.37-fdd\Diskiscanner.exe --scan-benchmark <existing-466-item-scan>
+.\dist\publish-scanner-1.0.37-self-contained\Diskiscanner.exe --scan-benchmark <existing-466-item-scan>
 ```
 
 결과:
@@ -704,16 +704,16 @@ dotnet run --project Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release -p
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.Next.csproj -c Release -p:NuGetAudit=false
-dotnet build Launcher\ZZZ-Scanner.Helper.csproj -c Release -p:NuGetAudit=false
-dotnet run --project Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release -p:NuGetAudit=false
-$env:ZZZ_SCANNER_TEST_PACKAGE = Join-Path $env:LOCALAPPDATA 'ZZZScannerNext\packages\scanner-1.0.36.zip'
-$env:ZZZ_SCANNER_TEST_RUNTIME = Join-Path $env:LOCALAPPDATA 'ZZZScannerNext\runtime\1.0.36'
-dotnet run --project Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release -p:NuGetAudit=false
+dotnet build Diskiscanner.csproj -c Release -p:NuGetAudit=false
+dotnet build Launcher\Diskiscanner.Helper.csproj -c Release -p:NuGetAudit=false
+dotnet run --project Tests\Diskiscanner.RegressionTests.csproj -c Release -p:NuGetAudit=false
+$env:DISKISCANNER_TEST_PACKAGE = Join-Path $env:LOCALAPPDATA 'Diskiscanner\packages\scanner-1.0.36.zip'
+$env:DISKISCANNER_TEST_RUNTIME = Join-Path $env:LOCALAPPDATA 'Diskiscanner\runtime\1.0.36'
+dotnet run --project Tests\Diskiscanner.RegressionTests.csproj -c Release -p:NuGetAudit=false
 $env:VSCMD_SKIP_SENDTELEMETRY = '1'
-dotnet publish Launcher\ZZZ-Scanner.Helper.csproj -c Release -r win-x64 --self-contained true -p:NuGetAudit=false -o artifacts\verify-helper-aot
+dotnet publish Launcher\Diskiscanner.Helper.csproj -c Release -r win-x64 --self-contained true -p:NuGetAudit=false -o artifacts\verify-helper-aot
 .\scripts\publish-slim.ps1 -Version 9.8.7 -OutputRoot artifacts\publish-script-verification
-dotnet run --project ZZZ-Scanner.Next.csproj -c Release --no-build -- --scan-benchmark "C:\Users\ZZT\AppData\Local\ZZZScannerNext\runtime\1.0.36\Scans\2026-07-09-18-19-25-040-p35e8-08b6"
+dotnet run --project Diskiscanner.csproj -c Release --no-build -- --scan-benchmark "C:\Users\ZZT\AppData\Local\Diskiscanner\runtime\1.0.36\Scans\2026-07-09-18-19-25-040-p35e8-08b6"
 ```
 
 결과:
@@ -722,7 +722,7 @@ dotnet run --project ZZZ-Scanner.Next.csproj -c Release --no-build -- --scan-ben
 - 9가지 휴대용 자동 회귀가 모두 통과되었습니다: HTTPS/루프백 다운로드 제한, 매니페스트 확인, 런타임 경로 포함, 설치 파일 무결성, 브라우저 원본, 실제 WebSocket 원본/토큰 핸드셰이크, 빠른 모드 기본값, 프로필 엄격 일치, 어셈블리 버전.
 - 선택적 패키지/런타임 환경 변수를 설정한 후 테스트 10은 파일별로 시스템의 기존 1.0.36 런타임을 확인합니다. 현재 캐시된 ZIP 및 설치 디렉터리는 `Scans` 출력 디렉터리를 유지하는 것을 포함하여 무결성 검사를 통과합니다.
 - NativeAOT Helper가 출시되어 자르기/AOT에서 새로운 인증 코드와 소스 생성 JSON이 사용 가능한지 확인되었습니다.
-- 격리된 릴리스는 `ZZZ-Scanner.Next-win-x64-9.8.7.zip`, EXE `FileVersion=9.8.7.0`, `ProductVersion=9.8.7+<commit>`를 생성하여 스크립트 버전 매개변수가 어셈블리에 입력되었음을 증명합니다. 불법 버전 `..\evil`는 릴리스 또는 디렉터리 정리를 수행하기 전에 거부됩니다.
+- 격리된 릴리스는 `Diskiscanner-win-x64-9.8.7.zip`, EXE `FileVersion=9.8.7.0`, `ProductVersion=9.8.7+<commit>`를 생성하여 스크립트 버전 매개변수가 어셈블리에 입력되었음을 증명합니다. 불법 버전 `..\evil`는 릴리스 또는 디렉터리 정리를 수행하기 전에 거부됩니다.
 - 기존 1.0.36 기본 유효한 전체 샘플 벤치마크 재생이 성공했습니다: `export_items=466`, 중복 내보내기 0, 오류 파일 0, `IncompleteRoi=0`, `slot_safety_pass=true`, `profile_route=exact:7`, `overlap_hard_stop_count=0`. 샘플은 467번째 비레벨 15 드라이브에서 중지되므로 `full_scan_complete=false` 및 후속 스캔되지 않은 실행은 원래 웹 페이지 가져오기 규칙에 속합니다.
 - 이번 라운드에서는 실제 게임 스캔이 수행되지 않았습니다. 스캔 통과, OCR 모델, 정리 및 내보내기 알고리즘은 수정되지 않았으며 공식 출시 전에 30/120/기본 유효 전체 크기 실제 시스템에서 여전히 수용되어야 합니다.
 
@@ -731,16 +731,16 @@ dotnet run --project ZZZ-Scanner.Next.csproj -c Release --no-build -- --scan-ben
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.Next.csproj -c Release -p:NuGetAudit=false
-dotnet run --project ZZZ-Scanner.Next.csproj -c Release -- --scan-benchmark "C:\Users\ZZT\AppData\Local\ZZZScannerNext\runtime\1.0.34\Scans\2026-07-02-18-34-09-134-pf38-77d5"
-dotnet run --project ZZZ-Scanner.Next.csproj -c Release -- --scan-benchmark ".\publish 1.0.32\Scans\2026-07-01-23-07-28-119-p8018-0736"
-dotnet publish ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -p:NuGetAudit=false -o "publish 1.0.36"
+dotnet build Diskiscanner.csproj -c Release -p:NuGetAudit=false
+dotnet run --project Diskiscanner.csproj -c Release -- --scan-benchmark "C:\Users\ZZT\AppData\Local\Diskiscanner\runtime\1.0.34\Scans\2026-07-02-18-34-09-134-pf38-77d5"
+dotnet run --project Diskiscanner.csproj -c Release -- --scan-benchmark ".\publish 1.0.32\Scans\2026-07-01-23-07-28-119-p8018-0736"
+dotnet publish Diskiscanner.csproj -c Release -r win-x64 --self-contained false -p:NuGetAudit=false -o "publish 1.0.36"
 .\scripts\publish-slim.ps1 -Version 1.0.36
-.\publish 1.0.36\ZZZ-Scanner.Next.exe --scan-benchmark "C:\Users\ZZT\AppData\Local\ZZZScannerNext\runtime\1.0.34\Scans\2026-07-02-18-34-09-134-pf38-77d5"
-.\publish 1.0.36\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-01-23-07-28-119-p8018-0736"
-.\publish 1.0.36\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.36\Scans\2026-07-09-16-07-11-507-p2784-e284"
+.\publish 1.0.36\Diskiscanner.exe --scan-benchmark "C:\Users\ZZT\AppData\Local\Diskiscanner\runtime\1.0.34\Scans\2026-07-02-18-34-09-134-pf38-77d5"
+.\publish 1.0.36\Diskiscanner.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-01-23-07-28-119-p8018-0736"
+.\publish 1.0.36\Diskiscanner.exe --scan-benchmark ".\publish 1.0.36\Scans\2026-07-09-16-07-11-507-p2784-e284"
 Get-FileHash -Algorithm SHA256 ".\Data\ocr_fast_templates.json"
-Get-FileHash -Algorithm SHA256 ".\dist\ZZZ-Scanner.Next-win-x64-1.0.36-web.zip"
+Get-FileHash -Algorithm SHA256 ".\dist\Diskiscanner-win-x64-1.0.36-web.zip"
 ```
 
 결과:
@@ -750,7 +750,7 @@ Get-FileHash -Algorithm SHA256 ".\dist\ZZZ-Scanner.Next-win-x64-1.0.36-web.zip"
 - 클린 컨트롤 샘플 `publish 1.0.32\Scans\2026-07-01-23-07-28-119-p8018-0736`는 `slot_safety_pass=true`이며, 3가지 유형의 슬롯 위반 횟수는 모두 0입니다.
 - 120개의 로컬 스캔 항목이 `publish 1.0.36\Scans\2026-07-09-16-07-11-507-p2784-e284` 수용을 통과했습니다: `Completed=120`, `Failed=0`, 중복 내보내기 0, `IncompleteRoi=0`, `slot_safety_pass=true`, `profile_route=exact:7`.
 - 릴리스 디렉터리와 zip 내장 템플릿 모두 `name` 지원 정책 수가 0임을 확인합니다. 템플릿은 SHA-256 `814e28114378756e7c541c0efe6cfa2469e1e723d0498ba8e73edea58266a076`입니다.
-- `publish 1.0.36` 및 웹 배포 패키지 `dist\ZZZ-Scanner.Next-win-x64-1.0.36-web.zip`가 생성되었습니다. zip에는 `Scans`, 크기 `47231570` 바이트, SHA-256 `d885c0aef6da61cfcbf994ad2b4e712a31efe8bd87631260fe4f87ea8711c63d`가 포함되어 있지 않습니다.
+- `publish 1.0.36` 및 웹 배포 패키지 `dist\Diskiscanner-win-x64-1.0.36-web.zip`가 생성되었습니다. zip에는 `Scans`, 크기 `47231570` 바이트, SHA-256 `d885c0aef6da61cfcbf994ad2b4e712a31efe8bd87631260fe4f87ea8711c63d`가 포함되어 있지 않습니다.
 
 ## 2026-07-02 1.0.34 로컬 3단 + 윤주영역제로 대형창/일반창/전체화면 v6 템플릿 내장
 
@@ -762,30 +762,30 @@ Get-FileHash -Algorithm SHA256 ".\Data\ocr_fast_templates.json"
 dotnet build -c Release -p:NuGetAudit=false
 dotnet publish -c Release -r win-x64 --self-contained false -p:NuGetAudit=false -o "publish 1.0.34"
 .\scripts\publish-slim.ps1 -Version 1.0.34
-.\publish 1.0.33\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.33\Scans\2026-07-02-15-41-16-411-p3044-8561"
-.\publish 1.0.33\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.33\Scans\2026-07-02-15-49-26-567-p6f70-eaa3"
-.\publish 1.0.33\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.33\Scans\2026-07-02-15-50-20-722-p40a8-f36c"
-.\publish 1.0.33\ZZZ-Scanner.Next.exe --ocr-fast-calibrate-visual-profiles ".\tmp-fast-cloud-1592x896-current-v6-20260702-1550" --output ".\tmp-fast-cloud-1592x896-current-v6-20260702-1550\ocr_fast_templates.cloud-1592x896-current.v6.json" --feature v6
-.\publish 1.0.33\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.33\Scans\2026-07-02-15-55-50-424-p64ec-f3d4"
-.\publish 1.0.33\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.33\Scans\2026-07-02-16-00-24-632-p2bac-9906"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-once --process "Zenless Zone Zero Cloud" --profile "ZZZ-가방-드라이브디스크-16-9-fast" --capture-mode dxgi --max-items 0 --fast-mode --profile-routing strict --visual-profile-client cloud --visual-profile-quality current --overlap-conflict-mode recover
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-12-06-487-p4320-ff38"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --ocr-fast-eval ".\Data\ocr_fast_templates.json" ".\tmp-fast-cloud-1592x896-current-v6-20260702-1550"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-38-11-646-p4f84-835f"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-39-37-937-p5428-181e"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-40-24-782-p749c-214e"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --ocr-fast-calibrate-visual-profiles ".\tmp-fast-cloud-1440x808-current-v6-20260702-1641" --output ".\tmp-fast-cloud-1440x808-current-v6-20260702-1641\ocr_fast_templates.cloud-1440x808-current.v6.json" --feature v6
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-44-59-913-p738-b64c"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-48-24-860-p2d00-835f"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-52-23-420-p5a6c-f391"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-57-32-843-p3224-e657"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-17-09-15-183-p858-caab"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-17-10-07-407-p451c-6d71"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-17-11-02-634-p2e88-933f"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --ocr-fast-calibrate-visual-profiles ".\tmp-fast-cloud-1920x1080-current-v6-20260702-1712" --output ".\tmp-fast-cloud-1920x1080-current-v6-20260702-1712\ocr_fast_templates.cloud-1920x1080-current.v6.json" --feature v6
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-17-15-45-213-pd14-db93"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-17-21-34-514-p6c68-5211"
-.\publish 1.0.34\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-17-22-33-432-pb00-a556"
+.\publish 1.0.33\Diskiscanner.exe --scan-benchmark ".\publish 1.0.33\Scans\2026-07-02-15-41-16-411-p3044-8561"
+.\publish 1.0.33\Diskiscanner.exe --scan-benchmark ".\publish 1.0.33\Scans\2026-07-02-15-49-26-567-p6f70-eaa3"
+.\publish 1.0.33\Diskiscanner.exe --scan-benchmark ".\publish 1.0.33\Scans\2026-07-02-15-50-20-722-p40a8-f36c"
+.\publish 1.0.33\Diskiscanner.exe --ocr-fast-calibrate-visual-profiles ".\tmp-fast-cloud-1592x896-current-v6-20260702-1550" --output ".\tmp-fast-cloud-1592x896-current-v6-20260702-1550\ocr_fast_templates.cloud-1592x896-current.v6.json" --feature v6
+.\publish 1.0.33\Diskiscanner.exe --scan-benchmark ".\publish 1.0.33\Scans\2026-07-02-15-55-50-424-p64ec-f3d4"
+.\publish 1.0.33\Diskiscanner.exe --scan-benchmark ".\publish 1.0.33\Scans\2026-07-02-16-00-24-632-p2bac-9906"
+.\publish 1.0.34\Diskiscanner.exe --scan-once --process "Zenless Zone Zero Cloud" --profile "ZZZ-가방-드라이브디스크-16-9-fast" --capture-mode dxgi --max-items 0 --fast-mode --profile-routing strict --visual-profile-client cloud --visual-profile-quality current --overlap-conflict-mode recover
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-12-06-487-p4320-ff38"
+.\publish 1.0.34\Diskiscanner.exe --ocr-fast-eval ".\Data\ocr_fast_templates.json" ".\tmp-fast-cloud-1592x896-current-v6-20260702-1550"
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-38-11-646-p4f84-835f"
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-39-37-937-p5428-181e"
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-40-24-782-p749c-214e"
+.\publish 1.0.34\Diskiscanner.exe --ocr-fast-calibrate-visual-profiles ".\tmp-fast-cloud-1440x808-current-v6-20260702-1641" --output ".\tmp-fast-cloud-1440x808-current-v6-20260702-1641\ocr_fast_templates.cloud-1440x808-current.v6.json" --feature v6
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-44-59-913-p738-b64c"
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-48-24-860-p2d00-835f"
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-52-23-420-p5a6c-f391"
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-16-57-32-843-p3224-e657"
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-17-09-15-183-p858-caab"
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-17-10-07-407-p451c-6d71"
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-17-11-02-634-p2e88-933f"
+.\publish 1.0.34\Diskiscanner.exe --ocr-fast-calibrate-visual-profiles ".\tmp-fast-cloud-1920x1080-current-v6-20260702-1712" --output ".\tmp-fast-cloud-1920x1080-current-v6-20260702-1712\ocr_fast_templates.cloud-1920x1080-current.v6.json" --feature v6
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-17-15-45-213-pd14-db93"
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-17-21-34-514-p6c68-5211"
+.\publish 1.0.34\Diskiscanner.exe --scan-benchmark ".\publish 1.0.34\Scans\2026-07-02-17-22-33-432-pb00-a556"
 ```
 
 결과:
@@ -810,7 +810,7 @@ dotnet publish -c Release -r win-x64 --self-contained false -p:NuGetAudit=false 
 - 클라우드 전체 화면 게시 카탈로그 내장 템플릿 120개 수용 카탈로그 `publish 1.0.34\Scans\2026-07-02-17-21-34-514-p6c68-5211`: `Completed=120`, `Failed=0`, `completed_per_sec=3.728`, 반복 내보내기 0, `IncompleteRoi=0`, `overlap_hard_stop_count=0`, `row_scroll_overshot_count=0`, `ocr_backlog_max=1`, `profile_route=exact:7`, `fast_accepted_per_item_avg=5.992`, `ppocr_roi_per_item_avg=6.008`.
 - 클라우드 전체 화면 기본 유효 전체 수용: `publish 1.0.34\Scans\2026-07-02-17-22-33-432-pb00-a556`, 명령은 `--ocr-fast-index`에서 명시적으로 전달되지 않으며 릴리스 디렉터리에 내장된 템플릿이 사용됩니다. `Completed=466`, `Failed=0`, `completed_per_sec=4.048`, 반복 내보내기 0. `IncompleteRoi=0`, `overlap_hard_stop_count=0`, `row_scroll_overshot_count=0`, `ocr_backlog_max=1`, `profile_route=exact:7`, `fast_accepted_per_item_avg=5.961`, `ppocr_roi_per_item_avg=6.039`. 467번째는 레벨이 아닌 15 `구름 세트 S 12/15`로 감지되어 중지되었는데, 이는 웹 페이지의 공식 가져오기 경로와 일치합니다.
 - 릴리스 빌드가 통과되었습니다. 경고 0개/오류 0개입니다. 이번 라운드의 요구 사항에 따라 `publish 1.0.34`에 적용 및 릴리스되었습니다. 릴리스 패키지의 내장 템플릿 해시는 공식 데이터 파일인 exe `FileVersion=1.0.34.0`와 일치합니다.
-- 슬림 배포가 재생성되었습니다: `dist\ZZZ-Scanner.Next-win-x64-1.0.34.zip`, 크기 `115521420` 바이트, SHA-256 `7956191c3894b875851e27199545311703d0cc8a1a141568e9101929ab1db7c0`; zip에는 삭제된 `Data/ocr_fast_templates.json` 및 `ZZZ-Scanner.Next.exe`가 포함되어 있습니다.
+- 슬림 배포가 재생성되었습니다: `dist\Diskiscanner-win-x64-1.0.34.zip`, 크기 `115521420` 바이트, SHA-256 `7956191c3894b875851e27199545311703d0cc8a1a141568e9101929ab1db7c0`; zip에는 삭제된 `Data/ocr_fast_templates.json` 및 `Diskiscanner.exe`가 포함되어 있습니다.
 - 1.0.34 클라우드 큰 창은 기본적으로 효과적인 전체 수용을 수행합니다. `publish 1.0.34\Scans\2026-07-02-16-12-06-487-p4320-ff38`, 명령은 `--ocr-fast-index`에서 명시적으로 전달되지 않으며 로그 확인은 `publish 1.0.34\Data\ocr_fast_templates.json`를 사용합니다. `Completed=466`, `Failed=0`, `completed_per_sec=3.963`, 반복 내보내기 0. `IncompleteRoi=0`, `overlap_hard_stop_count=0`, `row_scroll_overshot_count=0`, `quick_accept_count=0`, `profile_route=exact:7`, `fast_accepted_per_item_avg=5.726`, `ppocr_roi_per_item_avg=6.274`, `ocr_backlog_max=2`. 467번째는 레벨 15가 아닌 것으로 감지되어 중지되는데, 이는 웹 페이지의 공식 가져오기 경로를 따릅니다.
 - `SourceImage`의 로컬 경로를 정리하고 다시 릴리스한 후 공식 `Data\ocr_fast_templates.json`를 사용하여 클라우드 창의 세 라운드 섀도우 데이터(`fast_eval.rows=2520`, `accepted=2520` 및 `false_accepts=0`)에 대해 오프라인 평가를 수행합니다. 이 정리는 추적성 메타데이터에만 영향을 미치며 일치 기능 및 지원 정책에는 영향을 미치지 않습니다.
 
@@ -823,14 +823,14 @@ Copy-Item ".\tmp-fast-1.0.32\ocr_fast_templates.local-1280-1600-1920.v6.json" ".
 Get-FileHash -Algorithm SHA256 ".\Data\ocr_fast_templates.json"
 dotnet build -c Release -p:NuGetAudit=false
 dotnet publish -c Release -r win-x64 --self-contained false -p:NuGetAudit=false -o "publish 1.0.33"
-.\publish 1.0.33\ZZZ-Scanner.Next.exe --scan-once --process ZenlessZoneZero --profile "ZZZ-가방-드라이브디스크-16-9-fast" --capture-mode dxgi --max-items 30 --fast-mode --profile-routing strict --overlap-conflict-mode recover
-.\publish 1.0.33\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.33\Scans\2026-07-02-00-24-48-646-p6e68-944f"
-.\publish 1.0.32\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-01-23-30-10-351-p61cc-385f"
-.\publish 1.0.32\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-01-23-38-19-956-p8b9c-6a8e"
-.\publish 1.0.32\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-01-23-15-00-300-p3540-9b24"
-.\publish 1.0.32\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-02-00-07-29-895-p5420-0228"
-.\publish 1.0.32\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-01-23-41-50-841-p7a34-6e08"
-.\publish 1.0.32\ZZZ-Scanner.Next.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-02-00-02-19-833-p3f24-375f"
+.\publish 1.0.33\Diskiscanner.exe --scan-once --process ZenlessZoneZero --profile "ZZZ-가방-드라이브디스크-16-9-fast" --capture-mode dxgi --max-items 30 --fast-mode --profile-routing strict --overlap-conflict-mode recover
+.\publish 1.0.33\Diskiscanner.exe --scan-benchmark ".\publish 1.0.33\Scans\2026-07-02-00-24-48-646-p6e68-944f"
+.\publish 1.0.32\Diskiscanner.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-01-23-30-10-351-p61cc-385f"
+.\publish 1.0.32\Diskiscanner.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-01-23-38-19-956-p8b9c-6a8e"
+.\publish 1.0.32\Diskiscanner.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-01-23-15-00-300-p3540-9b24"
+.\publish 1.0.32\Diskiscanner.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-02-00-07-29-895-p5420-0228"
+.\publish 1.0.32\Diskiscanner.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-01-23-41-50-841-p7a34-6e08"
+.\publish 1.0.32\Diskiscanner.exe --scan-benchmark ".\publish 1.0.32\Scans\2026-07-02-00-02-19-833-p3f24-375f"
 ```
 
 결과:
@@ -856,10 +856,10 @@ dotnet publish -c Release -r win-x64 --self-contained false -p:NuGetAudit=false 
 ```powershell
 dotnet build -c Release -p:NuGetAudit=false
 dotnet publish -c Release -r win-x64 --self-contained false -p:NuGetAudit=false -o "publish 1.0.32"
-dotnet run -c Release --no-build -- --ocr-fast-merge-indexes ".\tmp-fast-1.0.32\ocr_fast_templates.1280-1600.v6.dotnetrun.json" "E:\yan1\zzz\ZZZ-Scanner.Next-artifacts\tmp-1.0.31-local-1280x720-current-3runs-v6\ocr_fast_templates.v6.json" "E:\yan1\zzz\ZZZ-Scanner.Next-artifacts\tmp-1.0.31-local-1600x900-current-3runs-v6\ocr_fast_templates.v6.json"
-dotnet run -c Release --no-build -- --scan-benchmark "E:\yan1\zzz\ZZZ-Scanner.Next\publish 1.0.31\Scans\2026-07-01-21-42-57-562-p8d2c-1ef0"
+dotnet run -c Release --no-build -- --ocr-fast-merge-indexes ".\tmp-fast-1.0.32\ocr_fast_templates.1280-1600.v6.dotnetrun.json" "E:\yan1\zzz\Diskiscanner-artifacts\tmp-1.0.31-local-1280x720-current-3runs-v6\ocr_fast_templates.v6.json" "E:\yan1\zzz\Diskiscanner-artifacts\tmp-1.0.31-local-1600x900-current-3runs-v6\ocr_fast_templates.v6.json"
+dotnet run -c Release --no-build -- --scan-benchmark "E:\yan1\zzz\Diskiscanner\publish 1.0.31\Scans\2026-07-01-21-42-57-562-p8d2c-1ef0"
 dotnet run -c Release --no-build -- --ocr-fast-calibrate-visual-profiles ".\tmp-fast-1.0.32\local-1920x1080-current-clean-shadow-patched" --output ".\tmp-fast-1.0.32\local-1920x1080-current-v6\ocr_fast_templates.v6.json" --feature v6
-dotnet run -c Release --no-build -- --ocr-fast-merge-indexes ".\tmp-fast-1.0.32\ocr_fast_templates.local-1280-1600-1920.v6.json" "E:\yan1\zzz\ZZZ-Scanner.Next-artifacts\tmp-1.0.31-local-1280x720-current-3runs-v6\ocr_fast_templates.v6.json" "E:\yan1\zzz\ZZZ-Scanner.Next-artifacts\tmp-1.0.31-local-1600x900-current-3runs-v6\ocr_fast_templates.v6.json" ".\tmp-fast-1.0.32\local-1920x1080-current-v6\ocr_fast_templates.v6.json"
+dotnet run -c Release --no-build -- --ocr-fast-merge-indexes ".\tmp-fast-1.0.32\ocr_fast_templates.local-1280-1600-1920.v6.json" "E:\yan1\zzz\Diskiscanner-artifacts\tmp-1.0.31-local-1280x720-current-3runs-v6\ocr_fast_templates.v6.json" "E:\yan1\zzz\Diskiscanner-artifacts\tmp-1.0.31-local-1600x900-current-3runs-v6\ocr_fast_templates.v6.json" ".\tmp-fast-1.0.32\local-1920x1080-current-v6\ocr_fast_templates.v6.json"
 ```
 
 결과:
@@ -885,8 +885,8 @@ dotnet run -c Release --no-build -- --ocr-fast-merge-indexes ".\tmp-fast-1.0.32\
 
 ```powershell
 dotnet build -c Release
-dotnet run -c Release -- --ocr-fast-calibrate-visual-profiles "E:\yan1\zzz\ZZZ-Scanner.Next-artifacts\2026-07-01-cleanup-20260701-191002\publish 1.0.30\Scans\2026-07-01-18-45-27-948-p82b0-a13b" --output "E:\yan1\zzz\ZZZ-Scanner.Next-artifacts\tmp-1.0.31-v6-smoke\ocr_fast_templates.v6.json" --feature v6
-dotnet run -c Release -- --ocr-fast-eval "E:\yan1\zzz\ZZZ-Scanner.Next-artifacts\tmp-1.0.31-v6-smoke\ocr_fast_templates.v6.json" "E:\yan1\zzz\ZZZ-Scanner.Next-artifacts\2026-07-01-cleanup-20260701-191002\publish 1.0.30\Scans\2026-07-01-18-45-27-948-p82b0-a13b"
+dotnet run -c Release -- --ocr-fast-calibrate-visual-profiles "E:\yan1\zzz\Diskiscanner-artifacts\2026-07-01-cleanup-20260701-191002\publish 1.0.30\Scans\2026-07-01-18-45-27-948-p82b0-a13b" --output "E:\yan1\zzz\Diskiscanner-artifacts\tmp-1.0.31-v6-smoke\ocr_fast_templates.v6.json" --feature v6
+dotnet run -c Release -- --ocr-fast-eval "E:\yan1\zzz\Diskiscanner-artifacts\tmp-1.0.31-v6-smoke\ocr_fast_templates.v6.json" "E:\yan1\zzz\Diskiscanner-artifacts\2026-07-01-cleanup-20260701-191002\publish 1.0.30\Scans\2026-07-01-18-45-27-948-p82b0-a13b"
 ```
 
 결과:
@@ -913,8 +913,8 @@ dotnet build -c Release
 dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.30"
 dotnet run -c Release -- --scan-benchmark "publish 1.0.29\Scans\2026-07-01-17-45-01-001-p2408-079f"
 dotnet run -c Release -- --ocr-fast-eval "Data\ocr_fast_templates.local-1280x720-current.json" "publish 1.0.29\Scans\2026-07-01-17-33-23-050-p467c-6340"
-.\publish 1.0.30\ZZZ-Scanner.Next.exe --scan-benchmark "publish 1.0.29\Scans\2026-07-01-17-45-01-001-p2408-079f"
-.\publish 1.0.30\ZZZ-Scanner.Next.exe --ocr-fast-eval "Data\ocr_fast_templates.local-1280x720-current.json" "publish 1.0.29\Scans\2026-07-01-17-33-23-050-p467c-6340"
+.\publish 1.0.30\Diskiscanner.exe --scan-benchmark "publish 1.0.29\Scans\2026-07-01-17-45-01-001-p2408-079f"
+.\publish 1.0.30\Diskiscanner.exe --ocr-fast-eval "Data\ocr_fast_templates.local-1280x720-current.json" "publish 1.0.29\Scans\2026-07-01-17-33-23-050-p467c-6340"
 ```
 
 결과:
@@ -932,10 +932,10 @@ dotnet run -c Release -- --ocr-fast-eval "Data\ocr_fast_templates.local-1280x720
 ```powershell
 dotnet build -c Release
 dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.28"
-.\publish 1.0.28\ZZZ-Scanner.Next.exe --scan-benchmark "C:\Users\ZZT\AppData\Local\ZZZScannerNext\runtime\1.0.26\Scans\2026-07-01-00-22-11-662-p904c-c955"
-.\publish 1.0.28\ZZZ-Scanner.Next.exe --scan-benchmark "C:\Users\ZZT\AppData\Local\ZZZScannerNext\runtime\1.0.27\Scans\2026-06-29-23-29-14-798-p8064-37b4"
-.\publish 1.0.28\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\publish 1.0.28\ZZZ-Scanner.Next.exe --scan-benchmark "publish 1.0.28\Scans\2026-07-01-01-12-25-603-p643c-f748"
+.\publish 1.0.28\Diskiscanner.exe --scan-benchmark "C:\Users\ZZT\AppData\Local\Diskiscanner\runtime\1.0.26\Scans\2026-07-01-00-22-11-662-p904c-c955"
+.\publish 1.0.28\Diskiscanner.exe --scan-benchmark "C:\Users\ZZT\AppData\Local\Diskiscanner\runtime\1.0.27\Scans\2026-06-29-23-29-14-798-p8064-37b4"
+.\publish 1.0.28\Diskiscanner.exe --scan-once --max-items 30
+.\publish 1.0.28\Diskiscanner.exe --scan-benchmark "publish 1.0.28\Scans\2026-07-01-01-12-25-603-p643c-f748"
 npm run test:scanner-bridge
 npm run build:pages
 ```
@@ -944,7 +944,7 @@ npm run build:pages
 
 - `publish 1.0.28`가 새로 생성되었으며 기존 `publish 1.0.27`는 덮어쓰지 않았습니다.
 - `dotnet build -c Release` 및 자체 포함 게시는 모두 경고 0/오류 0입니다.
-- `ZZZ-Scanner.Next-win-x64-1.0.28.zip` 생성, 크기 `129864140`, SHA-256 `21cff1df6e080ac0796ebf4a9412d7839040ff91b6740275344bcde1af46aa75`.
+- `Diskiscanner-win-x64-1.0.28.zip` 생성, 크기 `129864140`, SHA-256 `21cff1df6e080ac0796ebf4a9412d7839040ff91b6740275344bcde1af46aa75`.
 - 이전 1.0.26 웹 페이지 오류 디렉터리는 전체 검사 오류로 인식됩니다: `overlap_conflict_count=1`, `full_scan_expected=true`, `full_scan_complete=false`, `missing_logical_rows_count=41`, `total_rows=82`.
 - 이전 1.0.27 웹 페이지 오류 디렉터리는 전체 검사 오류로 인식됩니다: `overlap_conflict_count=1`, `full_scan_expected=true`, `full_scan_complete=false`, `missing_logical_rows_count=73`, `total_rows=78`.
 - 일반 모드 30개 카탈로그 `publish 1.0.28\Scans\2026-07-01-01-12-25-603-p643c-f748`: `Completed=30`, `Failed=0`, 중복 내보내기 0, `IncompleteRoi=0`, `overlap_conflict_count=0`, `overlap_hard_stop_count=0`; `full_scan_expected=false`이므로 예상대로 전체 적용 범위 수용 항목을 건너뜁니다.
@@ -958,17 +958,17 @@ npm run build:pages
 ```powershell
 dotnet build -c Release
 dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.27"
-.\publish 1.0.27\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\publish 1.0.27\ZZZ-Scanner.Next.exe --capture-stability-suite dxgi --suite-profile speed-1.0.27 --max-items 30 --rounds 1
-.\publish 1.0.27\ZZZ-Scanner.Next.exe --capture-stability-suite dxgi --suite-profile speed-1.0.27 --max-items 120 --rounds 5
-.\publish 1.0.27\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.27\StabilitySuites\capture-dxgi-20260629-213516\dxgi-default"
-.\publish 1.0.27\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.27\StabilitySuites\capture-dxgi-20260629-213516\dxgi-floor110-postscroll"
-.\publish 1.0.27\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.27\StabilitySuites\capture-dxgi-20260629-213516\dxgi-scene105-post110-scroll60"
-.\publish 1.0.27\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.27\StabilitySuites\capture-dxgi-20260629-213516\dxgi-scene100-post110-scroll60"
-.\publish 1.0.27\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.27\StabilitySuites\capture-dxgi-20260629-213516\dxgi-scene105-post110-scroll50"
-.\publish 1.0.27\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --panel-floor-mode scene-adaptive --same-row-panel-min-accept-floor 105 --post-scroll-panel-min-accept-floor 110 --post-scroll-panel-accept-mode adaptive-after-scroll --scroll-tick-delay-ms 50 --max-items 120
-.\publish 1.0.27\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.27\StabilitySuites\dxgi-scene105-post110-scroll50-final10-20260629-215153"
-.\publish 1.0.27\ZZZ-Scanner.Next.exe --scan-once --adaptive-timing --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
+.\publish 1.0.27\Diskiscanner.exe --scan-once --max-items 30
+.\publish 1.0.27\Diskiscanner.exe --capture-stability-suite dxgi --suite-profile speed-1.0.27 --max-items 30 --rounds 1
+.\publish 1.0.27\Diskiscanner.exe --capture-stability-suite dxgi --suite-profile speed-1.0.27 --max-items 120 --rounds 5
+.\publish 1.0.27\Diskiscanner.exe --scan-stability-suite "publish 1.0.27\StabilitySuites\capture-dxgi-20260629-213516\dxgi-default"
+.\publish 1.0.27\Diskiscanner.exe --scan-stability-suite "publish 1.0.27\StabilitySuites\capture-dxgi-20260629-213516\dxgi-floor110-postscroll"
+.\publish 1.0.27\Diskiscanner.exe --scan-stability-suite "publish 1.0.27\StabilitySuites\capture-dxgi-20260629-213516\dxgi-scene105-post110-scroll60"
+.\publish 1.0.27\Diskiscanner.exe --scan-stability-suite "publish 1.0.27\StabilitySuites\capture-dxgi-20260629-213516\dxgi-scene100-post110-scroll60"
+.\publish 1.0.27\Diskiscanner.exe --scan-stability-suite "publish 1.0.27\StabilitySuites\capture-dxgi-20260629-213516\dxgi-scene105-post110-scroll50"
+.\publish 1.0.27\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --panel-floor-mode scene-adaptive --same-row-panel-min-accept-floor 105 --post-scroll-panel-min-accept-floor 110 --post-scroll-panel-accept-mode adaptive-after-scroll --scroll-tick-delay-ms 50 --max-items 120
+.\publish 1.0.27\Diskiscanner.exe --scan-stability-suite "publish 1.0.27\StabilitySuites\dxgi-scene105-post110-scroll50-final10-20260629-215153"
+.\publish 1.0.27\Diskiscanner.exe --scan-once --adaptive-timing --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
 ```
 
 결과:
@@ -1001,15 +1001,15 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.27"
 ```powershell
 dotnet build -c Release
 dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.26"
-.\publish 1.0.26\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\publish 1.0.26\ZZZ-Scanner.Next.exe --capture-stability-suite dxgi --max-items 5 --rounds 1
-.\publish 1.0.26\ZZZ-Scanner.Next.exe --capture-stability-suite both --max-items 120 --rounds 5
-.\publish 1.0.26\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.26\StabilitySuites\capture-both-20260629-200949\dxgi-default"
-.\publish 1.0.26\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.26\StabilitySuites\capture-both-20260629-200949\dxgi-floor110"
-.\publish 1.0.26\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.26\StabilitySuites\capture-both-20260629-200949\dxgi-floor110-postscroll"
-.\publish 1.0.26\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.26\StabilitySuites\capture-both-20260629-200949\gdi-default"
-.\publish 1.0.26\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.26\StabilitySuites\capture-both-20260629-200949\gdi-postscroll"
-.\publish 1.0.26\ZZZ-Scanner.Next.exe --scan-once --adaptive-timing --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
+.\publish 1.0.26\Diskiscanner.exe --scan-once --max-items 30
+.\publish 1.0.26\Diskiscanner.exe --capture-stability-suite dxgi --max-items 5 --rounds 1
+.\publish 1.0.26\Diskiscanner.exe --capture-stability-suite both --max-items 120 --rounds 5
+.\publish 1.0.26\Diskiscanner.exe --scan-stability-suite "publish 1.0.26\StabilitySuites\capture-both-20260629-200949\dxgi-default"
+.\publish 1.0.26\Diskiscanner.exe --scan-stability-suite "publish 1.0.26\StabilitySuites\capture-both-20260629-200949\dxgi-floor110"
+.\publish 1.0.26\Diskiscanner.exe --scan-stability-suite "publish 1.0.26\StabilitySuites\capture-both-20260629-200949\dxgi-floor110-postscroll"
+.\publish 1.0.26\Diskiscanner.exe --scan-stability-suite "publish 1.0.26\StabilitySuites\capture-both-20260629-200949\gdi-default"
+.\publish 1.0.26\Diskiscanner.exe --scan-stability-suite "publish 1.0.26\StabilitySuites\capture-both-20260629-200949\gdi-postscroll"
+.\publish 1.0.26\Diskiscanner.exe --scan-once --adaptive-timing --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
 ```
 
 결과:
@@ -1040,20 +1040,20 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.26"
 ```powershell
 dotnet build -c Release
 dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.25"
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.25\StabilitySuites\dxgi-default-20260629-193815"
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode gdi --max-items 120
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --post-scroll-panel-accept-mode adaptive-after-scroll --max-items 30
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --post-scroll-panel-accept-mode adaptive-after-scroll --max-items 120
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --panel-min-accept-floor 110 --max-items 30
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --panel-min-accept-floor 110 --max-items 120
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-stability-suite "publish 1.0.25\StabilitySuites\dxgi-floor110-20260629-194751"
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --panel-min-accept-floor 100 --max-items 30
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --panel-min-accept-floor 100 --max-items 120
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --panel-min-accept-floor 90 --max-items 30
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --panel-min-accept-floor 90 --max-items 120
-.\publish 1.0.25\ZZZ-Scanner.Next.exe --scan-once --adaptive-timing --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
+.\publish 1.0.25\Diskiscanner.exe --scan-once --max-items 30
+.\publish 1.0.25\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
+.\publish 1.0.25\Diskiscanner.exe --scan-stability-suite "publish 1.0.25\StabilitySuites\dxgi-default-20260629-193815"
+.\publish 1.0.25\Diskiscanner.exe --scan-once --fast-mode --capture-mode gdi --max-items 120
+.\publish 1.0.25\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --post-scroll-panel-accept-mode adaptive-after-scroll --max-items 30
+.\publish 1.0.25\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --post-scroll-panel-accept-mode adaptive-after-scroll --max-items 120
+.\publish 1.0.25\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --panel-min-accept-floor 110 --max-items 30
+.\publish 1.0.25\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --panel-min-accept-floor 110 --max-items 120
+.\publish 1.0.25\Diskiscanner.exe --scan-stability-suite "publish 1.0.25\StabilitySuites\dxgi-floor110-20260629-194751"
+.\publish 1.0.25\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --panel-min-accept-floor 100 --max-items 30
+.\publish 1.0.25\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --panel-min-accept-floor 100 --max-items 120
+.\publish 1.0.25\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --panel-min-accept-floor 90 --max-items 30
+.\publish 1.0.25\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --panel-min-accept-floor 90 --max-items 120
+.\publish 1.0.25\Diskiscanner.exe --scan-once --adaptive-timing --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
 ```
 
 결과:
@@ -1085,12 +1085,12 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.25"
 ```powershell
 dotnet build -c Release
 dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.24"
-.\publish 1.0.24\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --panel-accept-mode safe --scroll-accept-mode safe --max-items 120
-.\publish 1.0.24\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --panel-accept-mode adaptive-early-full-roi --scroll-accept-mode early-one-row --max-items 30
-.\publish 1.0.24\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --panel-accept-mode adaptive-early-full-roi --scroll-accept-mode early-one-row --max-items 120
-.\publish 1.0.24\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode gdi --panel-accept-mode adaptive-early-full-roi --scroll-accept-mode early-one-row --max-items 120
-.\publish 1.0.24\ZZZ-Scanner.Next.exe --scan-once --adaptive-timing --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
-.\publish 1.0.24\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
+.\publish 1.0.24\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --panel-accept-mode safe --scroll-accept-mode safe --max-items 120
+.\publish 1.0.24\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --panel-accept-mode adaptive-early-full-roi --scroll-accept-mode early-one-row --max-items 30
+.\publish 1.0.24\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --panel-accept-mode adaptive-early-full-roi --scroll-accept-mode early-one-row --max-items 120
+.\publish 1.0.24\Diskiscanner.exe --scan-once --fast-mode --capture-mode gdi --panel-accept-mode adaptive-early-full-roi --scroll-accept-mode early-one-row --max-items 120
+.\publish 1.0.24\Diskiscanner.exe --scan-once --adaptive-timing --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
+.\publish 1.0.24\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
 ```
 
 결과:
@@ -1117,11 +1117,11 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.24"
 ```powershell
 dotnet build -c Release
 dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.23"
-.\publish 1.0.23\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --scroll-accept-mode safe --max-items 120
-.\publish 1.0.23\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --scroll-accept-mode early-one-row --max-items 30
-.\publish 1.0.23\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --scroll-accept-mode early-one-row --max-items 120
-.\publish 1.0.23\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode gdi --scroll-accept-mode early-one-row --max-items 120
-.\publish 1.0.23\ZZZ-Scanner.Next.exe --scan-once --adaptive-timing --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
+.\publish 1.0.23\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --scroll-accept-mode safe --max-items 120
+.\publish 1.0.23\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --scroll-accept-mode early-one-row --max-items 30
+.\publish 1.0.23\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --scroll-accept-mode early-one-row --max-items 120
+.\publish 1.0.23\Diskiscanner.exe --scan-once --fast-mode --capture-mode gdi --scroll-accept-mode early-one-row --max-items 120
+.\publish 1.0.23\Diskiscanner.exe --scan-once --adaptive-timing --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
 ```
 
 결과:
@@ -1147,11 +1147,11 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.23"
 ```powershell
 dotnet build -c Release
 dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.22"
-.\publish 1.0.22\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\publish 1.0.22\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --max-items 30
-.\publish 1.0.22\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
-.\publish 1.0.22\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode gdi --max-items 120
-.\publish 1.0.22\ZZZ-Scanner.Next.exe --scan-once --adaptive-timing --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
+.\publish 1.0.22\Diskiscanner.exe --scan-once --max-items 30
+.\publish 1.0.22\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --max-items 30
+.\publish 1.0.22\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
+.\publish 1.0.22\Diskiscanner.exe --scan-once --fast-mode --capture-mode gdi --max-items 120
+.\publish 1.0.22\Diskiscanner.exe --scan-once --adaptive-timing --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
 ```
 
 결과:
@@ -1181,9 +1181,9 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.22"
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release
-dotnet build ZZZ-Scanner.sln -c Release
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish
+dotnet build Diskiscanner\Diskiscanner.csproj -c Release
+dotnet build Diskiscanner.sln -c Release
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish
 ```
 
 결과:
@@ -1191,8 +1191,8 @@ dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --
 - 릴리스가 컴파일되어 통과되었습니다.
 - 0 errors。
 - 0 warnings。
-- 출력 EXE: `ZZZ-Scanner.Next/bin/Release/net8.0-windows/ZZZ-Scanner.Next.exe`.
-- 릴리스 디렉터리: `ZZZ-Scanner.Next/publish`.
+- 출력 EXE: `Diskiscanner/bin/Release/net8.0-windows/Diskiscanner.exe`.
+- 릴리스 디렉터리: `Diskiscanner/publish`.
 - 릴리스 디렉터리에는 이미 `Data/*.json`, OCR 모델, 문자 사전, ONNX 런타임 및 OpenCV 기본 dll이 포함되어 있습니다.
 - `Get-Process ZenlessZoneZero`는 후속 수동 GUI 스캔에 사용할 수 있는 `젠레스 존 제로`라는 제목의 게임 창이 테스트 시스템에 있는지 확인하는 데 사용되었습니다.
 
@@ -1219,15 +1219,15 @@ dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.sln -c Release
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish-dpi-fix
+dotnet build Diskiscanner.sln -c Release
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish-dpi-fix
 ```
 
 결과:
 
 - 성공적으로 컴파일되었습니다. 오류 0개, 경고 0개입니다.
-- 이전 `publish` 디렉터리는 실행 중인 `ZZZ-Scanner.Next` 프로세스에 의해 잠겨 있으며 덮어쓰여지지 않습니다.
-- `ZZZ-Scanner.Next/publish-dpi-fix`에 게시된 수정 버전입니다.
+- 이전 `publish` 디렉터리는 실행 중인 `Diskiscanner` 프로세스에 의해 잠겨 있으며 덮어쓰여지지 않습니다.
+- `Diskiscanner/publish-dpi-fix`에 게시된 수정 버전입니다.
 - 수정 버전에는 PerMonitorV2 DPI 인식 및 DWM 물리적 경계 보정이 포함됩니다.
 - 이후 이전 스캐너 인스턴스가 닫히고 `publish` 및 `publish-dpi-fix`라는 두 디렉터리에 다시 게시되었습니다.
 
@@ -1245,9 +1245,9 @@ dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.sln -c Release
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish-dpi-fix
+dotnet build Diskiscanner.sln -c Release
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish-dpi-fix
 ```
 
 결과:
@@ -1260,9 +1260,9 @@ dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.sln -c Release
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish-dpi-fix
+dotnet build Diskiscanner.sln -c Release
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish-dpi-fix
 ```
 
 결과:
@@ -1286,9 +1286,9 @@ dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.sln -c Release
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish-dpi-fix
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish
+dotnet build Diskiscanner.sln -c Release
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish-dpi-fix
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish
 ```
 
 결과:
@@ -1302,9 +1302,9 @@ dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.sln -c Release
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish-dpi-fix
+dotnet build Diskiscanner.sln -c Release
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish-dpi-fix
 ```
 
 결과:
@@ -1328,9 +1328,9 @@ dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.sln -c Release
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish-dpi-fix
+dotnet build Diskiscanner.sln -c Release
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish-dpi-fix
 ```
 
 결과:
@@ -1354,9 +1354,9 @@ dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.sln -c Release
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish-dpi-fix
+dotnet build Diskiscanner.sln -c Release
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish-dpi-fix
 ```
 
 결과:
@@ -1376,8 +1376,8 @@ dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish
+dotnet build Diskiscanner\Diskiscanner.csproj -c Release
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish
 ```
 
 직접 GUI 자동화 테스트:
@@ -1394,13 +1394,13 @@ dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --
 
 - 사용자 테스트에서 4번째 행 이후 스크롤 막대를 드래그하면 가로 스캔 중에 목록이 계속 이동하는 것으로 나타났습니다.
 - 화살표 키와 WASD로는 드라이브 선택 프레임를 이동할 수 없으며, 마우스 대신 키보드 탐색을 사용할 수 없습니다.
-- 기존 프로젝트인 `ZZZ-Scanner/Helpers/GameHelper.cs`와 비교 후 확인하세요. 이전 프로젝트는 고정 스캔 및 가시적 행 3을 통해 페이징될 수 있습니다. 스크롤 매개변수는 `MouseWheel(-120)`이며 500ms를 기다립니다.
+- 기존 프로젝트인 `Diskiscanner/Helpers/GameHelper.cs`와 비교 후 확인하세요. 이전 프로젝트는 고정 스캔 및 가시적 행 3을 통해 페이징될 수 있습니다. 스크롤 매개변수는 `MouseWheel(-120)`이며 500ms를 기다립니다.
 
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish
+dotnet build Diskiscanner\Diskiscanner.csproj -c Release
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish
 ```
 
 직접 GUI 자동화 테스트:
@@ -1416,10 +1416,10 @@ dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release
-dotnet build ZZZ-Scanner.sln -c Release
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish-dpi-fix
+dotnet build Diskiscanner\Diskiscanner.csproj -c Release
+dotnet build Diskiscanner.sln -c Release
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish-dpi-fix
 ```
 
 현재 결과:
@@ -1435,9 +1435,9 @@ dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --
 실행됨:
 
 ```powershell
-dotnet build ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish
-dotnet publish ZZZ-Scanner.Next\ZZZ-Scanner.Next.csproj -c Release -r win-x64 --self-contained false -o ZZZ-Scanner.Next\publish-dpi-fix
+dotnet build Diskiscanner\Diskiscanner.csproj -c Release
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish
+dotnet publish Diskiscanner\Diskiscanner.csproj -c Release -r win-x64 --self-contained false -o Diskiscanner\publish-dpi-fix
 ```
 
 직접 GUI 자동화 테스트:
@@ -1502,14 +1502,14 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.2"
 - 자동 실기기 테스트를 직접 실행할 수 있습니다.
 
 ```powershell
-.\publish 1.0.2\ZZZ-Scanner.Next.exe --scan-once --max-items 120
+.\publish 1.0.2\Diskiscanner.exe --scan-once --max-items 120
 ```
 
 - `--scan-once`가 종료된 후 `scan-once-result.json`가 작성됩니다. OCR 매트릭스를 테스트해야 하는 경우 `--ocr-workers`, `--ocr-batch`, `--ocr-queue` 및 `--ocr-intra-op`를 추가할 수 있습니다.
 - 각 결과 라운드에 대해 실행:
 
 ```powershell
-.\publish 1.0.2\ZZZ-Scanner.Next.exe --scan-benchmark "<new-scan-dir>" "publish 1.0.1\Scans\2026-06-25-21-39-06"
+.\publish 1.0.2\Diskiscanner.exe --scan-benchmark "<new-scan-dir>" "publish 1.0.1\Scans\2026-06-25-21-39-06"
 ```
 
 통과 조건:
@@ -1537,8 +1537,8 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.3"
 공식적인 실기기 테스트:
 
 ```powershell
-.\publish 1.0.3\ZZZ-Scanner.Next.exe --scan-once --max-items 120
-.\publish 1.0.3\ZZZ-Scanner.Next.exe --scan-benchmark "publish 1.0.3\Scans\2026-06-26-18-53-09" "publish 1.0.2\Scans\2026-06-26-17-52-45"
+.\publish 1.0.3\Diskiscanner.exe --scan-once --max-items 120
+.\publish 1.0.3\Diskiscanner.exe --scan-benchmark "publish 1.0.3\Scans\2026-06-26-18-53-09" "publish 1.0.2\Scans\2026-06-26-17-52-45"
 ```
 
 결과 요약:
@@ -1561,17 +1561,17 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.3"
 오프라인 명령:
 
 ```powershell
-.\publish 1.0.14\ZZZ-Scanner.Next.exe --ocr-shadow-analyze "<shadow-scan-dir>" --build-fast-index "<index.json>"
-.\publish 1.0.14\ZZZ-Scanner.Next.exe --ocr-fast-eval "<index.json>" "<shadow-scan-dir>"
-.\publish 1.0.14\ZZZ-Scanner.Next.exe --ocr-fast-cross-validate "<shadow-parent>"
+.\publish 1.0.14\Diskiscanner.exe --ocr-shadow-analyze "<shadow-scan-dir>" --build-fast-index "<index.json>"
+.\publish 1.0.14\Diskiscanner.exe --ocr-fast-eval "<index.json>" "<shadow-scan-dir>"
+.\publish 1.0.14\Diskiscanner.exe --ocr-fast-cross-validate "<shadow-parent>"
 ```
 
 실기기 명령:
 
 ```powershell
-.\publish 1.0.14\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\publish 1.0.14\ZZZ-Scanner.Next.exe --scan-once --max-items 30 --ocr-fast-shadow --ocr-fast-index "<index.json>"
-.\publish 1.0.14\ZZZ-Scanner.Next.exe --scan-once --max-items 120 --ocr-fast-assist --ocr-fast-index "<index.json>"
+.\publish 1.0.14\Diskiscanner.exe --scan-once --max-items 30
+.\publish 1.0.14\Diskiscanner.exe --scan-once --max-items 30 --ocr-fast-shadow --ocr-fast-index "<index.json>"
+.\publish 1.0.14\Diskiscanner.exe --scan-once --max-items 120 --ocr-fast-assist --ocr-fast-index "<index.json>"
 ```
 
 수용을 위한 핵심 사항:
@@ -1586,21 +1586,21 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.3"
 오프라인 명령:
 
 ```powershell
-.\publish 1.0.15\ZZZ-Scanner.Next.exe --scan-once --max-items 120 --ocr-shadow-dataset
-.\publish 1.0.15\ZZZ-Scanner.Next.exe --scan-once --max-items 120 --ocr-shadow-dataset
-.\publish 1.0.15\ZZZ-Scanner.Next.exe --scan-once --max-items 120 --ocr-shadow-dataset
-.\publish 1.0.15\ZZZ-Scanner.Next.exe --ocr-fast-calibrate "<shadow-parent>" --output "<index.json>"
-.\publish 1.0.15\ZZZ-Scanner.Next.exe --ocr-fast-cross-validate "<shadow-parent>"
-.\publish 1.0.15\ZZZ-Scanner.Next.exe --ocr-fast-eval "<index.json>" "<shadow-parent>"
+.\publish 1.0.15\Diskiscanner.exe --scan-once --max-items 120 --ocr-shadow-dataset
+.\publish 1.0.15\Diskiscanner.exe --scan-once --max-items 120 --ocr-shadow-dataset
+.\publish 1.0.15\Diskiscanner.exe --scan-once --max-items 120 --ocr-shadow-dataset
+.\publish 1.0.15\Diskiscanner.exe --ocr-fast-calibrate "<shadow-parent>" --output "<index.json>"
+.\publish 1.0.15\Diskiscanner.exe --ocr-fast-cross-validate "<shadow-parent>"
+.\publish 1.0.15\Diskiscanner.exe --ocr-fast-eval "<index.json>" "<shadow-parent>"
 ```
 
 실기기 명령:
 
 ```powershell
-.\publish 1.0.15\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\publish 1.0.15\ZZZ-Scanner.Next.exe --scan-once --max-items 30 --ocr-fast-shadow --ocr-fast-index "<index.json>"
-.\publish 1.0.15\ZZZ-Scanner.Next.exe --scan-once --max-items 120 --ocr-fast-assist --ocr-fast-index "<index.json>"
-.\publish 1.0.15\ZZZ-Scanner.Next.exe --scan-benchmark "<assist-scan-dir>" "<default-scan-dir>"
+.\publish 1.0.15\Diskiscanner.exe --scan-once --max-items 30
+.\publish 1.0.15\Diskiscanner.exe --scan-once --max-items 30 --ocr-fast-shadow --ocr-fast-index "<index.json>"
+.\publish 1.0.15\Diskiscanner.exe --scan-once --max-items 120 --ocr-fast-assist --ocr-fast-index "<index.json>"
+.\publish 1.0.15\Diskiscanner.exe --scan-benchmark "<assist-scan-dir>" "<default-scan-dir>"
 ```
 
 수용을 위한 핵심 사항:
@@ -1632,19 +1632,19 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.3"
 오프라인 명령:
 
 ```powershell
-.\publish 1.0.16\ZZZ-Scanner.Next.exe --ocr-fast-calibrate "tmp-fast-1.0.15\real-shadow-120" --output "tmp-fast-1.0.16\calibrated\ocr_fast_templates.json"
-.\publish 1.0.16\ZZZ-Scanner.Next.exe --ocr-fast-cross-validate "tmp-fast-1.0.15\real-shadow-120"
-.\publish 1.0.16\ZZZ-Scanner.Next.exe --ocr-fast-feature-eval "tmp-fast-1.0.15\real-shadow-120"
-.\publish 1.0.16\ZZZ-Scanner.Next.exe --ocr-fast-calibrate "tmp-fast-1.0.15\real-shadow-120" --output "tmp-fast-1.0.16\calibrated-v4\ocr_fast_templates.json" --feature v4
+.\publish 1.0.16\Diskiscanner.exe --ocr-fast-calibrate "tmp-fast-1.0.15\real-shadow-120" --output "tmp-fast-1.0.16\calibrated\ocr_fast_templates.json"
+.\publish 1.0.16\Diskiscanner.exe --ocr-fast-cross-validate "tmp-fast-1.0.15\real-shadow-120"
+.\publish 1.0.16\Diskiscanner.exe --ocr-fast-feature-eval "tmp-fast-1.0.15\real-shadow-120"
+.\publish 1.0.16\Diskiscanner.exe --ocr-fast-calibrate "tmp-fast-1.0.15\real-shadow-120" --output "tmp-fast-1.0.16\calibrated-v4\ocr_fast_templates.json" --feature v4
 ```
 
 실기기 명령:
 
 ```powershell
-.\publish 1.0.16\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\publish 1.0.16\ZZZ-Scanner.Next.exe --scan-once --max-items 30 --fast-mode
-.\publish 1.0.16\ZZZ-Scanner.Next.exe --scan-once --max-items 120 --fast-mode
-.\publish 1.0.16\ZZZ-Scanner.Next.exe --scan-benchmark "publish 1.0.16\Scans\2026-06-27-23-02-38" "publish 1.0.15\Scans\2026-06-27-21-53-23"
+.\publish 1.0.16\Diskiscanner.exe --scan-once --max-items 30
+.\publish 1.0.16\Diskiscanner.exe --scan-once --max-items 30 --fast-mode
+.\publish 1.0.16\Diskiscanner.exe --scan-once --max-items 120 --fast-mode
+.\publish 1.0.16\Diskiscanner.exe --scan-benchmark "publish 1.0.16\Scans\2026-06-27-23-02-38" "publish 1.0.15\Scans\2026-06-27-21-53-23"
 ```
 
 확인 완료:
@@ -1664,18 +1664,18 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.3"
 
 ```powershell
 dotnet build -c Release
-.\publish 1.0.17\ZZZ-Scanner.Next.exe --ocr-fast-cross-validate "tmp-fast-1.0.15\real-shadow-120"
-.\publish 1.0.17\ZZZ-Scanner.Next.exe --ocr-fast-feature-eval "tmp-fast-1.0.15\real-shadow-120"
+.\publish 1.0.17\Diskiscanner.exe --ocr-fast-cross-validate "tmp-fast-1.0.15\real-shadow-120"
+.\publish 1.0.17\Diskiscanner.exe --ocr-fast-feature-eval "tmp-fast-1.0.15\real-shadow-120"
 ```
 
 실기기 명령:
 
 ```powershell
-.\publish 1.0.17\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\publish 1.0.17\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode gdi --max-items 120
-.\publish 1.0.17\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --max-items 30
-.\publish 1.0.17\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
-.\publish 1.0.17\ZZZ-Scanner.Next.exe --scan-benchmark "publish 1.0.17\Scans\2026-06-28-01-28-45" "publish 1.0.16\Scans\2026-06-27-23-02-38"
+.\publish 1.0.17\Diskiscanner.exe --scan-once --max-items 30
+.\publish 1.0.17\Diskiscanner.exe --scan-once --fast-mode --capture-mode gdi --max-items 120
+.\publish 1.0.17\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --max-items 30
+.\publish 1.0.17\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
+.\publish 1.0.17\Diskiscanner.exe --scan-benchmark "publish 1.0.17\Scans\2026-06-28-01-28-45" "publish 1.0.16\Scans\2026-06-27-23-02-38"
 ```
 
 확인 완료:
@@ -1705,12 +1705,12 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.18"
 실기기 명령:
 
 ```powershell
-.\publish 1.0.18\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\publish 1.0.18\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode gdi --max-items 120
-.\publish 1.0.18\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --max-items 30
-.\publish 1.0.18\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
-.\publish 1.0.18\ZZZ-Scanner.Next.exe --scan-once --adaptive-timing --capture-mode gdi --max-items 30 --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4
-.\publish 1.0.18\ZZZ-Scanner.Next.exe --scan-benchmark "publish 1.0.18\Scans\2026-06-28-02-24-55" "publish 1.0.17\Scans\2026-06-28-01-28-45"
+.\publish 1.0.18\Diskiscanner.exe --scan-once --max-items 30
+.\publish 1.0.18\Diskiscanner.exe --scan-once --fast-mode --capture-mode gdi --max-items 120
+.\publish 1.0.18\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --max-items 30
+.\publish 1.0.18\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
+.\publish 1.0.18\Diskiscanner.exe --scan-once --adaptive-timing --capture-mode gdi --max-items 30 --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4
+.\publish 1.0.18\Diskiscanner.exe --scan-benchmark "publish 1.0.18\Scans\2026-06-28-02-24-55" "publish 1.0.17\Scans\2026-06-28-01-28-45"
 ```
 
 확인 완료:
@@ -1738,10 +1738,10 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.19"
 실기기 명령:
 
 ```powershell
-.\publish 1.0.19\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\publish 1.0.19\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode gdi --max-items 120
-.\publish 1.0.19\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
-.\publish 1.0.19\ZZZ-Scanner.Next.exe --scan-benchmark "publish 1.0.19\Scans\2026-06-28-03-02-41" "publish 1.0.18\Scans\2026-06-28-02-24-55"
+.\publish 1.0.19\Diskiscanner.exe --scan-once --max-items 30
+.\publish 1.0.19\Diskiscanner.exe --scan-once --fast-mode --capture-mode gdi --max-items 120
+.\publish 1.0.19\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
+.\publish 1.0.19\Diskiscanner.exe --scan-benchmark "publish 1.0.19\Scans\2026-06-28-03-02-41" "publish 1.0.18\Scans\2026-06-28-02-24-55"
 ```
 
 확인 완료:
@@ -1767,11 +1767,11 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.20"
 실기기 명령:
 
 ```powershell
-.\publish 1.0.20\ZZZ-Scanner.Next.exe --scan-once --max-items 30
-.\publish 1.0.20\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode gdi --max-items 120
-.\publish 1.0.20\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
-.\publish 1.0.20\ZZZ-Scanner.Next.exe --scan-once --capture-mode dxgi --adaptive-timing --low-speed-ocr --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
-.\publish 1.0.20\ZZZ-Scanner.Next.exe --scan-benchmark "publish 1.0.20\Scans\2026-06-28-15-47-04-018-p75e8-c80c" "publish 1.0.19\Scans\2026-06-28-03-02-41"
+.\publish 1.0.20\Diskiscanner.exe --scan-once --max-items 30
+.\publish 1.0.20\Diskiscanner.exe --scan-once --fast-mode --capture-mode gdi --max-items 120
+.\publish 1.0.20\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
+.\publish 1.0.20\Diskiscanner.exe --scan-once --capture-mode dxgi --adaptive-timing --low-speed-ocr --ocr-workers 1 --ocr-batch 1 --ocr-intra-op 1 --ocr-queue 4 --max-items 30
+.\publish 1.0.20\Diskiscanner.exe --scan-benchmark "publish 1.0.20\Scans\2026-06-28-15-47-04-018-p75e8-c80c" "publish 1.0.19\Scans\2026-06-28-03-02-41"
 ```
 
 확인 완료:
@@ -1799,9 +1799,9 @@ dotnet publish -c Release -r win-x64 --self-contained true -o "publish 1.0.21"
 실기기 명령:
 
 ```powershell
-.\publish 1.0.21\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --max-items 30
-.\publish 1.0.21\ZZZ-Scanner.Next.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
-.\publish 1.0.21\ZZZ-Scanner.Next.exe --scan-benchmark "publish 1.0.21\Scans\2026-06-28-20-16-04-105-p7a74-96e8" "publish 1.0.20\Scans\2026-06-28-15-47-04-018-p75e8-c80c"
+.\publish 1.0.21\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --max-items 30
+.\publish 1.0.21\Diskiscanner.exe --scan-once --fast-mode --capture-mode dxgi --max-items 120
+.\publish 1.0.21\Diskiscanner.exe --scan-benchmark "publish 1.0.21\Scans\2026-06-28-20-16-04-105-p7a74-96e8" "publish 1.0.20\Scans\2026-06-28-15-47-04-018-p75e8-c80c"
 ```
 
 확인 완료:

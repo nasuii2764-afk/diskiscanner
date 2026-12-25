@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Security;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 internal static partial class Program
 {
@@ -10,7 +10,7 @@ internal static partial class Program
     private static void RunIsolatedScanner(string name, Action<string> patch)
     {
         var root = Path.GetFullPath(".");
-        if (!File.Exists(Path.Combine(root, "ZZZ-Scanner.Next.csproj")))
+        if (!File.Exists(Path.Combine(root, "Diskiscanner.csproj")))
             throw new InvalidOperationException("Run the offline probe from the scanner repository root.");
         var work = Path.Combine(root, "Experiments", "1.0.54-rc3.2-e", "fault-reproduction",
             $"{name}-{Guid.NewGuid():N}");
@@ -38,7 +38,7 @@ internal static partial class Program
                 <ImplicitUsings>enable</ImplicitUsings>
                 <Nullable>enable</Nullable>
                 <OutputType>Exe</OutputType>
-                <StartupObject>ZZZScannerNext.Scanning.TestEntry</StartupObject>
+                <StartupObject>Diskiscanner.Scanning.TestEntry</StartupObject>
                 <DefineConstants>RC_ISOLATED</DefineConstants>
               </PropertyGroup>
               <ItemGroup>

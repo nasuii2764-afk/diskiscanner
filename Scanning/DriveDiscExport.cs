@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public sealed class DriveDiscExport
 {

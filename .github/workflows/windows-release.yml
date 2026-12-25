@@ -52,7 +52,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [xml]$helperProject = Get-Content "Launcher/ZZZ-Scanner.Helper.csproj"
+          [xml]$helperProject = Get-Content "Launcher/Diskiscanner.Helper.csproj"
           $projectHelperVersion = $helperProject.Project.PropertyGroup |
             ForEach-Object { [string]$_.Version } |
             Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
@@ -61,7 +61,7 @@ jobs:
             throw "Helper project version is $projectHelperVersion; update windows-release.yml frozen Helper verification before publishing."
           }
           $release = gh release view helper-1.4.0 --json assets | ConvertFrom-Json
-          $asset = $release.assets | Where-Object name -eq "ZZZ-Scanner-Helper.exe" | Select-Object -First 1
+          $asset = $release.assets | Where-Object name -eq "Diskiscanner-Helper.exe" | Select-Object -First 1
           if ($null -eq $asset) {
             throw "Frozen Helper 1.4.0 asset is missing."
           }
@@ -78,10 +78,10 @@ jobs:
       - name: Upload release payload
         uses: actions/upload-artifact@v4
         with:
-          name: zzz-scanner-${{ inputs.version }}-windows
+          name: diskiscanner-${{ inputs.version }}-windows
           if-no-files-found: error
           path: |
-            dist/ZZZ-Scanner.Next-win-x64-fdd.zip
-            dist/ZZZ-Scanner.Next-win-x64-self-contained.zip
+            dist/Diskiscanner-win-x64-fdd.zip
+            dist/Diskiscanner-win-x64-self-contained.zip
             dist/scanner-manifest-${{ inputs.version }}.json
             dist/publish-report-${{ inputs.version }}.json

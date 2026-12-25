@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace ZZZScannerNext.Cleaning;
+namespace Diskiscanner.Cleaning;
 
 internal readonly record struct DriveDiscLevel(int Current, int Maximum)
 {

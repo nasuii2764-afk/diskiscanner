@@ -3,13 +3,13 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace ZZZScannerHelper;
+namespace Diskiscanner.Helper;
 
 internal static partial class HelperUpdateTransactionManager
 {
     private const string RestoreUpdateArgument = "--restore-helper-update";
     private const string BootstrapArgument = "--complete-managed-install";
-    private const string UpdateMutexName = "Local\\ZZZScannerHelperUpdate";
+    private const string UpdateMutexName = "Local\\Diskiscanner.HelperUpdate";
     private static readonly TimeSpan ConfirmationTimeout = TimeSpan.FromSeconds(90);
     private static readonly object Sync = new();
     private static HelperUpdateTransactionReceipt? _active;

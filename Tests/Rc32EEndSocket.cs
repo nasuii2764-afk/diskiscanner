@@ -1,7 +1,7 @@
 using System.Net.WebSockets;
 using System.Text.Json;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 // Local sink only. Reaching SendAsync models successful transport, not a browser acknowledgement.
 internal sealed class EndSocket : System.Net.WebSockets.WebSocket

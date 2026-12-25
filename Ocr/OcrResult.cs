@@ -1,4 +1,4 @@
-namespace ZZZScannerNext.Ocr;
+namespace Diskiscanner.Ocr;
 
 public readonly record struct OcrResult(float Score, string Text)
 {

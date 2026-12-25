@@ -1,9 +1,9 @@
 using System.Drawing;
 using System.Text.RegularExpressions;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Ocr;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Ocr;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 // The same fallback must be available before the first input and during the scan.
 internal sealed class WarehouseRecovery(WikiData wiki, Rectangle[] detailFields)

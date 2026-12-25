@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
-using ZZZScannerNext.Core;
+using Diskiscanner.Core;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public enum VisualTransformClass
 {

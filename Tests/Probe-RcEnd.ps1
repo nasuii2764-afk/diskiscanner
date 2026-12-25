@@ -8,7 +8,7 @@ $dest = Join-Path $root ("Experiments/1.0.54-rc3.2-e/fault-reproduction/end-" + 
 foreach ($name in 'Cleaning','Core','Data','Interop','Ocr','Scanning','Ui','WebSocket') {
     Copy-Item -LiteralPath (Join-Path $root $name) -Destination $dest -Recurse
 }
-foreach ($name in 'app.manifest','ZZZ-Scanner.Next.csproj','Program.cs','Program.SelectionAnchor.cs','Tests/Rc32EEndSocket.cs','Tests/Rc32EEndSchedule.cs') {
+foreach ($name in 'app.manifest','Diskiscanner.csproj','Program.cs','Program.SelectionAnchor.cs','Tests/Rc32EEndSocket.cs','Tests/Rc32EEndSchedule.cs') {
     Copy-Item -LiteralPath (Join-Path $root $name) -Destination $dest
 }
 $scripts = New-Item -ItemType Directory -Path (Join-Path $dest scripts)
@@ -87,13 +87,13 @@ Edit-EndHarness 'Program.cs' 'if (scanMutexAcquired)
 
     private static int RunEdgeScrollProbe(' '' 'EndSchedule.Stop = null; } } private static int RunEdgeScrollProbe('
 Write-Output "Offline END-01/02 harness at $dest"
-$project = Join-Path $dest 'ZZZ-Scanner.Next.csproj'
+$project = Join-Path $dest 'Diskiscanner.csproj'
 $cache = (Get-Content (Join-Path $root 'obj/project.assets.json') -Raw | ConvertFrom-Json).packageFolders.PSObject.Properties.Name | Select-Object -First 1
 if (!(Test-Path -LiteralPath $cache -PathType Container)) { throw "No local NuGet cache" }
 dotnet restore $project --source $cache -p:NuGetAudit=false
 if ($LASTEXITCODE) { throw 'Offline restore failed' }
 dotnet build $project --no-restore -c Release -p:UseSharedCompilation=false -nodeReuse:false -p:StartupObject=EndSchedule -p:DefineConstants=RC_END_COPY
 if ($LASTEXITCODE) { throw 'Instrumented build failed' }
-dotnet (Join-Path $dest 'bin/Release/net8.0-windows/ZZZ-Scanner.Next.dll') --end-copy
+dotnet (Join-Path $dest 'bin/Release/net8.0-windows/Diskiscanner.dll') --end-copy
 if ($LASTEXITCODE -notin 0,1) { throw 'Instrumented run failed' }
 exit $LASTEXITCODE

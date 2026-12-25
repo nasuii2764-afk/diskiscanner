@@ -1,12 +1,12 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Drawing;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Ocr;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Core;
+using Diskiscanner.Ocr;
 using CvRect = System.Drawing.Rectangle;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public sealed partial class ScanController
 {

@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Drawing;
-using ZZZScannerNext.Interop;
+using Diskiscanner.Interop;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public sealed class GameWindow : IDisposable, IPanelWindow
 {

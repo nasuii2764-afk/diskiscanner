@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace ZZZScannerNext.Ocr;
+namespace Diskiscanner.Ocr;
 
 public static class OcrShadowDatasetAnalyzer
 {

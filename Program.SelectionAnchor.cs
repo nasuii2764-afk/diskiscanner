@@ -1,7 +1,7 @@
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Interop;
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Core;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Interop;
+using Diskiscanner.Scanning;
 using System.Drawing;
 using System.Text.Json;
 
@@ -21,7 +21,7 @@ static partial class Program
         NativeMethods.TryEnablePerMonitorDpiAwareness();
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         ApplicationConfiguration.Initialize();
-        using var mutex = new Mutex(false, @"Local\ZZZScannerNext.ScanOnce");
+        using var mutex = new Mutex(false, @"Local\Diskiscanner.ScanOnce");
         var acquired = false;
         using var cts = new CancellationTokenSource();
         ConsoleCancelEventHandler cancel = (_, e) => { e.Cancel = true; cts.Cancel(); };

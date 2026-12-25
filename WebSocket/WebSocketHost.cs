@@ -3,11 +3,11 @@ using System.Net;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Core;
+using Diskiscanner.Scanning;
 
-namespace ZZZScannerNext.WebSocket;
+namespace Diskiscanner.WebSocket;
 
 public sealed class WebSocketHost : IDisposable
 {
@@ -63,7 +63,7 @@ public sealed class WebSocketHost : IDisposable
             {
                 await SendJsonAsync(context.Response, 200, new
                 {
-                    service = "zzz-scanner",
+                    service = "diskiscanner",
                     version = AppInfo.Version,
                     scanner = AppInfo.DiagnosticPayload()
                 }, token);
@@ -133,7 +133,7 @@ public sealed class WebSocketHost : IDisposable
         CancellationTokenSource? scanCts = null;
         Task? scanTask = null;
 
-        await SendAsync(socket, sendGate, "hello", new { service = "zzz-scanner", version = AppInfo.Version, scanner = AppInfo.DiagnosticPayload() }, socketCts.Token);
+        await SendAsync(socket, sendGate, "hello", new { service = "diskiscanner", version = AppInfo.Version, scanner = AppInfo.DiagnosticPayload() }, socketCts.Token);
 
         try
         {

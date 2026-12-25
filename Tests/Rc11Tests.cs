@@ -1,8 +1,8 @@
 using System.Drawing;
 using System.Text.Json;
-using ZZZScannerNext.Scanning;
+using Diskiscanner.Scanning;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 internal static partial class Program
 {
@@ -48,7 +48,7 @@ internal static partial class Program
             File.AppendAllText(journal, "{\"순번\":28");
             var path = ScanCheckpoint.Recover(dir);
             var recovered = File.ReadAllText(path);
-            AssertEqual(JsonSerializer.Serialize(saved, ZZZScannerNext.Core.JsonDefaults.Write), recovered);
+            AssertEqual(JsonSerializer.Serialize(saved, Diskiscanner.Core.JsonDefaults.Write), recovered);
             AssertThrows<IOException>(() => ScanCheckpoint.Recover(dir));
             AssertEqual(recovered, File.ReadAllText(path));
             File.AppendAllText(journal, "\n");

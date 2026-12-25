@@ -1,8 +1,8 @@
-namespace ZZZScannerHelper;
+namespace Diskiscanner.Helper;
 
 internal sealed class HelperStorageManager
 {
-    private const string DataRootEnvironmentVariable = "ZZZ_SCANNER_DATA_ROOT";
+    private const string DataRootEnvironmentVariable = "DISKISCANNER_DATA_ROOT";
     private const string PendingCleanupFile = "cleanup-pending.txt";
     private const string ActiveRuntimeFile = "active-runtime.txt";
 
@@ -27,7 +27,7 @@ internal sealed class HelperStorageManager
     {
         var configured = Environment.GetEnvironmentVariable(DataRootEnvironmentVariable);
         return string.IsNullOrWhiteSpace(configured)
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZZZScannerNext")
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Diskiscanner")
             : configured;
     }
 

@@ -14,9 +14,9 @@ try {
     $env:RC32E_HANDOFF = (New-Item -ItemType Directory -Path "$dir/results").FullName
     Write-Host "Evidence $dir"
     $Calculator = (Resolve-Path -LiteralPath $Calculator).Path
-    dotnet build Tests/ZZZ-Scanner.Next.RegressionTests.csproj -c Release --no-restore -nodeReuse:false -p:UseSharedCompilation=false -p:NuGetAudit=false -o "$dir/bin" *> "$dir/build.log"
+    dotnet build Tests/Diskiscanner.RegressionTests.csproj -c Release --no-restore -nodeReuse:false -p:UseSharedCompilation=false -p:NuGetAudit=false -o "$dir/bin" *> "$dir/build.log"
     if ($LASTEXITCODE) { throw 'Build failed. Run the ordinary offline tests first to restore dependencies.' }
-    $tests = "$dir/bin/ZZZ-Scanner.Next.RegressionTests.dll"
+    $tests = "$dir/bin/Diskiscanner.RegressionTests.dll"
     function Invoke-RcDiagnostic {
         param($Suite, $Count, $Pattern, $Failed, $Exe, [string[]]$Arguments)
         $log = "$dir/$Suite.log"

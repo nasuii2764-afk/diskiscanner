@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text.Json;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Core;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Core;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 // Recovery has no original pixels. Validate stored values without applying OCR
 // corrections or defaults and let the caller try the other source on failure.

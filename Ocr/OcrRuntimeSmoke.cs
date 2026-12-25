@@ -2,9 +2,9 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Security.Cryptography;
 using System.Text.Json;
-using ZZZScannerNext.Core;
+using Diskiscanner.Core;
 
-namespace ZZZScannerNext.Ocr;
+namespace Diskiscanner.Ocr;
 
 internal static class OcrRuntimeSmoke
 {

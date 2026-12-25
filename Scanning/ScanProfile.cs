@@ -1,8 +1,8 @@
 using System.Drawing;
 using System.Text.Json;
-using ZZZScannerNext.Core;
+using Diskiscanner.Core;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 public sealed class ScanProfileFile
 {

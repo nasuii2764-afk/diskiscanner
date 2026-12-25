@@ -23,7 +23,7 @@ if ($HelperOnly -and $ScannerOnly) {
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $repoRoot
 
-[xml]$scannerProject = Get-Content (Join-Path $repoRoot "ZZZ-Scanner.Next.csproj")
+[xml]$scannerProject = Get-Content (Join-Path $repoRoot "Diskiscanner.csproj")
 $scannerProjectVersion = $scannerProject.Project.PropertyGroup |
     ForEach-Object { [string]$_.Version } |
     Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
@@ -40,7 +40,7 @@ if (-not [System.Version]::TryParse($Version, [ref]$parsedVersion) -or $Version.
     throw "Version must use major.minor.patch format, for example 1.0.37. Got: $Version"
 }
 if ($Version -ne $scannerProjectVersion) {
-    throw "Release version must match ZZZ-Scanner.Next.csproj. Project: $scannerProjectVersion; requested: $Version."
+    throw "Release version must match Diskiscanner.csproj. Project: $scannerProjectVersion; requested: $Version."
 }
 
 $assemblyVersion = "$($parsedVersion.Major).$($parsedVersion.Minor).$($parsedVersion.Build).0"
@@ -51,7 +51,7 @@ if (-not [System.Version]::TryParse($MinimumVCRuntimeVersion, [ref]$minimumVCRun
 if ($OcrRuntimeSmokeTimeoutSeconds -lt 1 -or $OcrRuntimeSmokeTimeoutSeconds -gt 600) {
     throw "OcrRuntimeSmokeTimeoutSeconds must be between 1 and 600."
 }
-[xml]$helperProject = Get-Content (Join-Path $repoRoot "Launcher\ZZZ-Scanner.Helper.csproj")
+[xml]$helperProject = Get-Content (Join-Path $repoRoot "Launcher\Diskiscanner.Helper.csproj")
 $helperVersion = $helperProject.Project.PropertyGroup |
     ForEach-Object { [string]$_.Version } |
     Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
@@ -146,8 +146,8 @@ else {
 $helperOut = Join-Path $distRoot "publish-helper"
 $fddOut = Join-Path $distRoot "publish-scanner-$Version-fdd"
 $selfContainedOut = Join-Path $distRoot "publish-scanner-$Version-self-contained"
-$fddZip = Join-Path $distRoot "ZZZ-Scanner.Next-win-x64-fdd.zip"
-$selfContainedZip = Join-Path $distRoot "ZZZ-Scanner.Next-win-x64-self-contained.zip"
+$fddZip = Join-Path $distRoot "Diskiscanner-win-x64-fdd.zip"
+$selfContainedZip = Join-Path $distRoot "Diskiscanner-win-x64-self-contained.zip"
 $manifestPath = Join-Path $distRoot "scanner-manifest-$Version.json"
 $helperManifestPath = Join-Path $distRoot "helper-manifest.json"
 $reportPath = Join-Path $distRoot "publish-report-$Version.json"
@@ -327,7 +327,7 @@ function Assert-PublishPayload([string]$Directory) {
     }
 
     foreach ($required in @(
-        "ZZZ-Scanner.Next.exe",
+        "Diskiscanner.exe",
         "onnxruntime.dll",
         "msvcp140.dll",
         "msvcp140_1.dll",
@@ -610,7 +610,7 @@ if (-not $HelperOnly) {
 }
 
 function Invoke-OcrRuntimeSmoke([string]$Directory, [string]$Label) {
-    $scannerExe = Join-Path $Directory "ZZZ-Scanner.Next.exe"
+    $scannerExe = Join-Path $Directory "Diskiscanner.exe"
     $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
     $startInfo.FileName = $scannerExe
     $startInfo.WorkingDirectory = $Directory
@@ -685,28 +685,28 @@ $helperExe = $null
 $helperDependencyReport = $null
 if (-not $ScannerOnly) {
     $helperPublishArguments = @(
-        "publish", "Launcher\ZZZ-Scanner.Helper.csproj", "-c", "Release", "-r", "win-x64",
+        "publish", "Launcher\Diskiscanner.Helper.csproj", "-c", "Release", "-r", "win-x64",
         "--self-contained", "true", "-o", $helperOut
     )
     if (-not [string]::IsNullOrWhiteSpace($helperSourceRevisionId)) {
         $helperPublishArguments += "-p:SourceRevisionId=$helperSourceRevisionId"
     }
     Invoke-DotnetPublish $helperPublishArguments "Helper publish"
-    $helperExe = Join-Path $helperOut "ZZZ-Scanner-Helper.exe"
+    $helperExe = Join-Path $helperOut "Diskiscanner-Helper.exe"
     Set-DeterministicPeTimestamps $helperExe
 }
 
 if ($HelperOnly) {
     $helperDependencyReport = Assert-PeDependencyClosure $helperOut
-    $helperExe = Join-Path $helperOut "ZZZ-Scanner-Helper.exe"
+    $helperExe = Join-Path $helperOut "Diskiscanner-Helper.exe"
     Assert-MaxSize $helperExe $MaxHelperMiB "NativeAOT Helper" $helperOut
     $helperManifest = [ordered]@{
         schemaVersion = 1
         version = $helperVersion
         packageUrls = @(
-            "https://download.zzzcaculator.top/downloads/zzz-scanner/helper/$helperVersion/ZZZ-Scanner-Helper.exe",
-            "https://zzzcaculator.top/downloads/zzz-scanner/helper/$helperVersion/ZZZ-Scanner-Helper.exe",
-            "https://github.com/ZztIsolation/ZZZ-Scanner.Next/releases/download/$HelperReleaseTag/ZZZ-Scanner-Helper.exe"
+            "https://download.zzzcaculator.top/downloads/diskiscanner/helper/$helperVersion/Diskiscanner-Helper.exe",
+            "https://zzzcaculator.top/downloads/diskiscanner/helper/$helperVersion/Diskiscanner-Helper.exe",
+            "https://github.com/nasuii2764-afk/Scanner/releases/download/$HelperReleaseTag/Diskiscanner-Helper.exe"
         )
         sha256 = (Get-FileHash -Algorithm SHA256 $helperExe).Hash.ToLowerInvariant()
         size = (Get-Item $helperExe).Length
@@ -719,11 +719,11 @@ if ($HelperOnly) {
 }
 
 Invoke-DotnetPublish (@(
-    "publish", "ZZZ-Scanner.Next.csproj", "-c", "Release", "-r", "win-x64",
+    "publish", "Diskiscanner.csproj", "-c", "Release", "-r", "win-x64",
     "--self-contained", "false", "-o", $fddOut
 ) + $commonProperties) "Framework-dependent scanner publish"
 Invoke-DotnetPublish (@(
-    "publish", "ZZZ-Scanner.Next.csproj", "-c", "Release", "-r", "win-x64",
+    "publish", "Diskiscanner.csproj", "-c", "Release", "-r", "win-x64",
     "--self-contained", "true", "-o", $selfContainedOut
 ) + $commonProperties) "Self-contained scanner publish"
 
@@ -734,7 +734,7 @@ if (($fddVcFiles | ConvertTo-Json -Depth 4 -Compress) -ne ($selfContainedVcFiles
 }
 
 foreach ($directory in @($fddOut, $selfContainedOut)) {
-    $scannerExe = Join-Path $directory "ZZZ-Scanner.Next.exe"
+    $scannerExe = Join-Path $directory "Diskiscanner.exe"
     $publishedVersion = (Get-Item $scannerExe).VersionInfo.FileVersion
     if ([System.Version]$publishedVersion -ne [System.Version]$assemblyVersion) {
         throw "Published scanner version mismatch. Expected $assemblyVersion, got $publishedVersion."
@@ -761,7 +761,7 @@ New-Zip $selfContainedOut $selfContainedZip
 Assert-MaxSize $fddZip $MaxFddMiB "Framework-dependent scanner" $fddOut
 Assert-MaxSize $selfContainedZip $MaxSelfContainedMiB "Self-contained scanner" $selfContainedOut
 if (-not $ScannerOnly) {
-    Assert-MaxSize (Join-Path $helperOut "ZZZ-Scanner-Helper.exe") $MaxHelperMiB "NativeAOT Helper" $helperOut
+    Assert-MaxSize (Join-Path $helperOut "Diskiscanner-Helper.exe") $MaxHelperMiB "NativeAOT Helper" $helperOut
 }
 
 function New-PackageManifest([string]$Id, [string]$Mode, [string]$ZipPath, [string]$PublishDirectory, [object]$Framework) {
@@ -770,15 +770,15 @@ function New-PackageManifest([string]$Id, [string]$Mode, [string]$ZipPath, [stri
         id = $Id
         mode = $Mode
         packageUrls = @(
-            "https://download.zzzcaculator.top/downloads/zzz-scanner/$Version/$name",
-            "https://zzzcaculator.top/downloads/zzz-scanner/$Version/$name",
+            "https://download.zzzcaculator.top/downloads/diskiscanner/$Version/$name",
+            "https://zzzcaculator.top/downloads/diskiscanner/$Version/$name",
             "./$Version/$name",
-            "https://github.com/ZztIsolation/ZZZ-Scanner.Next/releases/download/scanner-$Version/$name"
+            "https://github.com/nasuii2764-afk/Scanner/releases/download/scanner-$Version/$name"
         )
         sha256 = (Get-FileHash -Algorithm SHA256 $ZipPath).Hash.ToLowerInvariant()
         size = (Get-Item $ZipPath).Length
         expandedSize = Get-ExpandedSize $PublishDirectory
-        entry = "ZZZ-Scanner.Next.exe"
+        entry = "Diskiscanner.exe"
         files = @(Get-ChildItem $PublishDirectory -File -Recurse | Sort-Object FullName | ForEach-Object {
             [ordered]@{
                 path = [System.IO.Path]::GetRelativePath($PublishDirectory, $_.FullName).Replace('\', '/')
@@ -818,14 +818,14 @@ if ($ScannerOnly -and $null -eq $helperArtifact) {
     throw "Scanner-only release requires frozen Helper artifact metadata for version $helperVersion."
 }
 if (-not $ScannerOnly) {
-    $helperExe = Join-Path $helperOut "ZZZ-Scanner-Helper.exe"
+    $helperExe = Join-Path $helperOut "Diskiscanner-Helper.exe"
     $helperManifest = [ordered]@{
         schemaVersion = 1
         version = $helperVersion
         packageUrls = @(
-            "https://download.zzzcaculator.top/downloads/zzz-scanner/helper/$helperVersion/ZZZ-Scanner-Helper.exe",
-            "https://zzzcaculator.top/downloads/zzz-scanner/helper/$helperVersion/ZZZ-Scanner-Helper.exe",
-            "https://github.com/ZztIsolation/ZZZ-Scanner.Next/releases/download/$HelperReleaseTag/ZZZ-Scanner-Helper.exe"
+            "https://download.zzzcaculator.top/downloads/diskiscanner/helper/$helperVersion/Diskiscanner-Helper.exe",
+            "https://zzzcaculator.top/downloads/diskiscanner/helper/$helperVersion/Diskiscanner-Helper.exe",
+            "https://github.com/nasuii2764-afk/Scanner/releases/download/$HelperReleaseTag/Diskiscanner-Helper.exe"
         )
         sha256 = (Get-FileHash -Algorithm SHA256 $helperExe).Hash.ToLowerInvariant()
         size = (Get-Item $helperExe).Length

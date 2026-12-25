@@ -9,7 +9,7 @@ using Vortice.DXGI;
 using static Vortice.Direct3D11.D3D11;
 using static Vortice.DXGI.DXGI;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 internal interface IWindowCaptureSource : IDisposable
 {
@@ -146,7 +146,7 @@ internal readonly record struct DxgiFrameBackendPolicy(bool UseRawFrames, string
     }
 
     public static DxgiFrameBackendPolicy Current =>
-        Resolve(Environment.GetEnvironmentVariable("ZZZ_SCANNER_DXGI_RAW"));
+        Resolve(Environment.GetEnvironmentVariable("DISKISCANNER_DXGI_RAW"));
 }
 
 internal sealed class CaptureSourceCoordinator : IDisposable
@@ -484,7 +484,7 @@ internal sealed class DxgiDesktopCaptureSource : IWindowCaptureSource
     {
         var resolvedStallTimeoutMs = stallTimeoutMs is int configured
             ? Math.Clamp(configured, DxgiTimeoutCacheState.MinStallTimeoutMs, DxgiTimeoutCacheState.MaxStallTimeoutMs)
-            : DxgiTimeoutCacheState.ResolveConfiguredStallTimeoutMs(Environment.GetEnvironmentVariable("ZZZ_SCANNER_DXGI_STALL_TIMEOUT_MS"));
+            : DxgiTimeoutCacheState.ResolveConfiguredStallTimeoutMs(Environment.GetEnvironmentVariable("DISKISCANNER_DXGI_STALL_TIMEOUT_MS"));
         var factory = CreateDXGIFactory1<IDXGIFactory1>();
         IDXGIAdapter1? selectedAdapter = null;
         IDXGIOutput? selectedOutput = null;

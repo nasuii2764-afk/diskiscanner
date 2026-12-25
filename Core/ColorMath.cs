@@ -1,6 +1,6 @@
 using System.Drawing;
 
-namespace ZZZScannerNext.Core;
+namespace Diskiscanner.Core;
 
 public static class ColorMath
 {

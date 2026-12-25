@@ -1,7 +1,7 @@
 using System.Drawing;
 using System.Runtime.InteropServices;
 
-namespace ZZZScannerNext.Interop;
+namespace Diskiscanner.Interop;
 
 internal static class NativeMethods
 {

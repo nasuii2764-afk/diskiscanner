@@ -1,4 +1,4 @@
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 // A requested boundary (max items or first non-15) may complete a task without covering the warehouse.
 internal readonly record struct ScanOutcome(string Code, bool TraversalComplete, bool TaskComplete, bool CoverageVerified = false)

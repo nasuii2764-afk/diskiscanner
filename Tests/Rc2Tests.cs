@@ -1,11 +1,11 @@
 using System.Drawing;
 using System.Drawing.Imaging;
-using ZZZScannerNext.Scanning;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Core;
-using ZZZScannerNext.Ocr;
+using Diskiscanner.Scanning;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Core;
+using Diskiscanner.Ocr;
 
-namespace ZZZScannerNext.RegressionTests;
+namespace Diskiscanner.RegressionTests;
 
 internal static partial class Program
 {
@@ -19,7 +19,7 @@ internal static partial class Program
         yield return ("RC2 ambiguous end never commits a full scan", TestObservedEnd);
         yield return ("RC2 track end springback after 981 items", TestEndSpringback);
         yield return ("RC2 empty cross differs from a dark screenshot", TestEmptyCross);
-        if (Environment.GetEnvironmentVariable("ZZZ_SCANNER_RC2_TAIL") is { Length: > 0 } tail)
+        if (Environment.GetEnvironmentVariable("DISKISCANNER_RC2_TAIL") is { Length: > 0 } tail)
             yield return ("RC2 native final row with seven cards", () => TestTailImage(tail));
         yield return ("RC2 measured scrollbar travel resets on fallback", TestMeasuredPitch);
         yield return ("RC2 unknown total 988 item traversal", TestUnknownTraversal);

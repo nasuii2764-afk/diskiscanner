@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Drawing;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 internal enum RowShiftProof { Legacy, Anchor, Overlap, TwoRows, Bottom }
 

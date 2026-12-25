@@ -1,8 +1,8 @@
 using System.Drawing;
-using ZZZScannerNext.Cleaning;
-using ZZZScannerNext.Ocr;
+using Diskiscanner.Cleaning;
+using Diskiscanner.Ocr;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 // Used only after a normal quality probe fails. A textured but unclassified
 // slot cannot end a row. Empty requires three independent, flat observations.

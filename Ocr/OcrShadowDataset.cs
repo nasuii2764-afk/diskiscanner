@@ -1,8 +1,8 @@
 using System.Globalization;
 using Microsoft.VisualBasic.FileIO;
-using ZZZScannerNext.Core;
+using Diskiscanner.Core;
 
-namespace ZZZScannerNext.Ocr;
+namespace Diskiscanner.Ocr;
 
 public sealed class OcrShadowDatasetRow
 {

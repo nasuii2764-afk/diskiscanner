@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-namespace ZZZScannerHelper;
+namespace Diskiscanner.Helper;
 
 internal static class HelperPlatform
 {

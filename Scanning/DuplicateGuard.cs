@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 internal sealed class DuplicateGuard
 {

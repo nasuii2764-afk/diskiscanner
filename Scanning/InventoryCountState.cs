@@ -1,4 +1,4 @@
-namespace ZZZScannerNext.Scanning;
+namespace Diskiscanner.Scanning;
 
 // The header estimates progress. Only verified grid observations can close the last row.
 internal sealed class InventoryCountState(int? initial, int? estimate)
