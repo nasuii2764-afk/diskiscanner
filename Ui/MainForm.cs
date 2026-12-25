@@ -175,63 +175,48 @@ public sealed class MainForm : Form
         var advanced = CreateGroup(root, "고급 설정", out _advancedGroup);
         _advancedGroup.Visible = false;
 
-        AddLabel(advanced, "순회 모드");
+        AddLabel(advanced, "스캔 방식");
         _traversalModeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
         ConfigureSingleLine(_traversalModeCombo);
         advanced.Controls.Add(_traversalModeCombo);
 
-        _highSpeedOcr.Text = "고속 OCR";
+        _highSpeedOcr.Text = "빠른 글자 읽기";
         _highSpeedOcr.AutoSize = true;
         advanced.Controls.Add(_highSpeedOcr);
 
-        _showDebugImages.Text = "디버그 캡처 생성";
+        _showDebugImages.Text = "진단 이미지 저장";
         _showDebugImages.AutoSize = true;
         advanced.Controls.Add(_showDebugImages);
 
-        _ocrShadowDataset.Text = "OCR 섀도 데이터셋 수집";
+        _ocrShadowDataset.Text = "학습 데이터 수집";
         _ocrShadowDataset.AutoSize = true;
         advanced.Controls.Add(_ocrShadowDataset);
 
-        _fastOcrShadow.Text = "OCR 빠른 경로 섀도 비교";
+        _fastOcrShadow.Text = "빠른 경로 비교(진단)";
         _fastOcrShadow.AutoSize = true;
         advanced.Controls.Add(_fastOcrShadow);
 
-        _fastOcrAssist.Text = "OCR 빠른 경로 보조 인식";
+        _fastOcrAssist.Text = "빠른 경로 보조";
         _fastOcrAssist.AutoSize = true;
         advanced.Controls.Add(_fastOcrAssist);
 
-        _fastMode.Text = "검증된 고속 모드";
+        _fastMode.Text = "검증된 빠른 모드";
         _fastMode.AutoSize = true;
         advanced.Controls.Add(_fastMode);
 
-        _adaptiveTiming.Text = "이번 회차 적응형 대기";
+        _adaptiveTiming.Text = "이번 스캔 대기 자동 조절";
         _adaptiveTiming.AutoSize = true;
         advanced.Controls.Add(_adaptiveTiming);
 
-        AddLabel(advanced, "캡처 백엔드");
+        AddLabel(advanced, "화면 캡처 방식");
         _captureModeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
         ConfigureSingleLine(_captureModeCombo);
         advanced.Controls.Add(_captureModeCombo);
 
-        AddLabel(advanced, "패널 안정 판정");
+        AddLabel(advanced, "패널 확인 방식");
         _panelStabilityModeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
         ConfigureSingleLine(_panelStabilityModeCombo);
         advanced.Controls.Add(_panelStabilityModeCombo);
-
-        AddLabel(advanced, "스크롤 수락 정책");
-        _scrollAcceptModeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
-        ConfigureSingleLine(_scrollAcceptModeCombo);
-        advanced.Controls.Add(_scrollAcceptModeCombo);
-
-        AddLabel(advanced, "패널 수락 정책");
-        _panelAcceptModeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
-        ConfigureSingleLine(_panelAcceptModeCombo);
-        advanced.Controls.Add(_panelAcceptModeCombo);
-
-        AddLabel(advanced, "스크롤 후 첫 칸 정책");
-        _postScrollPanelAcceptModeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
-        ConfigureSingleLine(_postScrollPanelAcceptModeCombo);
-        advanced.Controls.Add(_postScrollPanelAcceptModeCombo);
 
         var numericGrid = new TableLayoutPanel
         {
@@ -284,7 +269,7 @@ public sealed class MainForm : Form
         _fastMode.CheckedChanged += (_, _) => SyncFastModeDefaults();
 
         _traversalModeCombo.Items.AddRange([
-            "설정 따름(기본 겹침 서명)",
+            "기본(겹침 서명)",
             "겹침 서명 스캔",
             "안전 밴드 스캔",
             "보정 페이지 넘김",
@@ -407,9 +392,9 @@ public sealed class MainForm : Form
             AdaptiveTiming = _adaptiveTiming.Checked ? true : null,
             CaptureMode = SelectedCaptureMode(),
             PanelStabilityMode = SelectedPanelStabilityMode(),
-            ScrollAcceptMode = SelectedScrollAcceptMode(),
-            PanelAcceptMode = SelectedPanelAcceptMode(),
-            PostScrollPanelAcceptMode = SelectedPostScrollPanelAcceptMode(),
+            ScrollAcceptMode = ScrollAcceptMode.Safe,
+            PanelAcceptMode = PanelAcceptMode.Safe,
+            PostScrollPanelAcceptMode = PostScrollPanelAcceptMode.Safe,
             PanelMinAcceptFloorMs = (int)_panelMinAcceptFloorMs.Value,
             OverlapConflictMode = ScanModeDefaults.OverlapConflict(_fastMode.Checked),
             ProfileRouting = ProfileRoutingMode.Strict,
