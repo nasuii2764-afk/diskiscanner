@@ -49,7 +49,7 @@ public sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "ZZZ 스캐너 Next";
+        Text = "Diskiscanner";
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Malgun Gothic", 9F, FontStyle.Regular, GraphicsUnit.Point);
         FormBorderStyle = FormBorderStyle.FixedSingle;

@@ -1,4 +1,4 @@
-# ZZZ Scanner Next (한국어 전용)
+# Diskiscanner (한국어 전용)
 
 *Zenless Zone Zero*의 드라이브 디스크 창고를 Windows에서 자동 스캔해 JSON으로 내보내는 도구입니다.
 게임 창을 앞으로 가져와 셀을 클릭하고 목록을 스크롤한 뒤 화면을 캡처해 PP-OCRv5로 인식합니다.

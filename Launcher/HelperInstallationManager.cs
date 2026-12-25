@@ -196,7 +196,7 @@ internal static class HelperInstallationManager
             return true;
         }
         const string message = "스캔 도우미를 현재 사용자의 고정 폴더에 설치하고, 설치가 끝나면 이번에 내려받은 시작 파일을 삭제합니다. 이후 업데이트는 고정 폴더에서 자동으로 처리됩니다.\n\n계속할까요?";
-        return MessageBox(IntPtr.Zero, message, "ZZZ 스캐너 Helper 설치", 0x24) == 6;
+        return MessageBox(IntPtr.Zero, message, "Diskiscanner Helper 설치", 0x24) == 6;
     }
 
     private static async Task<ExistingHelperProbe> ProbeExistingHelperAsync()
@@ -296,7 +296,7 @@ internal static class HelperInstallationManager
             return false;
         }
         var message = $"실행 중인 구버전 스캔 도우미 {version}을(를) 찾았습니다:\n{path}\n\n계속하면 구버전을 닫고 고정 폴더에 설치한 뒤 새 버전을 시작합니다. 계속할까요?";
-        return MessageBox(IntPtr.Zero, message, "ZZZ 스캐너 Helper 업데이트", 0x24) == 6;
+        return MessageBox(IntPtr.Zero, message, "Diskiscanner Helper 업데이트", 0x24) == 6;
     }
 
     private static async Task<bool> StopExistingHelperAsync(int processId)
@@ -341,7 +341,7 @@ internal static class HelperInstallationManager
     private static void ShowCurrentHelperRunning(string version)
     {
         if (!Environment.UserInteractive) return;
-        MessageBox(IntPtr.Zero, $"Helper {version}이(가) 이미 실행 중이라 다시 설치할 필요가 없습니다.", "ZZZ 스캐너 Helper", 0x40);
+        MessageBox(IntPtr.Zero, $"Helper {version}이(가) 이미 실행 중이라 다시 설치할 필요가 없습니다.", "Diskiscanner Helper", 0x40);
     }
 
     private static void ShowAmbiguousHelperWarning(string version, string reason)
