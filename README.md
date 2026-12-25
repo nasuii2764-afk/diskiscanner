@@ -374,6 +374,61 @@ dist\scanner-manifest-<version>.json
 dist\publish-report-<version>.json
 ```
 
+### Windows에서 전체 회귀 테스트 실행
+
+전체 회귀 테스트는 Windows x64에서만 실행됩니다. Windows 전용 GDI/DXGI 캡처, Win32 입력, Windows 파일 잠금 동작을 검사하기 때문입니다.
+
+준비물:
+
+- Windows 10 1809(빌드 17763) 이상 또는 Windows 11 x64
+- .NET 8 SDK(Windows Desktop 포함)
+- PowerShell 7(`pwsh`)
+- 저장소 전체 체크아웃
+- OCR 모델 `Resources\models\PP-OCRv5_mobile_rec_infer.onnx`(Git에 없음). 공식 프로젝트 릴리스에서 받아 `Resources\models`에 둡니다.
+- 선택: 로컬 스크린샷 샘플 두 종류. 저장소에 없으므로 없으면 해당 이미지 테스트는 실행되지 않습니다.
+  - `ZZZ_SCANNER_RC1_FIXTURE`: `click-test-before.png`, `click-test-after.png`, `preflight-1920.png`가 들어 있는 폴더
+  - `ZZZ_SCANNER_RC2_TAIL`: 1920×1080에서 저장한 `navigation-failure-top-107.png` 목록 스크린샷 경로
+
+1. PowerShell 7을 저장소 루트에서 엽니다.
+2. 스캐너, Helper, 회귀 테스트 프로젝트를 빌드합니다.
+
+```powershell
+dotnet restore
+dotnet build ZZZ-Scanner.Next.csproj -c Release -p:NuGetAudit=false
+dotnet build Launcher\ZZZ-Scanner.Helper.csproj -c Release -p:NuGetAudit=false
+dotnet build Tests\ZZZ-Scanner.Next.RegressionTests.csproj -c Release -p:NuGetAudit=false
+```
+
+3. 스크린샷 샘플이 있으면 환경 변수를 설정하고 전체 오프라인 회귀 검사를 실행합니다.
+
+```powershell
+$env:ZZZ_SCANNER_RC1_FIXTURE = (Resolve-Path '<RC1 스크린샷 폴더>').Path
+$env:ZZZ_SCANNER_RC2_TAIL = (Resolve-Path '<1920x1080 navigation-failure-top-107.png>').Path
+
+pwsh -NoProfile -File scripts\test-rc-offline.ps1 -RequireFixtures
+```
+
+`-RequireFixtures`는 두 스크린샷 샘플이 없으면 실패하게 합니다. 샘플 없이 공통 테스트만 실행하려면 `pwsh -NoProfile -File scripts\test-rc-offline.ps1`를 쓰거나 회귀 실행 파일을 직접 실행합니다.
+
+```powershell
+dotnet Tests\bin\Release\net8.0-windows\ZZZ-Scanner.Next.RegressionTests.dll
+```
+
+성공 기준:
+
+- 회귀 실행 파일이 `regression_tests.failed=0`을 출력하고 종료 코드 0으로 끝납니다.
+- 오프라인 스크립트가 `PASS Scanner and Helper regression tests`와 `PASS Offline evidence scenarios`를 출력합니다. 스크린샷 샘플을 넘기면 합성 패널 재생 16개와 해당 이미지 검사도 함께 통과합니다.
+- 테스트가 하나라도 실패하면 회귀 실행 파일은 종료 코드 1, 스크립트는 0이 아닌 종료 코드로 끝납니다.
+
+4. 선택: 실제 게임 창으로 전체 스캔을 검증합니다. 이 스크립트는 게임 창을 클릭하고 마우스와 휠을 제어합니다. 게임을 한국어 UI로 열고 드라이브 디스크 창고를 띄운 상태에서, 컴퓨터를 다른 용도로 쓰지 않을 때만 실행하세요.
+
+```powershell
+.\scripts\test-rc-full.ps1 -Candidate .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll -EvidenceDirectory .\Experiments\full-scan
+.\scripts\verify-rc-scan.ps1 -Candidate .\bin\Release\net8.0-windows\ZZZ-Scanner.Next.dll -EvidenceDirectory .\Experiments\full-scan -ReferenceExport <전체 보관함 기준 export.json>
+```
+
+`-MaxItems 30` 같은 수량 제한, `-OnlyLevel15`, `-CaptureMode gdi`, `-MaskInventoryCount`, `-CountDelta -1`을 붙여 다른 조건도 검사할 수 있습니다. 검증 스크립트의 기준 내보내기 파일은 같은 보관함, 같은 정렬, 등급 필터가 없는 전체 스캔에서 얻어야 합니다. 브라우저와 계산기 연동 검사는 계산기 저장소가 필요하며 이 저장소의 전체 회귀 범위에 들어가지 않습니다.
+
 ## 보안 및 개인정보
 
 - OCR과 화면 캡처는 로컬에서 처리됩니다.
@@ -388,5 +443,5 @@ dist\publish-report-<version>.json
 
 [MIT](LICENSE)
 
-추가 개발 문서는 [docs](docs/README.md)에 있습니다. 일부 과거 설계/검증 문서는 역사적 기록으로 남아
-있으며, 앱 UI와 런타임 동작은 한국어 전용입니다.
+추가 개발 문서는 [docs](docs/README.md)에 있습니다. 과거 설계와 검증 문서도 한국어로 정리되어 있으며,
+앱 UI와 런타임 동작은 한국어 전용입니다.
