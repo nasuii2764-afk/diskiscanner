@@ -461,7 +461,7 @@ internal static partial class Program
             await _ensureGate.WaitAsync(token);
             try
             {
-                await report(new LauncherProgress { Stage = "manifest", Message = "스캐너 버전 목록을 가져오는 중입니다..." }, token);
+                await report(new LauncherProgress { Stage = "manifest", Message = "Diskiscanner 버전 목록을 가져오는 중입니다..." }, token);
                 var manifestUrl = ResolveManifestUrl();
                 ScannerManifest manifest;
                 try
@@ -475,7 +475,7 @@ internal static partial class Program
                     throw new HelperFailureException(
                         ex is HttpRequestException ? "manifest_unreachable" : "manifest_invalid",
                         "manifest",
-                        ex is HttpRequestException ? "스캐너 버전 정보를 가져올 수 없습니다" : "스캐너 버전 정보가 올바르지 않습니다",
+                        ex is HttpRequestException ? "Diskiscanner 버전 정보를 가져올 수 없습니다" : "Diskiscanner 버전 정보가 올바르지 않습니다",
                         ex.Message,
                         ex is HttpRequestException ? "네트워크를 확인한 뒤 다시 시도하세요." : "Helper를 업데이트하세요. 문제가 계속되면 로그를 여세요.",
                         retryable: true,
@@ -510,7 +510,7 @@ internal static partial class Program
                         ? ".NET 8을 시작 전에 사용할 수 없어 호환 패키지로 자동 전환합니다."
                     : selection.Reason == "desktop-runtime-available"
                         ? ".NET 8 Desktop Runtime을 찾아 간소 패키지를 사용합니다."
-                        : "호환되는 이전 스캐너 패키지를 사용합니다.";
+                        : "호환되는 이전 Diskiscanner 패키지를 사용합니다.";
                 await report(new LauncherProgress
                 {
                     Stage = "select",
@@ -548,7 +548,7 @@ internal static partial class Program
                             await HelperSecurity.VerifyInstalledRuntimeAsync(packagePath, installDir, package.Entry, token);
                         }
                         _entryPath = entryPath;
-                        await report(PackageProgress("ready", "스캐너가 최신 버전입니다.", manifest.ScannerVersion, package), token);
+                        await report(PackageProgress("ready", "Diskiscanner가 최신 버전입니다.", manifest.ScannerVersion, package), token);
                         return;
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
@@ -556,7 +556,7 @@ internal static partial class Program
                         await report(new LauncherProgress
                         {
                             Stage = "repair",
-                            Message = $"스캐너 무결성 검사에 실패해 자동으로 복구합니다: {ex.Message}",
+                            Message = $"Diskiscanner 무결성 검사에 실패해 자동으로 복구합니다: {ex.Message}",
                             Version = manifest.ScannerVersion,
                             PackageId = package.Id,
                             PackageMode = package.Mode
@@ -595,7 +595,7 @@ internal static partial class Program
                     await report(new LauncherProgress
                     {
                         Stage = "download",
-                        Message = "OCR 스캐너를 내려받는 중입니다...",
+                        Message = "OCR Diskiscanner를 내려받는 중입니다...",
                         Version = manifest.ScannerVersion,
                         PackageId = package.Id,
                         PackageMode = package.Mode,
@@ -604,7 +604,7 @@ internal static partial class Program
                     await DownloadAndVerifyPackageAsync(manifestUrl, manifest.ScannerVersion, package, packagePath, report, token);
                 }
 
-                await report(PackageProgress("checksum", "스캐너 파일을 검사하는 중입니다...", manifest.ScannerVersion, package), token);
+                await report(PackageProgress("checksum", "Diskiscanner 파일을 검사하는 중입니다...", manifest.ScannerVersion, package), token);
                 await VerifyPackageSizeAsync(packagePath, package.Size);
                 await VerifySha256Async(packagePath, package.Sha256, token);
 
@@ -615,7 +615,7 @@ internal static partial class Program
                 }
 
                 Directory.CreateDirectory(tempDir);
-                await report(PackageProgress("extract", "스캐너를 설치하는 중입니다...", manifest.ScannerVersion, package), token);
+                await report(PackageProgress("extract", "Diskiscanner를 설치하는 중입니다...", manifest.ScannerVersion, package), token);
                 try
                 {
                     ExtractZipSafe(packagePath, tempDir);
@@ -633,7 +633,7 @@ internal static partial class Program
                     throw new HelperFailureException(
                         ex is InvalidDataException ? "package_corrupt" : "install_failed",
                         "install",
-                        ex is InvalidDataException ? "스캐너 설치 파일이 손상되었습니다" : "스캐너 설치 실패",
+                        ex is InvalidDataException ? "Diskiscanner 설치 파일이 손상되었습니다" : "Diskiscanner 설치 실패",
                         ex.Message,
                         "‘다시 내려받아 복구’를 선택하세요. Helper가 임시 파일을 지우고 다시 설치합니다.",
                         retryable: true,
@@ -651,7 +651,7 @@ internal static partial class Program
                     SafeDelete(packagePath);
                 }
                 _entryPath = entryPath;
-                await report(PackageProgress("ready", "스캐너 준비 완료.", manifest.ScannerVersion, package), token);
+                await report(PackageProgress("ready", "Diskiscanner 준비 완료.", manifest.ScannerVersion, package), token);
             }
             finally
             {
@@ -758,7 +758,7 @@ internal static partial class Program
                 var existingBytes = File.Exists(temp) ? new FileInfo(temp).Length : 0L;
                 if (expectedSize > 0 && existingBytes == expectedSize)
                 {
-                    await report(DownloadProgress(version, package, url, existingBytes, expectedSize, stopwatch, attempt, "OCR 스캐너 다운로드 완료."), token);
+                    await report(DownloadProgress(version, package, url, existingBytes, expectedSize, stopwatch, attempt, "OCR Diskiscanner 다운로드 완료."), token);
                     MoveCompletedPackage(temp, destination);
                     return;
                 }
@@ -792,7 +792,7 @@ internal static partial class Program
                         && expectedSize > 0
                         && existingBytes == expectedSize)
                     {
-                        await report(DownloadProgress(version, package, url, existingBytes, expectedSize, stopwatch, attempt, "OCR 스캐너 다운로드 완료."), token);
+                        await report(DownloadProgress(version, package, url, existingBytes, expectedSize, stopwatch, attempt, "OCR Diskiscanner 다운로드 완료."), token);
                         MoveCompletedPackage(temp, destination);
                         return;
                     }
@@ -806,7 +806,7 @@ internal static partial class Program
                     response.EnsureSuccessStatusCode();
                     var responseLength = response.Content.Headers.ContentLength ?? 0;
                     var totalBytes = expectedSize > 0 ? expectedSize : existingBytes + responseLength;
-                    await report(DownloadProgress(version, package, url, existingBytes, totalBytes, stopwatch, attempt, "OCR 스캐너를 내려받는 중입니다..."), token);
+                    await report(DownloadProgress(version, package, url, existingBytes, totalBytes, stopwatch, attempt, "OCR Diskiscanner를 내려받는 중입니다..."), token);
 
                     var downloaded = existingBytes;
                     await using (var input = await response.Content.ReadAsStreamAsync(token))
@@ -833,7 +833,7 @@ internal static partial class Program
                             if (lastReport.ElapsedMilliseconds >= DownloadProgressIntervalMs
                                 || (totalBytes > 0 && downloaded >= totalBytes))
                             {
-                                await report(DownloadProgress(version, package, url, downloaded, totalBytes, stopwatch, attempt, "OCR 스캐너를 내려받는 중입니다..."), token);
+                                await report(DownloadProgress(version, package, url, downloaded, totalBytes, stopwatch, attempt, "OCR Diskiscanner를 내려받는 중입니다..."), token);
                                 lastReport.Restart();
                             }
                         }
@@ -841,7 +841,7 @@ internal static partial class Program
                         await output.FlushAsync(token);
                     }
 
-                    await report(DownloadProgress(version, package, url, downloaded, totalBytes, stopwatch, attempt, "OCR 스캐너 다운로드 완료."), token);
+                    await report(DownloadProgress(version, package, url, downloaded, totalBytes, stopwatch, attempt, "OCR Diskiscanner 다운로드 완료."), token);
                     MoveCompletedPackage(temp, destination);
                     return;
                 }
@@ -851,7 +851,7 @@ internal static partial class Program
                     var downloaded = File.Exists(temp) ? new FileInfo(temp).Length : 0L;
                     if (expectedSize > 0 && downloaded == expectedSize)
                     {
-                        await report(DownloadProgress(version, package, url, downloaded, expectedSize, stopwatch, attempt, "OCR 스캐너 다운로드 완료."), token);
+                        await report(DownloadProgress(version, package, url, downloaded, expectedSize, stopwatch, attempt, "OCR Diskiscanner 다운로드 완료."), token);
                         MoveCompletedPackage(temp, destination);
                         return;
                     }
@@ -952,7 +952,7 @@ internal static partial class Program
             throw new HelperFailureException(
                 "download_failed",
                 "download",
-                "스캐너 다운로드 실패",
+                "Diskiscanner 다운로드 실패",
                 $"모든 다운로드 주소에 실패했습니다: {string.Join(" | ", errors)}",
                 "네트워크를 확인한 뒤 다시 시도하세요. Helper가 모든 대체 주소를 다시 시도합니다.",
                 retryable: true,
@@ -1476,7 +1476,7 @@ internal static partial class Program
                 _scanner = null;
             }
 
-            await SendAsync("launcher_progress", new LauncherProgress { Stage = "queue", Message = "스캐너 작업을 준비하는 중입니다..." }, token);
+            await SendAsync("launcher_progress", new LauncherProgress { Stage = "queue", Message = "Diskiscanner 작업을 준비하는 중입니다..." }, token);
             await _server.EnsureScannerAsync(
                 (progress, ct) => SendAsync("launcher_progress", progress, ct),
                 token,
@@ -1660,8 +1660,8 @@ internal static partial class Program
             {
                 Code = "scanner_process_exited",
                 Phase = "scan",
-                Title = "스캐너 프로세스가 예기치 않게 종료되었습니다",
-                Message = $"스캔 중에 스캐너 하위 프로세스가 종료되었습니다(종료 코드 0x{unsignedCode:X8}).",
+                Title = "Diskiscanner 프로세스가 예기치 않게 종료되었습니다",
+                Message = $"스캔 중에 Diskiscanner 하위 프로세스가 종료되었습니다(종료 코드 0x{unsignedCode:X8}).",
                 Remedy = "다시 연결해 스캔하세요. 계속되면 로그를 열고 종료 코드를 알려 주세요.",
                 Retryable = true,
                 Actions =
@@ -1688,11 +1688,11 @@ internal static partial class Program
             {
                 Code = code,
                 Phase = "scan",
-                Title = messageTooLarge ? "스캔 결과 메시지가 너무 큽니다" : "스캐너 결과 전송 실패",
+                Title = messageTooLarge ? "스캔 결과 메시지가 너무 큽니다" : "Diskiscanner 결과 전송 실패",
                 Message = messageTooLarge
-                    ? $"스캐너가 반환한 메시지 하나가 안전 한도 {MaxWebSocketMessageBytes / 1024 / 1024} MiB를 넘었습니다."
-                    : "Helper가 스캐너 결과를 읽거나 전달할 때 예외가 발생했습니다.",
-                Remedy = "인식한 결과는 웹 페이지에 안전하게 남습니다. 스캐너를 업데이트한 뒤 다시 시도하고, 계속되면 로그를 여세요.",
+                    ? $"Diskiscanner가 반환한 메시지 하나가 안전 한도 {MaxWebSocketMessageBytes / 1024 / 1024} MiB를 넘었습니다."
+                    : "Helper가 Diskiscanner 결과를 읽거나 전달할 때 예외가 발생했습니다.",
+                Remedy = "인식한 결과는 웹 페이지에 안전하게 남습니다. Diskiscanner를 업데이트한 뒤 다시 시도하고, 계속되면 로그를 여세요.",
                 Retryable = true,
                 Actions =
                 {
@@ -1946,7 +1946,7 @@ internal static partial class Program
                     "uac_cancelled",
                     "launch",
                     "관리자 권한 승인을 취소했습니다",
-                    "Windows 관리자 권한 확인을 취소해 스캐너가 시작되지 않았습니다.",
+                    "Windows 관리자 권한 확인을 취소해 Diskiscanner가 시작되지 않았습니다.",
                     "게임이 관리자 권한으로 실행 중이면 관리자 권한으로 다시 시작하고 UAC를 확인하세요.",
                     retryable: true,
                     innerException: ex);
@@ -1956,7 +1956,7 @@ internal static partial class Program
                 throw new HelperFailureException(
                     "child_start_failed",
                     "launch",
-                    "OCR 스캐너를 시작할 수 없습니다",
+                    "OCR Diskiscanner를 시작할 수 없습니다",
                     ex.Message,
                     "‘다시 내려받아 복구’를 선택하세요. 문제가 계속되면 로그를 여세요.",
                     retryable: true,
@@ -2067,8 +2067,8 @@ internal static partial class Program
             throw new HelperFailureException(
                 "child_handshake_timeout",
                 "launch",
-                "스캐너 시작 시간 초과",
-                $"스캐너 프로세스는 시작됐지만 {timeoutSeconds}초 안에 로컬 연결을 마치지 못했습니다: {last?.Message}",
+                "Diskiscanner 시작 시간 초과",
+                $"Diskiscanner 프로세스는 시작됐지만 {timeoutSeconds}초 안에 로컬 연결을 마치지 못했습니다: {last?.Message}",
                 "다시 시도하세요. 문제가 계속되면 로그를 열어 시작 단계 오류를 확인하세요.",
                 retryable: true);
         }
@@ -2220,8 +2220,8 @@ internal static partial class Program
                 return new HelperFailureException(
                     "native_dependency_missing",
                     "launch",
-                    "스캐너 실행 구성 요소가 없습니다",
-                    $"스캐너를 시작할 때 기본 DLL을 찾지 못했습니다(종료 코드 0x{unsignedCode:X8}).",
+                    "Diskiscanner 실행 구성 요소가 없습니다",
+                    $"Diskiscanner를 시작할 때 기본 DLL을 찾지 못했습니다(종료 코드 0x{unsignedCode:X8}).",
                     "‘다시 내려받아 복구’를 선택하세요. VC 실행 구성 요소는 패키지에 포함되어야 합니다.",
                     retryable: true,
                     new Dictionary<string, string> { ["exitCode"] = $"0x{unsignedCode:X8}" });
@@ -2230,8 +2230,8 @@ internal static partial class Program
             return new HelperFailureException(
                 "child_exited",
                 "launch",
-                "스캐너가 시작한 뒤 바로 종료되었습니다",
-                $"스캐너가 연결되기 전에 종료되었습니다. 종료 코드는 0x{unsignedCode:X8}입니다.",
+                "Diskiscanner가 시작한 뒤 바로 종료되었습니다",
+                $"Diskiscanner가 연결되기 전에 종료되었습니다. 종료 코드는 0x{unsignedCode:X8}입니다.",
                 "‘다시 내려받아 복구’를 선택하세요. 문제가 계속되면 로그를 열고 진단 번호를 알려 주세요.",
                 retryable: true,
                 new Dictionary<string, string> { ["exitCode"] = $"0x{unsignedCode:X8}" });
