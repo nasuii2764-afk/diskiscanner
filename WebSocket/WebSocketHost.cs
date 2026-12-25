@@ -887,7 +887,7 @@ public sealed class WebSocketHost : IDisposable
         public int MaxItems { get; set; }
         public string[] Rarities { get; set; } = ["S"];
         public string ResultDelivery { get; set; } = "";
-        public bool StopAtNonLevel15 { get; set; } = false;
+        public bool StopAtNonLevel15 { get; set; } = true;
         public bool OcrShadowDataset { get; set; }
         public bool FastOcrShadow { get; set; }
         public bool FastOcrAssist { get; set; }

@@ -3390,10 +3390,10 @@ public sealed partial class ScanController
                     var capture = batch[i];
                     IReadOnlyList<OcrResult>? lastText = null;
                     Exception lastError = cause;
-                    for (var attempt = 1; attempt <= 5; attempt++)
+                    for (var attempt = 1; attempt <= 2; attempt++)
                     {
                         Interlocked.Increment(ref counters.Retries);
-                        scanLog.WriteEvent("OCR_RETRY_ATTEMPT", $"index={capture.Index}, attempt={attempt}/5");
+                        scanLog.WriteEvent("OCR_RETRY_ATTEMPT", $"index={capture.Index}, attempt={attempt}/2");
                         try
                         {
                             var text = recognizer.Recognize(capture.Image, capture.Rois);
