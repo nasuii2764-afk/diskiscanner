@@ -108,9 +108,12 @@ public sealed class DriveDiscCleaner
         if (!PlausibleName(match.Text) || match.Score < 0.3f)
         {
             // Fallback: try substring matching for partially recognized names.
+            // Prefer longer candidates that contain the OCR text.
             var substringMatch = _wikiData.NameCandidates()
-                .FirstOrDefault(c => c.Contains(textOnly, StringComparison.Ordinal)
-                    || textOnly.Contains(c, StringComparison.Ordinal));
+                .Where(c => c.Contains(textOnly, StringComparison.Ordinal)
+                    || (textOnly.Length >= 3 && textOnly.Contains(c, StringComparison.Ordinal)))
+                .OrderByDescending(c => c.Length)
+                .FirstOrDefault();
             if (substringMatch is not null)
             {
                 match = new MatchResult(substringMatch, 1f);
