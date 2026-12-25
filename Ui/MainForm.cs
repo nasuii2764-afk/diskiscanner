@@ -347,8 +347,13 @@ public sealed class MainForm : Form
 
         try
         {
+            var progress = new Progress<ScanProgress>(p =>
+            {
+                if (!string.IsNullOrWhiteSpace(p.Message))
+                    _statusLabel.Text = p.Message;
+            });
             var result = await Task.Run(
-                async () => await _controller.ScanAsync(options, NoOpScanProgress.Instance, _scanCancellation.Token),
+                async () => await _controller.ScanAsync(options, progress, _scanCancellation.Token),
                 _scanCancellation.Token);
             SetOutputDirectory(result.OutputDirectory);
             _statusLabel.Text = result.Outcome.Message(result.Items.Count, result.Failed);

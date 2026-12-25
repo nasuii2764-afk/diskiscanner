@@ -17,12 +17,24 @@ internal readonly record struct ScanOutcome(string Code, bool TraversalComplete,
 
     public string Message(int items, int failed) => Code switch
     {
-        "scan_cancelled" => $"중지했습니다. {items}개를 저장했습니다.",
-        "traversal_incomplete" => $"창고를 끝까지 훑었는지 확인하지 못했습니다. {items}개를 저장했습니다.",
-        "duplicate_guard" => $"중복으로 읽었는지 확인하지 못했습니다. {items}개를 저장했습니다.",
-        "ocr_incomplete" => $"일부 인식 작업이 끝나지 않았습니다. {items}개를 저장했습니다.",
-        "non_level_15_stop" when TaskComplete => $"최대 레벨이 아닌 디스크를 만나 중지했습니다. {items}개를 저장했습니다.",
-        "item_limit_reached" => $"읽기 한도에 도달했습니다. {items}개를 저장했습니다.",
+        "scan_cancelled" => failed > 0
+            ? $"중지했습니다. {items}개를 저장했고, {failed}개는 인식하지 못했습니다."
+            : $"중지했습니다. {items}개를 저장했습니다.",
+        "traversal_incomplete" => failed > 0
+            ? $"창고를 끝까지 훑었는지 확인하지 못했습니다. {items}개를 저장했고, {failed}개는 인식하지 못했습니다."
+            : $"창고를 끝까지 훑었는지 확인하지 못했습니다. {items}개를 저장했습니다.",
+        "duplicate_guard" => failed > 0
+            ? $"중복으로 읽었는지 확인하지 못했습니다. {items}개를 저장했고, {failed}개는 인식하지 못했습니다."
+            : $"중복으로 읽었는지 확인하지 못했습니다. {items}개를 저장했습니다.",
+        "ocr_incomplete" => failed > 0
+            ? $"일부 인식 작업이 끝나지 않았습니다. {items}개를 저장했고, {failed}개는 인식하지 못했습니다."
+            : $"일부 인식 작업이 끝나지 않았습니다. {items}개를 저장했습니다.",
+        "non_level_15_stop" when TaskComplete => failed > 0
+            ? $"최대 레벨이 아닌 디스크를 만나 중지했습니다. {items}개를 저장했고, {failed}개는 인식하지 못했습니다."
+            : $"최대 레벨이 아닌 디스크를 만나 중지했습니다. {items}개를 저장했습니다.",
+        "item_limit_reached" => failed > 0
+            ? $"읽기 한도에 도달했습니다. {items}개를 저장했고, {failed}개는 인식하지 못했습니다."
+            : $"읽기 한도에 도달했습니다. {items}개를 저장했습니다.",
         _ when failed > 0 => $"{items}개를 저장했고, {failed}개는 인식하지 못했습니다.",
         _ when !TaskComplete => $"스캔이 중단되었습니다. {items}개를 저장했습니다.",
         _ => $"스캔을 마쳤습니다. 모두 {items}개를 내보냈습니다."
