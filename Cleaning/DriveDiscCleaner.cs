@@ -10,9 +10,17 @@ public sealed class DriveDiscCleaner
 
     public DriveDiscExport Clean(int index, string rarity, IReadOnlyList<OcrResult> result)
     {
-        if (result.Count is < 4 or > 12 || result.Count % 2 != 0)
+        // Support both old layout (no slotBadge, even count) and new layout (with slotBadge, odd count).
+        var hasSlotBadge = result.Count % 2 != 0;
+        if (hasSlotBadge)
         {
-            throw new InvalidDataException($"인식한 필드 수가 올바르지 않습니다: {result.Count}.");
+            if (result.Count is < 5 or > 13 || (result.Count - 5) % 2 != 0)
+                throw new InvalidDataException($"인식한 필드 수가 올바르지 않습니다: {result.Count}.");
+        }
+        else
+        {
+            if (result.Count is < 4 or > 12 || result.Count % 2 != 0)
+                throw new InvalidDataException($"인식한 필드 수가 올바르지 않습니다: {result.Count}.");
         }
 
         // Only visible rows are submitted to OCR. Empty fields in these
@@ -22,7 +30,9 @@ public sealed class DriveDiscCleaner
         if (string.IsNullOrWhiteSpace(result[2].Text) || string.IsNullOrWhiteSpace(result[3].Text))
             throw new InvalidDataException("주옵션 인식 결과가 불완전합니다.");
 
-        var (name, slot) = CleanName(result[0].Text);
+        var slotBadgeText = hasSlotBadge ? result[4].Text : "";
+        var subStatStart = hasSlotBadge ? 5 : 4;
+        var (name, slot) = CleanName(result[0].Text, slotBadgeText);
         var export = new DriveDiscExport
         {
             Index = index, Rarity = rarity, Name = name, Slot = slot,
@@ -32,7 +42,7 @@ public sealed class DriveDiscCleaner
         var main = CleanMainStat(result[2].Text, slot);
         export.MainStat[main] = CleanStatValue(result[3].Text, main, rarity, slot, level.Current);
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        for (int i = 4; i < result.Count; i += 2)
+        for (int i = subStatStart; i < result.Count; i += 2)
         {
             var label = result[i].Text;
             var value = result[i + 1].Text;
@@ -90,7 +100,7 @@ public sealed class DriveDiscCleaner
         return null;
     }
 
-    private (string Name, int Slot) CleanName(string name)
+    private (string Name, int Slot) CleanName(string name, string slotBadgeText = "")
     {
         name = name.Normalize(System.Text.NormalizationForm.FormKC).Trim();
         // OCR frequently drops or splits double consonants (ㄲ, ㄸ, ㅃ, ㅆ, ㅉ).
@@ -98,6 +108,14 @@ public sealed class DriveDiscCleaner
         name = NormalizeOcrConfusions(name);
         // A complete trailing slot tag outranks digits picked up inside the name.
         var digits = TrailingSlot(name)?.ToString() ?? string.Concat(name.Where(char.IsDigit));
+        // If no slot number found in name, try the hexagonal badge OCR.
+        if (string.IsNullOrEmpty(digits))
+        {
+            var badgeDigits = new string(slotBadgeText.Where(char.IsDigit).ToArray());
+            if (badgeDigits.Length > 1)
+                throw new InvalidDataException("슬롯 배지에 숫자가 여러 개 있습니다.");
+            digits = badgeDigits;
+        }
         if (digits.Length > 1) throw new InvalidDataException("디스크 슬롯 번호에 숫자가 여러 개 있습니다.");
         var slot = digits.FirstOrDefault(c => c is >= '1' and <= '6');
         var normalized = StringMatcher.NormalizeText(name, lettersAndDigitsOnly: true);

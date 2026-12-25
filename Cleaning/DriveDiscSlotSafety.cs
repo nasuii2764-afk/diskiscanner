@@ -16,6 +16,7 @@ public static class DriveDiscSlotSafety
         if (item.Slot == 0 && TryInferSlot(item, out var inferredSlot))
         {
             item.Slot = inferredSlot;
+            item.SlotInferred = true;
         }
 
         return Validate(item, rules);
@@ -127,6 +128,9 @@ public static class DriveDiscSlotSafety
             "HP" when !percent => 1,
             "공격력" when !percent => 2,
             "방어력" when !percent => 3,
+            "HP" when percent => 4,
+            "공격력" when percent => 4,
+            "방어력" when percent => 4,
             "치명타 확률" or "치명타 피해" or "이상 마스터리" => 4,
             "관통률" or "물리 피해 보너스" or "불 속성 피해 보너스" or "얼음 속성 피해 보너스" or "전기 속성 피해 보너스" or "에테르 피해 보너스" or "바람 속성 피해 보너스" => 5,
             "에너지 자동 회복" or "이상 장악력" or "충격력" => 6,

@@ -13,6 +13,9 @@ public sealed class DriveDiscExport
     [JsonPropertyName("슬롯")]
     public int Slot { get; set; }
 
+    [JsonPropertyName("슬롯추정")]
+    public bool SlotInferred { get; set; }
+
     [JsonPropertyName("등급")]
     public string Rarity { get; set; } = "";
 

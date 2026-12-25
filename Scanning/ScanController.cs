@@ -3354,7 +3354,7 @@ public sealed partial class ScanController
                 OcrWorkResult Clean(int i, IReadOnlyList<OcrResult> text, bool assisted)
                 {
                     var capture = batch[i];
-                    if (text.Count != capture.Rois.Length || text.Count is < 4 or > 12 || text.Count % 2 != 0)
+                    if (text.Count != capture.Rois.Length || text.Count < 4 || text.Count > 13)
                         throw new InvalidDataException("인식 필드 수가 캡처와 일치하지 않습니다.");
                     if (capture.Rarity == "pending")
                         throw new InvalidDataException("아이템 등급을 확인할 수 없습니다.");
