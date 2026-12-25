@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Diskiscanner.Helper;
+using DiskiscannerHelper;
 
 namespace Diskiscanner.RegressionTests;
 
@@ -947,7 +947,7 @@ internal static partial class Program
             var launcher = new FakeCaptureProcessLauncher();
             var port = ReserveTcpPort();
             var captureRoot = Path.Combine(root, "capture-data");
-            using var server = new Diskiscanner.Helper.Program.HelperServer(
+            using var server = new DiskiscannerHelper.Program.HelperServer(
                 launchOrigin: "https://zzzcaculator.top",
                 port: port,
                 captureOptions: new CaptureManagerOptions
@@ -1223,7 +1223,7 @@ internal static partial class Program
 
             // 8. Windows Build < 19041 over WebSocket: capture unsupported, OCR commands still normal.
             var oldWinPort = ReserveTcpPort();
-            using var oldWinServer = new Diskiscanner.Helper.Program.HelperServer(
+            using var oldWinServer = new DiskiscannerHelper.Program.HelperServer(
                 launchOrigin: "https://zzzcaculator.top",
                 port: oldWinPort,
                 captureOptions: new CaptureManagerOptions
@@ -1592,7 +1592,7 @@ internal static partial class Program
                 }
             });
 
-            using (var connectedWs = await Diskiscanner.Helper.Program.ManagedScannerProcess.ConnectScannerSocketWithRetryAsync(
+            using (var connectedWs = await DiskiscannerHelper.Program.ManagedScannerProcess.ConnectScannerSocketWithRetryAsync(
                 new Uri($"ws://127.0.0.1:{delayedPort}/ws/test-token"),
                 () => false,
                 () => 0,

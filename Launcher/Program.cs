@@ -13,7 +13,7 @@ using System.Text.Json.Serialization.Metadata;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-namespace Diskiscanner.Helper;
+namespace DiskiscannerHelper;
 
 internal static partial class Program
 {
@@ -72,7 +72,7 @@ internal static partial class Program
             ShowStartupError(HelperErrors.FromException(warning, "startup"));
         }
 
-        using var mutex = new Mutex(initiallyOwned: true, "Local\\Diskiscanner.Helper", out var ownsMutex);
+        using var mutex = new Mutex(initiallyOwned: true, "Local\\DiskiscannerHelper", out var ownsMutex);
         if (!ownsMutex)
         {
             return 0;

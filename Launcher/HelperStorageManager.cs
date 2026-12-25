@@ -1,4 +1,4 @@
-namespace Diskiscanner.Helper;
+namespace DiskiscannerHelper;
 
 internal sealed class HelperStorageManager
 {

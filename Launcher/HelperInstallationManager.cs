@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Net.Sockets;
 using System.Text.Json;
 
-namespace Diskiscanner.Helper;
+namespace DiskiscannerHelper;
 
 internal static class HelperInstallationManager
 {

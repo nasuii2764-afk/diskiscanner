@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-namespace Diskiscanner.Helper;
+namespace DiskiscannerHelper;
 
 internal sealed class CaptureProcessManager : IDisposable
 {

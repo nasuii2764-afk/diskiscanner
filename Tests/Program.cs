@@ -6,7 +6,7 @@ using System.Net.Sockets;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
-using Diskiscanner.Helper;
+using DiskiscannerHelper;
 using Diskiscanner.Cleaning;
 using Diskiscanner.Core;
 using Diskiscanner.Ocr;
@@ -1071,7 +1071,7 @@ internal static partial class Program
         var compact = Encoding.UTF8.GetByteCount(JsonSerializer.Serialize(
             new { cmd = "scan_complete", data = new { items, completed = items.Length } },
             JsonDefaults.Wire));
-        AssertTrue(compact < Diskiscanner.Helper.Program.MaxWebSocketMessageBytes,
+        AssertTrue(compact < DiskiscannerHelper.Program.MaxWebSocketMessageBytes,
             $"9999-item compact message exceeded the Helper fallback cap: {compact} bytes.");
 
         var streamed = Encoding.UTF8.GetByteCount(JsonSerializer.Serialize(
@@ -1943,7 +1943,7 @@ internal static partial class Program
         var reportedExitCode = 0;
         var terminateCount = 0;
         var stoppedPump = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        await Diskiscanner.Helper.Program.RunScannerSupervisorAsync(
+        await DiskiscannerHelper.Program.RunScannerSupervisorAsync(
             _ => stoppedPump.Task,
             _ => Task.FromResult(unchecked((int)0xC0000005)),
             _ =>
@@ -1970,7 +1970,7 @@ internal static partial class Program
         terminateCount = 0;
         var pumpFaults = 0;
         var transportFailures = 0;
-        await Diskiscanner.Helper.Program.RunScannerSupervisorAsync(
+        await DiskiscannerHelper.Program.RunScannerSupervisorAsync(
             _ => Task.FromException(new WebSocketException("child socket failed")),
             cancellation => Task.Run(async () =>
             {
@@ -2004,7 +2004,7 @@ internal static partial class Program
         using var cancellation = new CancellationTokenSource();
         var expectedShutdown = false;
         exitCount = 0;
-        var canceledSupervisor = Diskiscanner.Helper.Program.RunScannerSupervisorAsync(
+        var canceledSupervisor = DiskiscannerHelper.Program.RunScannerSupervisorAsync(
             token => Task.Delay(Timeout.InfiniteTimeSpan, token),
             token => Task.Run(async () =>
             {
@@ -2030,12 +2030,12 @@ internal static partial class Program
 
     private static Task TestHelperScannerMessageLimitAsync()
     {
-        Diskiscanner.Helper.Program.EnsureScannerMessageSize(0, Diskiscanner.Helper.Program.MaxWebSocketMessageBytes);
-        Diskiscanner.Helper.Program.EnsureScannerMessageSize(Diskiscanner.Helper.Program.MaxWebSocketMessageBytes - 1, 1);
-        AssertThrows<Diskiscanner.Helper.Program.ScannerMessageTooLargeException>(() =>
-            Diskiscanner.Helper.Program.EnsureScannerMessageSize(Diskiscanner.Helper.Program.MaxWebSocketMessageBytes, 1));
-        AssertThrows<Diskiscanner.Helper.Program.ScannerMessageTooLargeException>(() =>
-            Diskiscanner.Helper.Program.EnsureScannerMessageSize(-1, 1));
+        DiskiscannerHelper.Program.EnsureScannerMessageSize(0, DiskiscannerHelper.Program.MaxWebSocketMessageBytes);
+        DiskiscannerHelper.Program.EnsureScannerMessageSize(DiskiscannerHelper.Program.MaxWebSocketMessageBytes - 1, 1);
+        AssertThrows<DiskiscannerHelper.Program.ScannerMessageTooLargeException>(() =>
+            DiskiscannerHelper.Program.EnsureScannerMessageSize(DiskiscannerHelper.Program.MaxWebSocketMessageBytes, 1));
+        AssertThrows<DiskiscannerHelper.Program.ScannerMessageTooLargeException>(() =>
+            DiskiscannerHelper.Program.EnsureScannerMessageSize(-1, 1));
         return Task.CompletedTask;
     }
 
@@ -2089,7 +2089,7 @@ internal static partial class Program
 
     private static Task TestScanActivityTerminalGateAsync()
     {
-        var gate = new Diskiscanner.Helper.Program.ScanActivityGate();
+        var gate = new DiskiscannerHelper.Program.ScanActivityGate();
         AssertTrue(!gate.IsActive);
         gate.Start();
         AssertTrue(gate.IsActive);
@@ -2131,14 +2131,14 @@ internal static partial class Program
 
     private static Task TestHelperProtocolV4Async()
     {
-        AssertEqual("1.4.0", Diskiscanner.Helper.Program.HelperVersion);
-        AssertEqual(5, Diskiscanner.Helper.Program.ProtocolVersion);
-        AssertTrue(Diskiscanner.Helper.Program.DefaultCapabilities.Contains("ocr-scan"));
-        AssertTrue(Diskiscanner.Helper.Program.DefaultCapabilities.Contains("packet-capture"));
-        AssertTrue(Diskiscanner.Helper.Program.IsAllowedOrigin("https://zzzcaculator.top"));
-        AssertTrue(!Diskiscanner.Helper.Program.IsAllowedOrigin("https://evil.example"));
-        AssertTrue(Diskiscanner.Helper.Program.IsCorsReadableOrigin("https://evil.example"));
-        AssertTrue(!Diskiscanner.Helper.Program.IsCorsReadableOrigin("file:///tmp/test"));
+        AssertEqual("1.4.0", DiskiscannerHelper.Program.HelperVersion);
+        AssertEqual(5, DiskiscannerHelper.Program.ProtocolVersion);
+        AssertTrue(DiskiscannerHelper.Program.DefaultCapabilities.Contains("ocr-scan"));
+        AssertTrue(DiskiscannerHelper.Program.DefaultCapabilities.Contains("packet-capture"));
+        AssertTrue(DiskiscannerHelper.Program.IsAllowedOrigin("https://zzzcaculator.top"));
+        AssertTrue(!DiskiscannerHelper.Program.IsAllowedOrigin("https://evil.example"));
+        AssertTrue(DiskiscannerHelper.Program.IsCorsReadableOrigin("https://evil.example"));
+        AssertTrue(!DiskiscannerHelper.Program.IsCorsReadableOrigin("file:///tmp/test"));
         return Task.CompletedTask;
     }
 

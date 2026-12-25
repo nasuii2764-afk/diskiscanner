@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using Diskiscanner.Core;
 using Diskiscanner.Scanning;
-using Helper = Diskiscanner.Helper.Program;
+using Helper = DiskiscannerHelper.Program;
 
 namespace Diskiscanner.RegressionTests;
 

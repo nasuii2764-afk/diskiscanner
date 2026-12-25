@@ -146,7 +146,7 @@ Environment.SetEnvironmentVariable("NO_PROXY", "127.0.0.1,localhost");
 using var http = new HttpListener();
 http.Prefixes.Add(address + "/");
 http.Start();
-var type = Assembly.LoadFrom(args[0]).GetType("Diskiscanner.Helper.Program+HelperServer", true);
+var type = Assembly.LoadFrom(args[0]).GetType("DiskiscannerHelper.Program+HelperServer", true);
 using var server = (IDisposable)Activator.CreateInstance(type, new object[]{ null });
 var dispatch = type.GetMethod("HandleContextAsync", BindingFlags.Instance | BindingFlags.NonPublic)
     ?? throw new MissingMethodException();

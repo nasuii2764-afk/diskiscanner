@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Diskiscanner.Helper;
+namespace DiskiscannerHelper;
 
 internal static class CaptureManifestStatuses
 {

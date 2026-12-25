@@ -2,7 +2,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Security.Cryptography;
 
-namespace Diskiscanner.Helper;
+namespace DiskiscannerHelper;
 
 internal static class HelperSecurity
 {
