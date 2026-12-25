@@ -133,7 +133,7 @@ public sealed class ScanOptions
     public bool BringToFront { get; set; } = true;
     public bool ShowDebugImages { get; set; }
     public bool StopAtNonLevel15 { get; set; } = true;
-    public bool HighSpeedOcr { get; set; } = true;
+    public bool HighSpeedOcr { get; set; } = false;
     public bool OcrShadowDataset { get; set; }
     public bool FastOcrShadow { get; set; }
     public bool FastOcrAssist { get; set; }
@@ -203,7 +203,7 @@ public sealed class ScanRunCommand
     public int MaxItems { get; set; } = 120;
     public bool BringToFront { get; set; } = true;
     public bool StopAtNonLevel15 { get; set; } = true;
-    public bool HighSpeedOcr { get; set; } = true;
+    public bool HighSpeedOcr { get; set; } = false;
     public bool OcrShadowDataset { get; set; }
     public bool FastOcrShadow { get; set; }
     public bool FastOcrAssist { get; set; }

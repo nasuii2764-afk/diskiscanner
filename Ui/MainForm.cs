@@ -296,7 +296,7 @@ public sealed class MainForm : Form
             "보정 페이지 넘김",
             "구버전 3행"
         ]);
-        _traversalModeCombo.SelectedIndex = 0;
+        _traversalModeCombo.SelectedIndex = 1;
         SyncFastModeDefaults();
     }
 
