@@ -33,6 +33,23 @@ public static class DriveDiscSlotSafety
 
         if (item.Slot < 1 || item.Slot > 6)
         {
+            // Slot number was not recognized by OCR. Accept the item if the
+            // main stat value is valid for the level, skipping slot-specific checks.
+            var (ms, mv) = MainStat(item);
+            if (string.IsNullOrWhiteSpace(ms))
+            {
+                issues.Add(new DriveDiscSlotSafetyIssue(SlotOutOfRange, $"슬롯 번호가 범위를 벗어났습니다: {item.Slot}."));
+                return issues;
+            }
+            // Check if the main stat value matches the level in any slot.
+            var k = IsPercentValue(mv) ? ms + "%" : ms;
+            if (rules.MainStatValues.TryGetValue(item.Rarity, out var vals) && vals.TryGetValue(k, out var rng)
+                && item.Level >= 0 && item.Level < rng.All.Length
+                && rng.All[item.Level] == ValueText(mv).Replace(',', '.'))
+            {
+                // Value is valid for the level; accept without slot verification.
+                return issues;
+            }
             issues.Add(new DriveDiscSlotSafetyIssue(SlotOutOfRange, $"슬롯 번호가 범위를 벗어났습니다: {item.Slot}."));
             return issues;
         }

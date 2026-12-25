@@ -75,12 +75,27 @@ public sealed class DriveDiscCleaner
         return export;
     }
 
-    private static char? TrailingSlot(string name) =>
-        name is [.., '[', >= '1' and <= '6', ']'] ? name[^2] : null;
+    private static char? TrailingSlot(string name)
+    {
+        // OCR may drop the closing bracket or the digit. Handle partial
+        // recognition: "name[3", "name[3]", "name [3" are all accepted.
+        var trimmed = name.TrimEnd();
+        // Full pattern: [..., '[', digit, ']'
+        if (trimmed is [.., '[', >= '1' and <= '6', ']'])
+            return trimmed[^2];
+        // Partial: trailing '[' followed by a digit without closing bracket
+        if (trimmed.Length >= 2 && trimmed[^2] == '[' && trimmed[^1] is >= '1' and <= '6')
+            return trimmed[^1];
+        // Partial: trailing '[' only — digit was lost; leave slot to inference
+        return null;
+    }
 
     private (string Name, int Slot) CleanName(string name)
     {
         name = name.Normalize(System.Text.NormalizationForm.FormKC).Trim();
+        // OCR frequently drops or splits double consonants (ㄲ, ㄸ, ㅃ, ㅆ, ㅉ).
+        // Normalize common confusions before matching.
+        name = NormalizeOcrConfusions(name);
         // A complete trailing slot tag outranks digits picked up inside the name.
         var digits = TrailingSlot(name)?.ToString() ?? string.Concat(name.Where(char.IsDigit));
         if (digits.Length > 1) throw new InvalidDataException("디스크 슬롯 번호에 숫자가 여러 개 있습니다.");
@@ -90,12 +105,57 @@ public sealed class DriveDiscCleaner
         if (!textOnly.Any(c => c is >= '가' and <= '힣'))
             throw new InvalidDataException("디스크 세트 이름을 인식하지 못했습니다.");
         var match = StringMatcher.BestMatch(_wikiData.NameCandidates(), textOnly);
-        if (!PlausibleName(match.Text)) throw new InvalidDataException("디스크 세트 이름을 인식하지 못했습니다.");
+        if (!PlausibleName(match.Text) || match.Score < 0.3f)
+        {
+            // Fallback: try substring matching for partially recognized names.
+            var substringMatch = _wikiData.NameCandidates()
+                .FirstOrDefault(c => c.Contains(textOnly, StringComparison.Ordinal)
+                    || textOnly.Contains(c, StringComparison.Ordinal));
+            if (substringMatch is not null)
+            {
+                match = new MatchResult(substringMatch, 1f);
+            }
+            else
+            {
+                throw new InvalidDataException("디스크 세트 이름을 인식하지 못했습니다.");
+            }
+        }
         return (match.Text, slot == default ? 0 : slot - '0');
     }
 
     internal static bool PlausibleName(string? name) => !string.IsNullOrWhiteSpace(name)
         && (name.Length < 4 || name.Any(c => c != name[0]));
+
+    private static string NormalizeOcrConfusions(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return text;
+        // Collapse doubled single consonants that OCR produces instead of
+        // the double consonant (e.g. "ㄱㄱ" -> "ㄲ").
+        var sb = new System.Text.StringBuilder(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (i + 1 < text.Length && text[i] == text[i + 1])
+            {
+                var doubled = text[i] switch
+                {
+                    '\u3131' => '\u3132', // ㄱㄱ -> ㄲ
+                    '\u3137' => '\u3138', // ㄷㄷ -> ㄸ
+                    '\u3142' => '\u3143', // ㅂㅂ -> ㅃ
+                    '\u3145' => '\u3146', // ㅅㅅ -> ㅆ
+                    '\u314A' => '\u314B', // ㅈㅈ -> ㅉ
+                    _ => '\0'
+                };
+                if (doubled != '\0')
+                {
+                    sb.Append(doubled);
+                    i++;
+                    continue;
+                }
+            }
+            sb.Append(text[i]);
+        }
+        return sb.ToString();
+    }
 
     // A stop item does not need readable substats or a readable name. Only
     // veto the stop for a known main stat with a legible, contradictory value.
