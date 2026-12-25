@@ -15,7 +15,6 @@ public sealed class MainForm : Form
     private readonly ComboBox _traversalModeCombo = new();
     private readonly TextBox _processBox = new();
     private readonly NumericUpDown _maxItems = new();
-    private readonly CheckBox _onlyLevel15 = new();
     private readonly CheckBox _bringToFront = new();
     private readonly CheckBox _showDebugImages = new();
     private readonly CheckBox _highSpeedOcr = new();
@@ -107,10 +106,6 @@ public sealed class MainForm : Form
             Margin = new Padding(0, 0, 0, 2)
         };
         basic.Controls.Add(rarityLabel);
-
-        _onlyLevel15.Text = "레벨 15 디스크만 읽기";
-        _onlyLevel15.AutoSize = true;
-        basic.Controls.Add(_onlyLevel15);
 
         _bringToFront.Text = "게임 창을 앞으로 가져오기";
         _bringToFront.AutoSize = true;
@@ -263,7 +258,6 @@ public sealed class MainForm : Form
 
         _processBox.Text = defaults.ProcessName;
         _maxItems.Value = defaults.MaxItems;
-        _onlyLevel15.Checked = defaults.StopAtNonLevel15;
         _bringToFront.Checked = defaults.BringToFront;
         _highSpeedOcr.Checked = defaults.HighSpeedOcr;
         _showDebugImages.Checked = defaults.ShowDebugImages;
@@ -404,7 +398,7 @@ public sealed class MainForm : Form
             MaxItems = (int)_maxItems.Value,
             BringToFront = _bringToFront.Checked,
             ShowDebugImages = _showDebugImages.Checked,
-            StopAtNonLevel15 = _onlyLevel15.Checked,
+            StopAtNonLevel15 = false,
             HighSpeedOcr = _highSpeedOcr.Checked,
             OcrShadowDataset = _ocrShadowDataset.Checked,
             FastOcrShadow = _fastOcrShadow.Checked,

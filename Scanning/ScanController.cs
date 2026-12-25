@@ -3388,70 +3388,84 @@ public sealed partial class ScanController
                 OcrWorkResult Retry(int i, Exception cause)
                 {
                     var capture = batch[i];
-                    Interlocked.Increment(ref counters.Retries);
-                    scanLog.WriteEvent("OCR_SINGLE_RETRY", $"index={capture.Index}, batchSize={batch.Count}, error={cause.GetType().Name}");
-                    IReadOnlyList<OcrResult>? text = null;
-                    try
+                    IReadOnlyList<OcrResult>? lastText = null;
+                    Exception lastError = cause;
+                    for (var attempt = 1; attempt <= 5; attempt++)
                     {
-                        // Retry the saved image with every field, without templates or another game click.
-                        text = recognizer.Recognize(capture.Image, capture.Rois);
-                        var result = Clean(i, text, false);
-                        Interlocked.Increment(ref counters.Recovered);
-                        scanLog.WriteEvent("OCR_SINGLE_RECOVERED", $"index={capture.Index}, source=full_panel");
-                        return result;
-                    }
-                    catch (Exception error) when (IsolatedOcr.Recoverable(error))
-                    {
-                        if (text is not null && capture.Rarity != "pending" && (error is InvalidDataException || normalizedRetryEnabled || NeedsNormalizedOcrRetry(text)))
-                        {
-                            try
-                            {
-                                using var image = VisualProbeEvaluator.NormalizeLuminance(capture.Image);
-                                var result = Clean(i, recognizer.Recognize(image, capture.Rois), false);
-                                Interlocked.Increment(ref counters.Recovered);
-                                scanLog.WriteEvent("OCR_SINGLE_RECOVERED", $"index={capture.Index}, source=normalized_panel");
-                                return result;
-                            }
-                            catch (Exception normalized) when (IsolatedOcr.Recoverable(normalized))
-                            {
-                                scanLog.WriteEvent("OCR_LUMINANCE_RETRY_REJECTED", $"index={capture.Index}, error={normalized.GetType().Name}");
-                            }
-                        }
-                        if (error is Microsoft.ML.OnnxRuntime.OnnxRuntimeException)
-                        {
-                            // A broken inference session is distinct from an unreadable item.
-                            recognizer = engine.Rebuild();
-                            scanLog.WriteEvent("OCR_ENGINE_RESTART", $"worker={workerId}, index={capture.Index}");
-                            try
-                            {
-                                var result = Clean(i, recognizer.Recognize(capture.Image, capture.Rois), false);
-                                Interlocked.Increment(ref counters.Recovered);
-                                return result;
-                            }
-                            catch (Microsoft.ML.OnnxRuntime.OnnxRuntimeException ex)
-                            {
-                                throw new InvalidOperationException("다시 초기화한 뒤에도 인식 엔진을 쓸 수 없습니다.", ex);
-                            }
-                            catch (Exception ex) when (IsolatedOcr.Recoverable(ex))
-                            {
-                                scanLog.WriteEvent("OCR_RESTART_ITEM_ERROR", $"index={capture.Index}, error={ex.GetType().Name}");
-                            }
-                        }
-                        byte[]? imageBytes = null;
+                        Interlocked.Increment(ref counters.Retries);
+                        scanLog.WriteEvent("OCR_RETRY_ATTEMPT", $"index={capture.Index}, attempt={attempt}/5");
                         try
                         {
-                            using var encoded = new MemoryStream();
-                            capture.Image.Save(encoded, System.Drawing.Imaging.ImageFormat.Png);
-                            imageBytes = encoded.ToArray();
+                            var text = recognizer.Recognize(capture.Image, capture.Rois);
+                            lastText = text;
+                            var result = Clean(i, text, false);
+                            Interlocked.Increment(ref counters.Recovered);
+                            scanLog.WriteEvent("OCR_SINGLE_RECOVERED", $"index={capture.Index}, source=full_panel, attempt={attempt}");
+                            return result;
+                        }
+                        catch (Exception error) when (IsolatedOcr.Recoverable(error))
+                        {
+                            lastError = error;
+                            scanLog.WriteEvent("OCR_RETRY_ATTEMPT_FAILED", $"index={capture.Index}, attempt={attempt}, error={error.GetType().Name}");
+                            if (error is Microsoft.ML.OnnxRuntime.OnnxRuntimeException)
+                            {
+                                recognizer = engine.Rebuild();
+                                scanLog.WriteEvent("OCR_ENGINE_RESTART", $"worker={workerId}, index={capture.Index}");
+                            }
+                        }
+                    }
+
+                    if (lastText is not null && capture.Rarity != "pending"
+                        && (lastError is InvalidDataException || normalizedRetryEnabled || NeedsNormalizedOcrRetry(lastText)))
+                    {
+                        try
+                        {
+                            using var image = VisualProbeEvaluator.NormalizeLuminance(capture.Image);
+                            var result = Clean(i, recognizer.Recognize(image, capture.Rois), false);
+                            Interlocked.Increment(ref counters.Recovered);
+                            scanLog.WriteEvent("OCR_SINGLE_RECOVERED", $"index={capture.Index}, source=normalized_panel");
+                            return result;
+                        }
+                        catch (Exception normalized) when (IsolatedOcr.Recoverable(normalized))
+                        {
+                            scanLog.WriteEvent("OCR_LUMINANCE_RETRY_REJECTED", $"index={capture.Index}, error={normalized.GetType().Name}");
+                            lastError = normalized;
+                        }
+                    }
+
+                    if (lastError is Microsoft.ML.OnnxRuntime.OnnxRuntimeException)
+                    {
+                        try
+                        {
+                            var result = Clean(i, recognizer.Recognize(capture.Image, capture.Rois), false);
+                            Interlocked.Increment(ref counters.Recovered);
+                            return result;
+                        }
+                        catch (Microsoft.ML.OnnxRuntime.OnnxRuntimeException ex)
+                        {
+                            throw new InvalidOperationException("다시 초기화한 뒤에도 인식 엔진을 쓸 수 없습니다.", ex);
                         }
                         catch (Exception ex) when (IsolatedOcr.Recoverable(ex))
                         {
-                            scanLog.WriteEvent("OCR_DIAGNOSTICS_ERROR", $"index={capture.Index}, error={ex.GetType().Name}");
+                            scanLog.WriteEvent("OCR_RESTART_ITEM_ERROR", $"index={capture.Index}, error={ex.GetType().Name}");
+                            lastError = ex;
                         }
-                        return OcrWorkResult.Failure(capture.Index, capture.TargetVerificationKind,
-                            text is null ? BuildBatchErrorDetail(capture, error) : BuildErrorDetail(capture, text, error),
-                            error.Message, capture.Position) with { FailureImage = imageBytes };
                     }
+
+                    byte[]? imageBytes = null;
+                    try
+                    {
+                        using var encoded = new MemoryStream();
+                        capture.Image.Save(encoded, System.Drawing.Imaging.ImageFormat.Png);
+                        imageBytes = encoded.ToArray();
+                    }
+                    catch (Exception ex) when (IsolatedOcr.Recoverable(ex))
+                    {
+                        scanLog.WriteEvent("OCR_DIAGNOSTICS_ERROR", $"index={capture.Index}, error={ex.GetType().Name}");
+                    }
+                    return OcrWorkResult.Failure(capture.Index, capture.TargetVerificationKind,
+                        lastText is null ? BuildBatchErrorDetail(capture, lastError) : BuildErrorDetail(capture, lastText, lastError),
+                        lastError.Message, capture.Position) with { FailureImage = imageBytes };
                 }
 
                 // A missing sequence number must fault the worker and release
