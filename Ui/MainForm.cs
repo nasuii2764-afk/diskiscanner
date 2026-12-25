@@ -46,6 +46,7 @@ public sealed class MainForm : Form
     private string? _lastOutputDirectory;
     private GroupBox? _advancedGroup;
     private bool _advancedExpanded;
+    private bool _startPromptOpen;
 
     public MainForm()
     {
@@ -324,6 +325,40 @@ public sealed class MainForm : Form
         {
             MessageBox.Show("등급을 하나 이상 선택하세요.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
+        }
+
+        if (_startPromptOpen || _scanCancellation is not null)
+        {
+            return;
+        }
+
+        _startPromptOpen = true;
+        try
+        {
+            var confirmation = MessageBox.Show(
+                this,
+                "마우스에서 손을 떼주세요.\n\n스캔을 시작하면 게임 창을 클릭하고 마우스 휠을 움직입니다.\n스캔이 끝날 때까지 마우스와 키보드를 조작하지 마세요.\n\n확인을 누르면 3초 후에 스캔을 시작합니다.",
+                "스캔 시작",
+                MessageBoxButtons.OKCancel,
+                MessageBoxIcon.Information,
+                MessageBoxDefaultButton.Button1);
+            if (confirmation != DialogResult.OK)
+            {
+                _statusLabel.Text = "준비됨";
+                return;
+            }
+
+            _startButton.Enabled = false;
+            for (var seconds = 3; seconds > 0; seconds--)
+            {
+                _statusLabel.Text = $"마우스에서 손을 떼주세요. {seconds}초 후 스캔을 시작합니다.";
+                await Task.Delay(1000);
+            }
+        }
+        finally
+        {
+            _startPromptOpen = false;
+            _startButton.Enabled = _scanCancellation is null;
         }
 
         SetOutputDirectory(null);
