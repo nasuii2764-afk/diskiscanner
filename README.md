@@ -448,3 +448,4 @@ dotnet Tests\bin\Release\net8.0-windows\Diskiscanner.RegressionTests.dll
 
 추가 개발 문서는 [docs](docs/README.md)에 있습니다. 과거 설계와 검증 문서도 한국어로 정리되어 있으며,
 앱 UI와 런타임 동작은 한국어 전용입니다.
+
