@@ -399,7 +399,7 @@ public sealed partial class ScanController
                 {
                     try
                     {
-                        ConsumeOcrResults(ocrResults, results, counters, outputDir, progress, scanLog, duplicateGuard, options, linked, _wikiData.StatRules);
+                        ConsumeOcrResults(ocrResults, results, counters, outputDir, progress, scanLog, duplicateGuard, options, linked);
                     }
                     catch
                     {
