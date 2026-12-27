@@ -68,6 +68,13 @@ public sealed partial class ScanController
         public string? StopReason;
     }
 
+    internal sealed class SlotInferenceGroup
+    {
+        public string? Name;
+        public List<OcrWorkResult> Items { get; } = new();
+        public void Clear() { Name = null; Items.Clear(); }
+    }
+
     internal static void ConsumeOcrResults(
         BlockingCollection<OcrWorkResult> ocrResults,
         ConcurrentBag<DriveDiscExport> results,
@@ -77,15 +84,18 @@ public sealed partial class ScanController
         ScanLog scanLog,
         DuplicateGuard duplicateGuard,
         ScanOptions options,
-        CancellationTokenSource linked)
+        CancellationTokenSource linked,
+        StatRules? slotRules = null)
     {
         using var checkpoint = new ScanCheckpoint(outputDir, scanLog.WriteEvent);
         var pending = new SortedDictionary<int, OcrWorkResult>();
         var nextIndex = 1;
+        var group = new SlotInferenceGroup();
         foreach (var result in ocrResults.GetConsumingEnumerable())
         {
             if (counters.StopOcr)
             {
+                group.Clear();
                 continue;
             }
 
@@ -96,11 +106,11 @@ public sealed partial class ScanController
                 continue;
             }
             var previous = nextIndex;
-            nextIndex = FlushOcrResults(pending, nextIndex, allowGaps: false, checkpoint, results, counters, outputDir, progress, scanLog, duplicateGuard, options, linked);
+            nextIndex = FlushOcrResults(pending, nextIndex, allowGaps: false, checkpoint, results, counters, outputDir, progress, scanLog, duplicateGuard, options, linked, group, slotRules);
             if (nextIndex > previous) counters.Outstanding?.Release(nextIndex - previous);
         }
 
-        nextIndex = FlushOcrResults(pending, nextIndex, allowGaps: true, checkpoint, results, counters, outputDir, progress, scanLog, duplicateGuard, options, linked);
+        nextIndex = FlushOcrResults(pending, nextIndex, allowGaps: true, checkpoint, results, counters, outputDir, progress, scanLog, duplicateGuard, options, linked, group, slotRules);
         if (!counters.StopOcr && nextIndex <= counters.Queued)
             RecordMissing(nextIndex, counters.Queued, counters, scanLog);
         checkpoint.Snapshot(results);
@@ -111,6 +121,145 @@ public sealed partial class ScanController
         counters.Missing += through - from + 1;
         Interlocked.CompareExchange(ref counters.StopReason, "ocr_incomplete", null);
         log.WriteEvent("OCR_RESULT_MISSING", $"from={from}, through={through}");
+    }
+
+    private static void FinalizeSlotGroup(
+        SlotInferenceGroup group,
+        StatRules? slotRules,
+        ScanCheckpoint checkpoint,
+        ConcurrentBag<DriveDiscExport> results,
+        Counters counters,
+        string outputDir,
+        IProgress<ScanProgress> progress,
+        ScanLog scanLog)
+    {
+        if (group.Items.Count == 0)
+        {
+            group.Clear();
+            return;
+        }
+
+        if (slotRules is not null)
+        {
+            try
+            {
+                InferSlotSequence(group, slotRules, scanLog);
+            }
+            catch (Exception ex)
+            {
+                scanLog.WriteEvent("SLOT_SEQUENCE_ERROR", $"error={ex.GetType().Name}");
+            }
+        }
+
+        foreach (var result in group.Items)
+        {
+            if (result.Export is null) continue;
+            results.Add(result.Export);
+            checkpoint.Commit(result.Export, results);
+            Interlocked.Increment(ref counters.Completed);
+            var message = result.Export.Index % 25 == 0
+                ? $"인식 #{result.Export.Index}: {result.Export.Name} {result.Export.Rarity} {result.Export.Level}/{result.Export.MaxLevel}"
+                : "";
+            Report(progress, counters, message, result.Export);
+        }
+
+        group.Clear();
+    }
+
+    private static void InferSlotSequence(SlotInferenceGroup group, StatRules rules, ScanLog scanLog)
+    {
+        var items = group.Items.Select(r => r.Export!).Where(e => e is not null).ToList();
+        if (items.Count == 0) return;
+
+        var n = items.Count;
+        var fixedAnchor = new bool[n];
+        var candidates = new HashSet<int>[n];
+        for (var i = 0; i < n; i++)
+        {
+            var item = items[i];
+            fixedAnchor[i] = !item.SlotInferred && item.Slot >= 1 && item.Slot <= 6;
+            candidates[i] = fixedAnchor[i]
+                ? new HashSet<int> { item.Slot }
+                : new HashSet<int>(DriveDiscSlotSafety.SlotCandidates(item, rules));
+            if (!fixedAnchor[i] && candidates[i].Count == 0)
+            {
+                // No candidate info: leave the item untouched.
+                candidates[i] = new HashSet<int>();
+            }
+        }
+
+        var L = new int[n];
+        var U = new int[n];
+        for (var i = 0; i < n; i++) { L[i] = 1; U[i] = 6; }
+
+        bool changed = true;
+        int guard = 0;
+        while (changed && guard < 10)
+        {
+            changed = false;
+            guard++;
+
+            int Lprev = 1;
+            for (var i = 0; i < n; i++)
+            {
+                int minD = candidates[i].Count > 0 ? candidates[i].Min() : Lprev;
+                int newL = Math.Max(minD, Lprev);
+                if (L[i] != newL) { L[i] = newL; changed = true; }
+                Lprev = L[i];
+            }
+
+            int Unext = 6;
+            for (var i = n - 1; i >= 0; i--)
+            {
+                int maxD = candidates[i].Count > 0 ? candidates[i].Max() : Unext;
+                int newU = Math.Min(maxD, Unext);
+                if (U[i] != newU) { U[i] = newU; changed = true; }
+                Unext = U[i];
+            }
+
+            for (var i = 0; i < n; i++)
+            {
+                int lo = i > 0 ? L[i - 1] : 1;
+                int hi = i < n - 1 ? U[i + 1] : 6;
+                var newSet = candidates[i].Where(x => x >= lo && x <= hi).ToHashSet();
+                if (!newSet.SetEquals(candidates[i]))
+                {
+                    candidates[i] = newSet;
+                    changed = true;
+                }
+            }
+        }
+
+        // Conflict: any empty candidate set. Keep segment unchanged.
+        if (candidates.Any(c => c.Count == 0))
+        {
+            scanLog.WriteEvent("SLOT_SEQUENCE_CONFLICT", $"group={group.Name ?? ""}, count={n}");
+            return;
+        }
+
+        for (var i = 0; i < n; i++)
+        {
+            if (fixedAnchor[i]) continue;
+            var item = items[i];
+            var cands = candidates[i];
+            int slot;
+            if (cands.Count == 1)
+            {
+                slot = cands.First();
+            }
+            else
+            {
+                int existing = item.Slot;
+                if (existing >= 1 && cands.Contains(existing))
+                    slot = existing;
+                else
+                    slot = cands.Min();
+            }
+            item.Slot = slot;
+            item.SlotInferred = true;
+        }
+
+        scanLog.WriteEvent("SLOT_SEQUENCE_INFER", $"group={group.Name ?? ""}, count={n}");
     }
 
     private static int FlushOcrResults(
@@ -125,11 +274,14 @@ public sealed partial class ScanController
         ScanLog scanLog,
         DuplicateGuard duplicateGuard,
         ScanOptions options,
-        CancellationTokenSource linked)
+        CancellationTokenSource linked,
+        SlotInferenceGroup group,
+        StatRules? slotRules = null)
     {
         if (counters.StopOcr)
         {
             pending.Clear();
+            group.Clear();
             return nextIndex;
         }
 
@@ -155,6 +307,7 @@ public sealed partial class ScanController
                 stopLevel = new DriveDiscLevel(trigger.Level, trigger.MaxLevel);
             if (stopLevel is { } level)
             {
+                FinalizeSlotGroup(group, slotRules, checkpoint, results, counters, outputDir, progress, scanLog);
                 // Boundary evidence is not an exported item. It must still be
                 // a real switch to a new position before it can stop the scan.
                 if ((result.StopOrdinal is int expected
@@ -189,6 +342,7 @@ public sealed partial class ScanController
                 counters.ConsecutiveErrors = 0;
                 if (!duplicateGuard.Observe(result.Export, result.TargetVerificationKind, out var duplicateReason, result.Position))
                 {
+                    FinalizeSlotGroup(group, slotRules, checkpoint, results, counters, outputDir, progress, scanLog);
                     Interlocked.CompareExchange(ref counters.StopAfterIndex, result.Index, 0);
                     Interlocked.CompareExchange(ref counters.StopReason, "duplicate_guard", null);
                     scanLog.Write($"Duplicate guard canceled scan at #{result.Index}: {duplicateReason}");
@@ -203,16 +357,21 @@ public sealed partial class ScanController
                 if (result.Position is { } position)
                     scanLog.WriteEvent("ITEM_POSITION_VERIFIED", $"index={result.Index}, logicalRow={position.Row}, column={position.Column}, kind={result.TargetVerificationKind}");
 
-                results.Add(result.Export);
-                checkpoint.Commit(result.Export, results);
-                Interlocked.Increment(ref counters.Completed);
-                var message = result.Export.Index % 25 == 0
-                    ? $"인식 #{result.Export.Index}: {result.Export.Name} {result.Export.Rarity} {result.Export.Level}/{result.Export.MaxLevel}"
-                    : "";
-                Report(progress, counters, message, result.Export);
+                // Buffer into the current same-name group; commit is deferred
+                // until the group boundary so slot inference can use neighbors.
+                if (group.Name is not null && !string.Equals(group.Name, result.Export.Name, StringComparison.Ordinal))
+                {
+                    FinalizeSlotGroup(group, slotRules, checkpoint, results, counters, outputDir, progress, scanLog);
+                }
+                if (group.Items.Count == 0)
+                {
+                    group.Name = result.Export.Name;
+                }
+                group.Items.Add(result);
             }
             else
             {
+                FinalizeSlotGroup(group, slotRules, checkpoint, results, counters, outputDir, progress, scanLog);
                 if (!duplicateGuard.ObserveFailure(result.Index, result.TargetVerificationKind, result.Position))
                 {
                     Interlocked.CompareExchange(ref counters.StopReason, "duplicate_guard", null);
@@ -247,6 +406,12 @@ public sealed partial class ScanController
                 scanLog.Write($"OCR item failed #{result.Index}: {result.ErrorMessage}");
                 Report(progress, counters, $"{result.Index}번 항목을 인식하지 못해 건너뛰고 스캔을 계속합니다.");
             }
+        }
+
+        // Final drain: commit any buffered group.
+        if (allowGaps)
+        {
+            FinalizeSlotGroup(group, slotRules, checkpoint, results, counters, outputDir, progress, scanLog);
         }
 
         return nextIndex;

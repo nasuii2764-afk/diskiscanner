@@ -13,7 +13,7 @@ public static class DriveDiscSlotSafety
 
     public static IReadOnlyList<DriveDiscSlotSafetyIssue> ValidateAndRepair(DriveDiscExport item, StatRules rules)
     {
-        if (item.Slot == 0 && TryInferSlot(item, out var inferredSlot))
+        if (item.Slot == 0 && TryInferSlot(item, rules, out var inferredSlot))
         {
             item.Slot = inferredSlot;
             item.SlotInferred = true;
@@ -113,31 +113,53 @@ public static class DriveDiscSlotSafety
         }
     }
 
-    private static bool TryInferSlot(DriveDiscExport item, out int slot)
+    public static IReadOnlySet<int> SlotCandidates(DriveDiscExport item, StatRules rules)
     {
-        slot = 0;
+        var result = new HashSet<int>();
         var (mainStat, mainValue) = MainStat(item);
         if (string.IsNullOrWhiteSpace(mainStat))
+        {
+            return result;
+        }
+
+        var percent = IsPercentValue(mainValue);
+        for (var slot = 1; slot <= 6; slot++)
+        {
+            if (!rules.SlotMainStats.TryGetValue(slot.ToString(CultureInfo.InvariantCulture), out var allowed)
+                || !allowed.Contains(mainStat, StringComparer.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (slot <= 3)
+            {
+                if (percent) continue;
+                if (slot == 1 && mainStat != "HP") continue;
+                if (slot == 2 && mainStat != "공격력") continue;
+                if (slot == 3 && mainStat != "방어력") continue;
+            }
+            else if ((mainStat is "HP" or "공격력" or "방어력") && !percent)
+            {
+                continue;
+            }
+
+            result.Add(slot);
+        }
+
+        return result;
+    }
+
+    private static bool TryInferSlot(DriveDiscExport item, StatRules rules, out int slot)
+    {
+        slot = 0;
+        var candidates = SlotCandidates(item, rules);
+        if (candidates.Count != 1)
         {
             return false;
         }
 
-        var percent = IsPercentValue(mainValue);
-        slot = mainStat switch
-        {
-            "HP" when !percent => 1,
-            "공격력" when !percent => 2,
-            "방어력" when !percent => 3,
-            "HP" when percent => 4,
-            "공격력" when percent => 4,
-            "방어력" when percent => 4,
-            "치명타 확률" or "치명타 피해" or "이상 마스터리" => 4,
-            "관통률" or "물리 피해 보너스" or "불 속성 피해 보너스" or "얼음 속성 피해 보너스" or "전기 속성 피해 보너스" or "에테르 피해 보너스" or "바람 속성 피해 보너스" => 5,
-            "에너지 자동 회복" or "이상 장악력" or "충격력" => 6,
-            _ => 0
-        };
-
-        return slot is >= 1 and <= 6;
+        slot = candidates.First();
+        return true;
     }
 
     private static (string Stat, object? Value) MainStat(DriveDiscExport item)
