@@ -199,29 +199,29 @@ public sealed partial class ScanController
             changed = false;
             guard++;
 
-            int Lprev = 1;
+            int Lprev = 0;
             for (var i = 0; i < n; i++)
             {
-                int minD = candidates[i].Count > 0 ? candidates[i].Min() : Lprev;
-                int newL = Math.Max(minD, Lprev);
+                int minD = candidates[i].Count > 0 ? candidates[i].Min() : Lprev + 1;
+                int newL = Math.Max(minD, Lprev + 1);
                 if (L[i] != newL) { L[i] = newL; changed = true; }
                 Lprev = L[i];
             }
 
-            int Unext = 6;
+            int Unext = 7;
             for (var i = n - 1; i >= 0; i--)
             {
-                int maxD = candidates[i].Count > 0 ? candidates[i].Max() : Unext;
-                int newU = Math.Min(maxD, Unext);
+                int maxD = candidates[i].Count > 0 ? candidates[i].Max() : Unext - 1;
+                int newU = Math.Min(maxD, Unext - 1);
                 if (U[i] != newU) { U[i] = newU; changed = true; }
                 Unext = U[i];
             }
 
             for (var i = 0; i < n; i++)
             {
-                int lo = i > 0 ? L[i - 1] : 1;
-                int hi = i < n - 1 ? U[i + 1] : 6;
-                var newSet = candidates[i].Where(x => x >= lo && x <= hi).ToHashSet();
+                int lo = i > 0 ? L[i - 1] + 1 : 1;
+                int hi = i < n - 1 ? U[i + 1] - 1 : 6;
+                var newSet = candidates[i].Where(x => x >= L[i] && x <= U[i] && x >= lo && x <= hi).ToHashSet();
                 if (!newSet.SetEquals(candidates[i]))
                 {
                     candidates[i] = newSet;
@@ -237,26 +237,76 @@ public sealed partial class ScanController
             return;
         }
 
+        // Feasibility check: a strictly increasing assignment must exist.
+        var usedSlots = new bool[7];
         for (var i = 0; i < n; i++)
         {
-            if (fixedAnchor[i]) continue;
+            if (fixedAnchor[i] && items[i].Slot >= 1 && items[i].Slot <= 6)
+            {
+                if (usedSlots[items[i].Slot])
+                {
+                    scanLog.WriteEvent("SLOT_SEQUENCE_CONFLICT", $"group={group.Name ?? ""}, count={n}");
+                    return;
+                }
+                usedSlots[items[i].Slot] = true;
+            }
+        }
+        Func<int, int, bool> dfs = null!;
+        dfs = (i, prev) =>
+        {
+            if (i == n) return true;
+            if (fixedAnchor[i]) return dfs(i + 1, items[i].Slot);
+            foreach (var slot in candidates[i].OrderBy(x => x))
+            {
+                if (slot <= prev || usedSlots[slot]) continue;
+                usedSlots[slot] = true;
+                if (dfs(i + 1, slot)) return true;
+                usedSlots[slot] = false;
+            }
+            return false;
+        };
+        if (!dfs(0, 0))
+        {
+            scanLog.WriteEvent("SLOT_SEQUENCE_CONFLICT", $"group={group.Name ?? ""}, count={n}");
+            return;
+        }
+
+        int prevSlot = 0;
+        for (var i = 0; i < n; i++)
+        {
+            if (fixedAnchor[i])
+            {
+                prevSlot = items[i].Slot;
+                continue;
+            }
             var item = items[i];
-            var cands = candidates[i];
+            var cands = candidates[i].OrderBy(x => x).ToList();
             int slot;
             if (cands.Count == 1)
             {
-                slot = cands.First();
+                slot = cands[0];
             }
             else
             {
                 int existing = item.Slot;
-                if (existing >= 1 && cands.Contains(existing))
+                if (existing >= 1 && cands.Contains(existing) && existing > prevSlot)
+                {
                     slot = existing;
+                }
                 else
-                    slot = cands.Min();
+                {
+                    slot = cands.FirstOrDefault(x => x > prevSlot);
+                    if (slot == 0) slot = cands.Min();
+                }
+            }
+            if (slot <= prevSlot)
+            {
+                var fallback = cands.FirstOrDefault(x => x > prevSlot);
+                if (fallback != 0) slot = fallback;
             }
             item.Slot = slot;
             item.SlotInferred = true;
+            prevSlot = slot;
         }
 
         scanLog.WriteEvent("SLOT_SEQUENCE_INFER", $"group={group.Name ?? ""}, count={n}");
