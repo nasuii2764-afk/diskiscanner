@@ -357,31 +357,17 @@ public sealed partial class ScanController
                 if (result.Position is { } position)
                     scanLog.WriteEvent("ITEM_POSITION_VERIFIED", $"index={result.Index}, logicalRow={position.Row}, column={position.Column}, kind={result.TargetVerificationKind}");
 
-                if (slotRules is null)
+                // Buffer into the current same-name group; commit is deferred
+                // until the group boundary so slot inference can use neighbors.
+                if (group.Name is not null && !string.Equals(group.Name, result.Export.Name, StringComparison.Ordinal))
                 {
-                    // Tests and rule-less callers keep the original immediate commit.
-                    results.Add(result.Export);
-                    checkpoint.Commit(result.Export, results);
-                    Interlocked.Increment(ref counters.Completed);
-                    var immediateMessage = result.Export.Index % 25 == 0
-                        ? $"인식 #{result.Export.Index}: {result.Export.Name} {result.Export.Rarity} {result.Export.Level}/{result.Export.MaxLevel}"
-                        : "";
-                    Report(progress, counters, immediateMessage, result.Export);
+                    FinalizeSlotGroup(group, slotRules, checkpoint, results, counters, outputDir, progress, scanLog);
                 }
-                else
+                if (group.Items.Count == 0)
                 {
-                    // Buffer into the current same-name group; commit is deferred
-                    // until the group boundary so slot inference can use neighbors.
-                    if (group.Name is not null && !string.Equals(group.Name, result.Export.Name, StringComparison.Ordinal))
-                    {
-                        FinalizeSlotGroup(group, slotRules, checkpoint, results, counters, outputDir, progress, scanLog);
-                    }
-                    if (group.Items.Count == 0)
-                    {
-                        group.Name = result.Export.Name;
-                    }
-                    group.Items.Add(result);
+                    group.Name = result.Export.Name;
                 }
+                group.Items.Add(result);
             }
             else
             {
