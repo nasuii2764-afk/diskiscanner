@@ -21,9 +21,9 @@ public sealed partial class ScanController
         window.MoveCursor(ListNeutralPoint(window, grid));
         var gate = new SelectionAnchorBaselineGate(cell);
         ViewportSignatures? prior = null;
-        for (int attempt = 0; attempt < 12; attempt++)
+        for (int attempt = 0; attempt < 8; attempt++)
         {
-            await window.DelayAsync(80, token);
+            await window.DelayAsync(65, token);
             var frame = CaptureViewportSignatures(window, grid, rects, profile, staticSample: true);
             if (epoch != window.CaptureGeneration)
             {

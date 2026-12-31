@@ -128,7 +128,6 @@ public sealed class ScanProfile
             "level",
             "mainStat",
             "mainStatValue",
-            "slotBadge",
             "subStat1",
             "subStatValue1",
             "subStat2",

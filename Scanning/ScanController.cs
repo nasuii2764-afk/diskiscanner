@@ -3354,7 +3354,7 @@ public sealed partial class ScanController
                 OcrWorkResult Clean(int i, IReadOnlyList<OcrResult> text, bool assisted)
                 {
                     var capture = batch[i];
-                    if (text.Count != capture.Rois.Length || text.Count < 4 || text.Count > 13)
+                    if (text.Count != capture.Rois.Length || text.Count is < 4 or > 12 || text.Count % 2 != 0)
                         throw new InvalidDataException("인식 필드 수가 캡처와 일치하지 않습니다.");
                     if (capture.Rarity == "pending")
                         throw new InvalidDataException("아이템 등급을 확인할 수 없습니다.");
@@ -3390,10 +3390,10 @@ public sealed partial class ScanController
                     var capture = batch[i];
                     IReadOnlyList<OcrResult>? lastText = null;
                     Exception lastError = cause;
-                    for (var attempt = 1; attempt <= 2; attempt++)
+                    for (var attempt = 1; attempt <= 5; attempt++)
                     {
                         Interlocked.Increment(ref counters.Retries);
-                        scanLog.WriteEvent("OCR_RETRY_ATTEMPT", $"index={capture.Index}, attempt={attempt}/2");
+                        scanLog.WriteEvent("OCR_RETRY_ATTEMPT", $"index={capture.Index}, attempt={attempt}/5");
                         try
                         {
                             var text = recognizer.Recognize(capture.Image, capture.Rois);
